@@ -487,9 +487,11 @@
 .hailstormButton[data-ring] { outline: 2px solid var(--hs-ring);
   outline-offset: 0; }
 
-.hailstormButton:focus-visible {
+/* Keyboard focus keeps the fork's own ring, the one the checks measure. The extra
+   focus indicator goes on the canvas around it, so it never replaces that ring. */
+.specimenCanvas:has(.hailstormButton:focus-visible) {
   outline: 2px solid var(--color-ink-primary);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
 .specimenHint {
