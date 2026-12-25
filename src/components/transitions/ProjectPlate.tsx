@@ -15,7 +15,7 @@ export default function ProjectPlate({ slug, className, sizes, eager }: ProjectP
   return (
     <ViewTransition name={`project-plate-${slug}`} share='plate-morph' default='none'>
       <span className={className}>
-        <StaticImage src={preview.src} alt={preview.alt} width={1280} height={720} sizes={sizes}
+        <StaticImage src={preview.src} alt={preview.alt} width={preview.width ?? 1280} height={preview.height ?? 720} sizes={sizes}
           loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} />
       </span>
     </ViewTransition>

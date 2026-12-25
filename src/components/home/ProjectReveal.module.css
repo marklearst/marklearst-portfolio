@@ -1,0 +1,245 @@
+@property --reveal { syntax: '<percentage>'; inherits: true; initial-value: 54%; }
+
+.reveal { min-width: 0; }
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.stage[data-mode='switch'] { transition: --reveal var(--duration-handoff) var(--ease-move); }
+
+.overlay {
+  position: absolute;
+  inset: var(--reveal-inset, var(--space-5));
+  overflow: clip;
+  border-radius: var(--radius-2);
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.behind {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--reveal));
+  overflow: clip;
+  border-radius: var(--radius-2);
+}
+
+.behind[data-covered] { clip-path: none; }
+
+.blueprint {
+  --label-size: var(--text-caption);
+  --label-line: calc(var(--label-size) * var(--leading-caption));
+  position: absolute;
+  inset: 0;
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing :is(rect, circle, line, path) { vector-effect: non-scaling-stroke; }
+/* raw: SVG mask channels are coverage, not palette colors. */
+.maskKeep { fill: white; stroke: none; }
+/* raw: SVG mask channels are coverage, not palette colors. */
+.maskCut { fill: black; stroke: none; }
+
+.stopPlain { display: none; }
+
+.leader {
+  position: absolute;
+  width: 1px;
+  background: currentColor;
+  opacity: .82;
+  translate: -50% 0;
+}
+
+.glyph {
+  position: absolute;
+  margin: 0;
+  color: currentColor;
+  /* raw: the photo's status and timer are Inter SemiBold, subset for these two words. */
+  font-family: 'Orbit Widget', sans-serif;
+  /* raw: Inter SemiBold, matching the photo. */
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+  -webkit-text-stroke: max(1px, .009em) currentColor;
+  -webkit-text-fill-color: transparent;
+}
+
+.glyphStatus { display: flex; align-items: center; }
+.glyphTime { display: flex; align-items: center; justify-content: center; }
+
+.label {
+  position: absolute;
+  margin: 0;
+  color: var(--color-on-accent);
+  font: var(--font-weight-medium) var(--label-size)/var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+}
+
+.labelTime, .labelStatus { top: var(--space-2); }
+.labelProgress { bottom: var(--space-2); }
+.labelSlider { bottom: calc(var(--space-2) + var(--label-line) + var(--space-2)); }
+.labelTime { left: var(--time-x); translate: -50% 0; }
+.labelStatus { left: var(--status-x); translate: -50% 0; }
+.labelSlider { left: var(--track-x); }
+.labelProgress { left: var(--handle-x); }
+
+.leaderTime, .leaderStatus {
+  top: calc(var(--space-2) + var(--label-line) + var(--space-1));
+}
+.leaderTime { left: var(--time-x); height: calc(var(--time-edge) - var(--space-2) - var(--label-line) - var(--space-1)); }
+.leaderStatus { left: var(--status-x); height: calc(var(--status-edge) - var(--space-2) - var(--label-line) - var(--space-1)); }
+.leaderSlider {
+  left: var(--track-x);
+  top: var(--track-edge);
+  bottom: calc(var(--space-2) + var(--label-line) + var(--space-2) + var(--label-line) + var(--space-1));
+}
+.leaderProgress {
+  left: var(--handle-x);
+  top: var(--handle-edge);
+  bottom: calc(var(--space-2) + var(--label-line) + var(--space-1));
+}
+
+.seam {
+  position: absolute;
+  inset: 0 auto 0 var(--reveal);
+  width: 0;
+  color: var(--color-on-accent);
+  pointer-events: none;
+}
+
+.seam::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: currentColor;
+}
+
+.grip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: calc(var(--space-6) + var(--space-1));
+  border: 1px solid var(--color-on-accent);
+  border-radius: var(--radius-2);
+  background: var(--color-accent-primary);
+  color: var(--color-on-accent);
+}
+
+.sliderTarget {
+  --bleed: var(--space-4);
+  --thumb: var(--space-16);
+  position: absolute;
+  inset: 0 calc(-1 * var(--bleed));
+  overflow: clip;
+  pointer-events: none;
+}
+
+.scan {
+  appearance: none;
+  position: absolute;
+  top: 0;
+  left: calc(var(--bleed) - var(--thumb) / 2);
+  width: calc(100% + var(--thumb) - 2 * var(--bleed));
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+
+.scan::-webkit-slider-runnable-track { height: 100%; }
+.scan::-moz-range-track { height: 100%; }
+.scan::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 100%; background: transparent; cursor: ew-resize; pointer-events: auto; }
+.scan::-moz-range-thumb { width: var(--thumb); height: 100%; border: 0; background: transparent; cursor: ew-resize; pointer-events: auto; }
+.scan:focus-visible { outline: none; }
+.stage:has(.scan:focus-visible) .grip { outline: 2px solid var(--color-on-accent); outline-offset: var(--space-1); }
+
+:global(html[data-inspecting]) .overlay,
+:global(html[data-inspecting]) .flip { visibility: hidden; }
+
+.legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.flip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--space-10) + var(--space-1));
+  padding: 0;
+  color: var(--color-ink-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.splitIcon { width: 1em; height: 1em; border: 1px solid currentColor; border-inline-end-width: .5em; }
+
+.caption {
+  margin: 0;
+  flex: 1 1 16rem;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.flip:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-2);
+}
+
+@media (hover: hover) {
+  .flip:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
+}
+
+/* raw: container queries cannot read tokens; below this width the preview holds two labels. */
+@container (max-width: 36rem) {
+  .wideOnly { display: none; }
+  .stopDetail { display: none; }
+  .stopPlain { display: inline; }
+  .labelStatus { left: var(--space-2); translate: 0 0; }
+  .leaderStatus { left: var(--status-x); }
+  .labelProgress { left: auto; right: var(--space-2); }
+  .leaderProgress { left: var(--handle-x); }
+}
+
+/* raw: container queries cannot read tokens; below this plate width the 14px progress label is wider than the blueprint left at rest. */
+@container (max-width: 18rem) {
+  /* raw: 12px keeps state: orbitProgress whole and inset from the plate edge at 360. */
+  .blueprint { --label-size: 0.75rem; }
+}
+
+@media (forced-colors: active) {
+  .stage { outline: 1px solid CanvasText; }
+  .blueprint { background: Canvas; color: Highlight; }
+  .seam { forced-color-adjust: none; }
+  .seam::before { background: Highlight; }
+  .grip { border-color: Highlight; }
+  .grip { background: Highlight; color: HighlightText; }
+  .stage:has(.scan:focus-visible) .grip { outline-color: CanvasText; }
+}
