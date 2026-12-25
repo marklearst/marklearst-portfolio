@@ -59,29 +59,58 @@ function classesIn(css) {
   return found
 }
 
+function moduleName(relative) {
+  return INDEX_MODULE.test(relative) ? path.basename(path.dirname(relative)) : path.basename(relative, '.module.css')
+}
+
+/** Production names read as File_class__hash. Store an ident only when that parse is not unique. */
+function parsedProduction(ident) {
+  const split = ident.lastIndexOf('__')
+  if (split < 1) return null
+  const head = ident.slice(0, split)
+  const cut = head.lastIndexOf('_')
+  if (cut < 1) return null
+  return { name: head.slice(0, cut), local: head.slice(cut + 1) }
+}
+
 async function cssModules() {
   const files = (await walk(SRC)).filter((file) => file.endsWith('.module.css')).sort()
   const modules = []
-  const byIdent = {}
+  const seen = new Map()
   for (const file of files) {
     const relative = path.relative(ROOT, file).replaceAll('\\', '/')
     const css = await readFile(file, 'utf8')
+    const name = moduleName(relative)
     const classes = {}
+    const idents = {}
     for (const [local, line] of classesIn(css)) {
       const ident = productionIdent(relative, local)
-      classes[local] = { line, ident }
-      if (byIdent[ident] && byIdent[ident].file !== relative) {
-        throw new Error(`Production class ${ident} maps to both ${byIdent[ident].file} and ${relative}.`)
+      const parsed = parsedProduction(ident)
+      classes[local] = line
+      if (!parsed || parsed.name !== name || parsed.local !== local) idents[local] = ident
+      const key = `${name}\0${local}`
+      seen.set(key, (seen.get(key) ?? 0) + 1)
+      if (seen.has(`ident:${ident}`) && seen.get(`ident:${ident}`) !== relative) {
+        throw new Error(`Production class ${ident} maps to both ${seen.get(`ident:${ident}`)} and ${relative}.`)
       }
-      byIdent[ident] = { file: relative, local, line }
+      seen.set(`ident:${ident}`, relative)
     }
-    modules.push({
-      file: relative,
-      name: path.basename(relative, '.module.css'),
-      classes,
-    })
+    modules.push({ file: relative, name, classes, idents })
   }
-  return { modules, byIdent }
+  for (const entry of modules) {
+    for (const local of Object.keys(entry.classes)) {
+      if ((seen.get(`${entry.name}\0${local}`) ?? 0) > 1) {
+        entry.idents[local] = productionIdent(entry.file, local)
+      }
+    }
+    if (!Object.keys(entry.idents).length) delete entry.idents
+  }
+  return modules
+}
+
+function compactModules(modules) {
+  const lines = modules.map((entry) => `  ${JSON.stringify(entry.file)}: ${JSON.stringify({ name: entry.name, classes: entry.classes, ...(entry.idents ? { idents: entry.idents } : {}) })}`)
+  return `{\n${lines.join(',\n')}\n}\n`
 }
 
 function jsDoc(node) {
@@ -166,7 +195,7 @@ async function build() {
   const modules = await cssModules()
   const components = buttonContract()
   return {
-    [OUT.modules]: `${JSON.stringify(modules, null, 2)}\n`,
+    [OUT.modules]: compactModules(modules),
     [OUT.components]: `${JSON.stringify(components, null, 2)}\n`,
   }
 }

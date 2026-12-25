@@ -233,6 +233,93 @@ export function authoredValue(path: string): unknown {
   return `{${pathById.get(value.target) ?? ''}}`
 }
 
+function remOf(path: string): number {
+  const value = tokenGraph().resolve(path, DEFAULT_SELECTION) as { value: number; unit: string }
+  return value.unit === 'rem' ? value.value : value.value / 16
+}
+
+function trimRem(value: number) {
+  return String(Number(value.toFixed(4)))
+}
+
+/** Scale the floor and preferred value so a type step stays visible inside clamp(). */
+export function scaledClamp(css: string, ratio: number) {
+  return css.replace(/(\d*\.?\d+)(rem|vw)/g, (_, amount: string, unit: string) => `${trimRem(Number(amount) * ratio)}${unit}`)
+}
+
+function fluidRatio(role: string, target: string) {
+  const built = remOf(role)
+  const next = remOf(target)
+  if (!built || next === built) return null
+  return next / built
+}
+
+/** CSS aliases whose clamp floor would otherwise hide a type-size step. */
+export function fluidAliasOverrides(references: Readonly<Record<string, string>>): string[] {
+  const lines: string[] = []
+  for (const [role, target] of Object.entries(references)) {
+    const ratio = fluidRatio(role, target)
+    if (ratio === null) continue
+    const variable = cssVar(role)
+    if (!variable) continue
+    for (const [alias, entry] of Object.entries(data.aliases)) {
+      if (entry.token !== role || !entry.css?.includes('clamp(')) continue
+      lines.push(`${alias}: ${scaledClamp(entry.css, ratio).replace('{var}', `var(${variable})`)};`)
+    }
+  }
+  return lines
+}
+
+/** The adapter clamp a copied type edit has to change so the page result can be reproduced. */
+export function fluidAdapterChange(role: string, target: string): { alias: string; from: string; to: string } | null {
+  const ratio = fluidRatio(role, target)
+  if (ratio === null) return null
+  for (const [alias, entry] of Object.entries(data.aliases)) {
+    if (entry.token !== role || !entry.css?.includes('clamp(')) continue
+    return { alias, from: entry.css, to: scaledClamp(entry.css, ratio) }
+  }
+  return null
+}
+
+/** The font size a role paints at a viewport width, after a type step. */
+export function computedTypePx(role: string, target: string, width: number): number {
+  const alias = Object.values(data.aliases).find((entry) => entry.token === role)
+  const next = remOf(target) * 16
+  if (!alias?.css?.includes('clamp(')) return next
+  const ratio = fluidRatio(role, target) ?? 1
+  const css = scaledClamp(alias.css, ratio).replace('{var}', `${trimRem(remOf(target))}rem`)
+  return clampPx(css, width)
+}
+
+function lengthPx(part: string, width: number): number {
+  const text = part.trim()
+  if (text.endsWith('rem')) return Number.parseFloat(text) * 16
+  if (text.endsWith('vw')) return (Number.parseFloat(text) * width) / 100
+  if (text.endsWith('px')) return Number.parseFloat(text)
+  if (text.includes('+')) return text.split('+').reduce((sum, piece) => sum + lengthPx(piece, width), 0)
+  return Number.parseFloat(text)
+}
+
+function clampPx(css: string, width: number): number {
+  const inner = css.slice(css.indexOf('(') + 1, css.lastIndexOf(')'))
+  const parts: string[] = []
+  let depth = 0
+  let current = ''
+  for (const char of inner) {
+    if (char === '(') depth += 1
+    if (char === ')') depth -= 1
+    if (char === ',' && depth === 0) {
+      parts.push(current)
+      current = ''
+    } else current += char
+  }
+  parts.push(current)
+  const min = lengthPx(parts[0], width)
+  const preferred = lengthPx(parts[1], width)
+  const max = lengthPx(parts[2], width)
+  return Math.max(min, Math.min(preferred, max))
+}
+
 const graphs = new Map<string, TokenGraph>()
 
 /** The site's token graph with a visitor's edits applied. */
@@ -321,6 +408,7 @@ export function editsCss(edits: GraphEdits): string {
   }
   if (edits.references) {
     root.push(...Object.entries(edits.references).map(([path, target]) => `${cssVar(path)}: var(${cssVar(target)});`))
+    root.push(...fluidAliasOverrides(edits.references))
   }
   if (root.length) {
     // Tripled so it outranks the compound context block, which restates every base variable.

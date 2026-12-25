@@ -61,6 +61,8 @@ export interface PropertyReport {
   expression: string | null
   /** The computed value of a property no token reaches. */
   raw: string | null
+  /** The size on screen, for a type row whose token sits inside clamp(). */
+  computed?: string | null
   contrast: Contrast | null
 }
 

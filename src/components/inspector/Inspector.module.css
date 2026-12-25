@@ -497,25 +497,17 @@
 }
 
 .close {
-  position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-2);
   background: transparent;
   color: var(--color-ink-primary);
   cursor: pointer;
   transition: border-color var(--duration-hover) var(--ease-out);
-}
-
-/* The control looks 36px and takes a 44px touch. The inset is measured from inside the 1px border. */
-.close::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
 }
 
 .callout {

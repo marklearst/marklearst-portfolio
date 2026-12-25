@@ -1,0 +1,3 @@
+src/lib/inspector/generated/** linguist-generated=true
+src/tokens/generated/** linguist-generated=true
+src/styles/generated/** linguist-generated=true

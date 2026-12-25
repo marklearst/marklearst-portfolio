@@ -322,6 +322,7 @@ export function createElementInspector(index: readonly IndexedRule[], excluded: 
         chains,
         expression: groupEntries.length === 1 ? expressionFor(groupEntries[0]) : null,
         raw,
+        computed: group.id === 'size' ? style.fontSize : null,
         contrast,
       })
     }

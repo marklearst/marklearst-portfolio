@@ -1,4 +1,4 @@
-import { authoredValue, cssVar, DEFAULT_SELECTION, FONT_SIZES, hasToken, tokenGraph, tokenSource, type GraphEdits } from './graph'
+import { authoredValue, cssVar, DEFAULT_SELECTION, FONT_SIZES, fluidAdapterChange, hasToken, tokenGraph, tokenSource, type GraphEdits } from './graph'
 import { rebrandLiterals } from './rebrand'
 import type { ResolvedChain, TokenChange } from './types'
 
@@ -113,6 +113,15 @@ export function patchesFor(edits: TokenEdits, hue: number, builtHue: number): To
     const source = tokenSource(path)
     if (!source) continue
     patches.push({ file: source.file, path, from: authoredValue(path), to: `{${target}}` })
+    const fluid = fluidAdapterChange(path, target)
+    if (fluid) {
+      patches.push({
+        file: 'src/tokens/css-adapter.json',
+        path: `tailwind.${fluid.alias}`,
+        from: { token: path, css: fluid.from },
+        to: { token: path, css: fluid.to },
+      })
+    }
   }
   for (const [path, value] of Object.entries(edits.dimensions)) {
     const source = tokenSource(path)

@@ -16,6 +16,7 @@ export default function InspectorToggle() {
       variant='ghost'
       size='sm'
       className={styles.toggle}
+      data-inspector-toggle=''
       aria-pressed={inspecting}
       aria-busy={loadStatus === 'loading' || undefined}
       aria-label={loadStatus === 'error' ? 'Retry Inspect' : undefined}

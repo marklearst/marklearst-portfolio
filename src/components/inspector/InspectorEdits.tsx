@@ -14,6 +14,12 @@ import type { PropertyReport, TokenChange } from '@/lib/inspector/types'
 import { useInspector, useInspectorController } from './InspectorProvider'
 import styles from './Inspector.module.css'
 
+function shownSize(value: string | null | undefined) {
+  if (!value) return ''
+  const px = Number.parseFloat(value)
+  return Number.isFinite(px) ? `${Number(px.toFixed(2))}px` : value
+}
+
 function currentBase(role: string, changes: readonly TokenChange[]) {
   return changes.find((change) => change.kind === 'type' && change.path === role)?.current
     ?? tokenGraph().chain(role, DEFAULT_SELECTION)?.steps.at(-1)?.path
@@ -41,7 +47,7 @@ export function PropertyEdit({ property }: { property: PropertyReport }) {
     const index = Math.max(0, scale.findIndex((step) => step.path === current))
     const step = scale[index]
     const roleName = editable.path.split('.')[2] ?? 'Type'
-    const label = `${roleName[0].toUpperCase()}${roleName.slice(1)} size`
+    const label = roleName === 'ui' ? 'UI size' : `${roleName[0].toUpperCase()}${roleName.slice(1)} size`
     return (
       <div className={styles.edit}>
         <div className={styles.stepper}>
@@ -55,10 +61,9 @@ export function PropertyEdit({ property }: { property: PropertyReport }) {
           >
             −
           </button>
-          <p className={styles.editValue} aria-live='off'>
-            <span className={styles.srOnly}>{`${label}, ${step.path}, ${step.text}`}</span>
+          <p className={styles.editValue}>
             <code>{step.path}</code>
-            <span>{step.text}</span>
+            <span>{shownSize(property.computed) || step.text}</span>
           </p>
           <button
             type='button'

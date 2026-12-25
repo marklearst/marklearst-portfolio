@@ -2,18 +2,29 @@ import map from './generated/css-modules.json'
 import type { SourceLocation } from './types'
 
 const DEV_CLASS = /^(.+)-module__[\w-]+__(.+)$/
+const PRODUCTION_CLASS = /^(.+)_([^_]+)__.+$/
 
 interface ModuleRecord {
   file: string
   name: string
-  classes: Record<string, { line: number; ident: string }>
+  classes: Record<string, number>
+  idents?: Record<string, string>
 }
 
-const modules = (map as unknown as { modules: ModuleRecord[]; byIdent: Record<string, { file: string; local: string; line: number }> }).modules
-const byIdent = (map as unknown as { byIdent: Record<string, { file: string; local: string; line: number }> }).byIdent
+const modules: ModuleRecord[] = Object.entries(map as Record<string, { name: string; classes: Record<string, number>; idents?: Record<string, string> }>).map(([file, entry]) => ({
+  file,
+  name: entry.name,
+  classes: entry.classes,
+  idents: entry.idents,
+}))
+
 const byName = new Map<string, ModuleRecord[]>()
+const byIdent = new Map<string, { file: string; local: string; line: number }>()
 for (const entry of modules) {
   byName.set(entry.name, [...(byName.get(entry.name) ?? []), entry])
+  for (const [local, ident] of Object.entries(entry.idents ?? {})) {
+    byIdent.set(ident, { file: entry.file, local, line: entry.classes[local] })
+  }
 }
 
 function locate(file: string, local: string, line: number): SourceLocation {
@@ -21,25 +32,23 @@ function locate(file: string, local: string, line: number): SourceLocation {
   return { label: `${base} .${local}`, file, line }
 }
 
-function fromDev(moduleName: string, local: string, classNames: readonly string[]): SourceLocation | null {
-  const candidates = (byName.get(moduleName) ?? []).filter((entry) => entry.classes[local])
-  if (candidates.length === 1) {
-    const match = candidates[0]
-    return locate(match.file, local, match.classes[local].line)
-  }
-  if (candidates.length < 2) return null
-  // Two files share a name. Keep the one whose other classes also sit on this element.
-  const scored = candidates.map((entry) => ({
+function pick(candidates: ModuleRecord[], local: string, classNames: readonly string[]): SourceLocation | null {
+  const matches = candidates.filter((entry) => entry.classes[local] != null)
+  if (matches.length === 1) return locate(matches[0].file, local, matches[0].classes[local])
+  if (matches.length < 2) return null
+  const scored = matches.map((entry) => ({
     entry,
     hits: classNames.filter((name) => {
       const dev = DEV_CLASS.exec(name)
-      return Boolean(dev && dev[1] === moduleName && entry.classes[dev[2]])
-        || Object.values(entry.classes).some((item) => item.ident === name)
+      if (dev && dev[1] === entry.name && entry.classes[dev[2]] != null) return true
+      const production = PRODUCTION_CLASS.exec(name)
+      return Boolean(production && production[1] === entry.name && entry.classes[production[2]] != null)
+        || Object.values(entry.idents ?? {}).includes(name)
     }).length,
   })).sort((a, b) => b.hits - a.hits)
   if (scored[0].hits > 0 && scored[0].hits !== scored[1]?.hits) {
     const match = scored[0].entry
-    return locate(match.file, local, match.classes[local].line)
+    return locate(match.file, local, match.classes[local])
   }
   return null
 }
@@ -48,13 +57,18 @@ function fromDev(moduleName: string, local: string, classNames: readonly string[
 export function sourceLocation(element: Element): SourceLocation | null {
   const classNames = [...element.classList]
   for (const name of classNames) {
-    const built = byIdent[name]
-    if (built) return locate(built.file, built.local, built.line)
+    const stored = byIdent.get(name)
+    if (stored) return locate(stored.file, stored.local, stored.line)
   }
   for (const name of classNames) {
+    const production = PRODUCTION_CLASS.exec(name)
+    if (production) {
+      const found = pick(byName.get(production[1]) ?? [], production[2], classNames)
+      if (found) return found
+    }
     const dev = DEV_CLASS.exec(name)
     if (!dev) continue
-    const found = fromDev(dev[1], dev[2], classNames)
+    const found = pick(byName.get(dev[1]) ?? [], dev[2], classNames)
     if (found) return found
   }
   return null

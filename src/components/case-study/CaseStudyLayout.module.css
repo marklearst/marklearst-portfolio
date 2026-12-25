@@ -21,7 +21,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  gap: 10px;
+  gap: 10px; /* raw: 10px is not a spacing token */
   color: var(--color-ink-muted);
   font: 500 var(--text-ui) / var(--leading-ui) var(--font-ui);
   text-decoration: none;
@@ -110,13 +110,13 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 24px;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .links .projectLink {
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 10px 14px; /* raw: 10px and 14px are not spacing tokens */
+  border-radius: var(--radius-3);
   background: var(--color-surface);
   text-decoration: none;
   transition: color var(--duration-hover) var(--ease-out), background-color var(--duration-hover) var(--ease-out);
@@ -126,9 +126,9 @@
 .disabledLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 44px;
-  padding-block: 8px;
+  padding-block: var(--space-2);
   color: var(--color-ink-primary);
   font: 500 var(--text-ui) / var(--leading-ui) var(--font-body);
   text-decoration: underline;
@@ -247,13 +247,13 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 16px;
-  padding-block: 16px;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-block: var(--space-4);
 }
 
 .endNavigation .backLink {
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .page a:focus-visible,

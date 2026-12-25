@@ -202,7 +202,7 @@ export class InspectorRuntime {
     return document.querySelector<HTMLElement>(SCOPE)
   }
 
-  private excluded = (element: Element) => Boolean(element.closest(UI))
+  private excluded = (element: Element) => Boolean(element.closest(`${UI}, [data-inspector-toggle]`))
 
   private load(): Promise<Engine> {
     this.loading ??= import('@/lib/inspector/engine').then(({ createEngine }) => {
@@ -1147,7 +1147,13 @@ export class InspectorRuntime {
 
   setTypeSize = (role: string, base: string) => {
     this.engine?.setTypeSize(role, base)
-    this.afterEdit(role, true)
+    this.afterEdit(role, false)
+    const raw = this.target ? getComputedStyle(this.target).fontSize : ''
+    const px = Number.parseFloat(raw)
+    const size = Number.isFinite(px) ? `${Number(px.toFixed(2))}px` : raw
+    const roleName = role.split('.')[2] ?? 'type'
+    const label = roleName === 'ui' ? 'UI size' : `${roleName[0].toUpperCase()}${roleName.slice(1)} size`
+    this.announce(`${label}, ${base}${size ? `, ${size}` : ''}.`)
   }
 
   setDimension = (path: string, px: number) => {
@@ -1173,8 +1179,19 @@ export class InspectorRuntime {
   }
 
   resetChanges = () => {
-    this.engine?.resetChanges()
-    this.set({ brand: this.brand.built })
+    const engine = this.engine
+    engine?.resetChanges()
+    if (engine) {
+      const brand = engine.setBrand(this.brand.built.hue)
+      this.set({
+        brand,
+        brandPreview: this.readBrandPreview(engine),
+        stranded: null,
+      })
+      this.strand(engine)
+    } else {
+      this.set({ brand: this.brand.built })
+    }
     this.publishChanges()
     if (this.state.inspecting && this.target) this.select(this.target, { force: true, refresh: true })
     this.announce('All token edits restored.')

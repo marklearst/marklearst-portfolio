@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { use, useId, useLayoutEffect, useRef, type ComponentProps, type CSSProperties } from 'react'
 import { CloseIcon } from '@/components/ui/Icon'
 import { Slider } from '@/components/ui/Slider'
@@ -16,6 +17,17 @@ import InspectorComponent from './InspectorComponent'
 import styles from './Inspector.module.css'
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
+
+/** A same-site page this link opens. External links and the current page stay out. */
+function sameSitePage(element: Element | null) {
+  const link = element?.closest('a[href]')
+  if (!(link instanceof HTMLAnchorElement) || typeof window === 'undefined') return null
+  const url = new URL(link.href, window.location.href)
+  if (url.origin !== window.location.origin) return null
+  const next = `${url.pathname}${url.search}${url.hash}`
+  const here = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  return next === here ? null : next
+}
 
 /** Where each run of rows starts, given how many rows each run holds. Rows resolve in this order. */
 function startsOf(sizes: readonly number[]): number[] {
@@ -89,6 +101,8 @@ function Selection() {
   const picked = useInspector((state) => state.picked)
   const keyboard = useInspector((state) => state.keyboard)
   const touch = useInspector((state) => state.touch)
+  const router = useRouter()
+  const page = sameSitePage(controller.inspectedElement())
 
   if (!selection) {
     return <p className={styles.hint}>{picked ? 'Reading the token graph.' : inspectPrompt(inspectInput(keyboard, touch))}</p>
@@ -132,6 +146,13 @@ function Selection() {
           <CloseIcon size={16} />
         </button>
       </header>
+      {page && (
+        <p className={styles.source}>
+          <button type='button' className={styles.textButton} data-dock-focus='open-page' onClick={() => router.push(page)}>
+            Open this page
+          </button>
+        </p>
+      )}
       {broken && <BrokenCallout subject='this element' verb='paints' stays='stays' />}
       {selection.properties.length === 0 && <p className={styles.hint}>No token paints this element directly.</p>}
       {properties.map((property, i) => (
