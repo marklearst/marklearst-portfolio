@@ -40,7 +40,6 @@
   line-height: var(--leading-caption);
 }
 
-.conditions,
 .toolbar,
 .bulk,
 .actions,
@@ -52,6 +51,10 @@
   gap: var(--space-3);
 }
 
+.toolbar {
+  align-items: flex-end;
+}
+
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -60,23 +63,89 @@
   min-width: 0;
 }
 
-.controls,
-.sourceBlock,
-.sourcePanel {
+.controls {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
   min-width: 0;
+}
+
+.control {
+  display: grid;
+  gap: var(--space-1);
+  align-content: end;
+  min-width: 0;
+}
+
+.controlLabel {
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.control > :global([role='radiogroup']),
+.control > div > :global([role='radiogroup']) {
+  width: 100%;
+}
+
+/* Match the segmented frame, whose options are 44px on touch and a little shorter for a pointer. */
+.control :global([role='radiogroup']) {
+  min-height: 44px;
+}
+
+.chunkInput {
+  width: 6rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--color-canvas);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.actionRow {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 
 .sourceToggle {
   display: none;
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Same frame as the site's CodeBlock: border, radius, surface, header row and copy button. */
+.sourceStack {
+  display: grid;
+  min-width: 0;
 }
 
 .sourcePanel {
-  padding: var(--space-4);
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-3);
   background: var(--color-canvas);
+}
+
+.sourcePanel:not([data-active]) {
+  visibility: hidden;
+}
+
+.sourceHead {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline: var(--space-5) var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .sourceTitle,
@@ -91,18 +160,60 @@
   font-weight: var(--font-weight-medium);
 }
 
+.running {
+  padding: var(--space-3) var(--space-5) 0;
+}
+
+.copyCode {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.copyCode:active {
+  background: var(--color-surface-raised);
+}
+
 .sourceCode {
+  flex: 1;
   margin: 0;
   min-width: 0;
+  padding: var(--space-3) 0 var(--space-5);
   overflow-x: auto;
   color: var(--color-ink-primary);
-  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
+  font-family: var(--font-mono);
+  /* raw: matches the 16px the site's CodeBlock sets inline */
+  font-size: 16px;
+  line-height: var(--leading-code);
+  white-space: pre;
+  tab-size: 4;
+}
+
+.sourceCode code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: inherit;
 }
 
 .sourceLine {
   display: block;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: var(--space-5);
 }
 
 .sourceLine[data-marked] {
@@ -111,7 +222,24 @@
 
 .sourceCode:focus-visible {
   outline: 2px solid var(--color-ink-primary);
-  outline-offset: var(--space-1);
+  outline-offset: -4px;
+}
+
+.copyCode:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: -2px;
+}
+
+.failSwitch {
+  min-width: 0;
+}
+
+.failSwitch input {
+  flex: none;
+}
+
+.actionRow > button {
+  flex: none;
 }
 
 .failSwitch,
@@ -266,8 +394,17 @@
 }
 
 .stream {
-  min-height: 3lh;
+  position: relative;
   color: var(--color-ink-primary);
+}
+
+.streamSizer {
+  visibility: hidden;
+}
+
+.streamText {
+  position: absolute;
+  inset: 0;
 }
 
 .live {
@@ -306,15 +443,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sourceToggle {
+  .sourceToggle[data-size] {
     display: inline-flex;
   }
 
-  .sourcePanel {
+  .sourceStack {
     display: none;
   }
 
-  .sourcePanel[data-open] {
+  .sourceStack[data-open] {
     display: grid;
   }
 
@@ -351,11 +488,35 @@
     color: var(--color-ink-muted);
     font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-body);
   }
+
+  .control :global([role='radiogroup']) {
+    grid-auto-columns: minmax(min-content, 1fr);
+  }
+
+  .control :global([role='radiogroup']) label > span {
+    padding-inline: calc(var(--space-1) / 2);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .copyCode:hover {
+    color: var(--color-ink-primary);
+    background: var(--color-surface-raised);
+  }
+
   .table th button:hover {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
+  }
+}
+
+
+
+/* A finger needs more than a pointer does, and the segmented options grow to 44px there. */
+@media (pointer: coarse) {
+  .chunkInput,
+  .actionRow > button[data-size],
+  .sourceToggle[data-size] {
+    min-height: calc(44px + var(--space-1) + 2px);
   }
 }

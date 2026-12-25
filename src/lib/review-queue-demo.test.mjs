@@ -75,6 +75,10 @@ test('URL settings keep only non-defaults and ignore junk', () => {
     serializeReviewQueueSearch(parsed),
     'speed=slow&confidence=low&fail=1&chunk=12&data=worst',
   )
-  assert.equal(parseReviewQueueSearch({ chunk: '99' }).chunk, 24)
-  assert.equal(parseReviewQueueSearch({ chunk: '0' }).chunk, 1)
+  assert.equal(parseReviewQueueSearch({ chunk: '99' }).chunk, 8)
+  assert.equal(parseReviewQueueSearch({ chunk: '-9' }).chunk, 8)
+  assert.equal(parseReviewQueueSearch({ chunk: '2.5' }).chunk, 8)
+  assert.equal(parseReviewQueueSearch({ chunk: '1' }).chunk, 1)
+  assert.equal(parseReviewQueueSearch({ chunk: '24' }).chunk, 24)
+  assert.equal(parseReviewQueueSearch({ chunk: '0' }).chunk, 8)
 })

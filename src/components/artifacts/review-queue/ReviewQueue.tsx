@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { excerptRegion, REVIEW_QUEUE_EXCERPTS, type ReviewQueueExcerpt } from '@/lib/review-queue-excerpts'
+import { highlightLines, type CodeLines } from './highlight'
 import ReviewQueueDemo from './ReviewQueueDemo'
 
 function readSource(relativePath: string) {
@@ -16,6 +17,9 @@ export default function ReviewQueue() {
       excerptRegion(demo.includes(`excerpt:${name}-start`) ? demo : lib, name),
     ]),
   ) as Record<ReviewQueueExcerpt, string>
+  const highlighted = Object.fromEntries(
+    REVIEW_QUEUE_EXCERPTS.map((name) => [name, highlightLines(excerpts[name])]),
+  ) as Record<ReviewQueueExcerpt, CodeLines>
 
-  return <ReviewQueueDemo excerpts={excerpts} />
+  return <ReviewQueueDemo excerpts={excerpts} highlighted={highlighted} />
 }

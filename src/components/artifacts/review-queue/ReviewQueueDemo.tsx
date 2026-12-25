@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { CheckIcon, CopyIcon } from '@/components/ui/Icon'
 import { Segmented, SegmentedOption } from '@/components/ui/Segmented'
 import {
   DEFAULT_CHUNK_SIZE,
@@ -15,6 +16,7 @@ import {
   needsPerson,
   reviewPrefersReducedMotion,
   statusLabel,
+  STREAM_DELAY_MS,
   streamDelayMs,
   streamSuggestionChunks,
   waitForStream,
@@ -41,7 +43,8 @@ import {
   serializeReviewQueueSearch,
   type ReviewQueueData,
 } from '@/lib/review-queue-demo'
-import type { ReviewQueueExcerpt } from '@/lib/review-queue-excerpts'
+import { REVIEW_QUEUE_EXCERPTS, type ReviewQueueExcerpt } from '@/lib/review-queue-excerpts'
+import type { CodeLines } from './highlight'
 import { useReviewQueueBoot } from './ReviewQueueBoot'
 import styles from './ReviewQueueDemo.module.css'
 
@@ -56,9 +59,10 @@ const EXCERPT_LABEL: Record<ReviewQueueExcerpt, string> = {
 
 type ReviewQueueDemoProps = {
   excerpts: Record<ReviewQueueExcerpt, string>
+  highlighted: Record<ReviewQueueExcerpt, CodeLines>
 }
 
-export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
+export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDemoProps) {
   const boot = useReviewQueueBoot()
   const id = useId()
   const [speed, setSpeed] = useState<Speed>(boot.speed)
@@ -86,6 +90,7 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
   const [reviewTicket, setReviewTicket] = useState(0)
   const [lastControl, setLastControl] = useState<ReviewQueueExcerpt>('speed')
   const [codeOpen, setCodeOpen] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [linkState, setLinkState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const request = useRef(0)
@@ -112,20 +117,35 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
   const selectedVisible = selected.filter((itemId) => rows.some((row) => row.id === itemId))
   const allVisibleSelected = rows.length > 0 && rows.every((row) => selected.includes(row.id))
   const source = excerpts[lastControl]
-  const runningValue = lastControl === 'speed'
-    ? speed
-    : lastControl === 'chunk'
-      ? `${chunkSize} characters`
-      : lastControl === 'confidence'
-        ? confidence
-        : failNext ? 'on' : 'off'
-  const marked = lastControl === 'speed'
-    ? /STREAM_DELAY_MS|reducedMotion/
-    : lastControl === 'chunk'
-      ? /chunkSize|streamSuggestionChunks/
-      : lastControl === 'confidence'
-        ? /confidence|NEEDS_PERSON|needsPerson|mode/
-        : /failRef/
+  function runningNoteFor(name: ReviewQueueExcerpt) {
+    if (name === 'speed') {
+      const delay = reducedMotion ? 0 : STREAM_DELAY_MS[speed]
+      return `speed is ${speed}, so ${delay} ms between steps`
+    }
+    if (name === 'chunk') {
+      return `chunkSize is ${chunkSize}, so ${chunkSize} ${chunkSize === 1 ? 'character' : 'characters'} per step`
+    }
+    if (name === 'confidence') {
+      if (confidence === 'high') return 'mode is high, so no score drops below 90%'
+      if (confidence === 'low') return 'mode is low, so no score goes above 54%'
+      return 'mode is mixed, so each row keeps its own score'
+    }
+    return failNext
+      ? 'failRef is on, so the next suggestion stops here'
+      : 'failRef is off, so this branch is skipped'
+  }
+
+  function isMarkedLine(name: ReviewQueueExcerpt, line: string) {
+    const text = line.trim()
+    if (name === 'speed') return text === 'return STREAM_DELAY_MS[speed]'
+    if (name === 'chunk') return text.startsWith('await streamSuggestionChunks(')
+    if (name === 'confidence') {
+      if (confidence === 'high') return text.startsWith("if (mode === 'high')")
+      if (confidence === 'low') return text.startsWith("if (mode === 'low')")
+      return text === 'return base'
+    }
+    return text.startsWith('if (failRef.current)')
+  }
 
   function announce(message: string) {
     announceGen.current += 1
@@ -174,6 +194,19 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
   useEffect(() => {
     failRef.current = failNext
   }, [failNext])
+
+  useEffect(() => {
+    const update = () => setReducedMotion(reviewPrefersReducedMotion())
+    update()
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    media.addEventListener('change', update)
+    const observer = new MutationObserver(update)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] })
+    return () => {
+      media.removeEventListener('change', update)
+      observer.disconnect()
+    }
+  }, [])
 
   useEffect(() => {
     writeSettings({ speed, confidence, fail: failNext, chunk: chunkSize, data })
@@ -417,7 +450,6 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
   const currentDecision = activeItem ? snapshot.decisions[activeItem.id] : undefined
   const canDecide = (shownPhase === 'ready' || shownPhase === 'needs-person') && !editing
   const activeVisible = Boolean(activeItem && rows.some((row) => row.id === activeItem.id))
-  const sourceLines = source.split('\n')
 
   return (
     <section className={styles.demo} aria-labelledby={`${id}-title`} data-phase={shownPhase}>
@@ -431,9 +463,10 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
 
       <div className={styles.stage}>
         <div className={styles.controls}>
-          <div className={styles.conditions}>
+          <div className={styles.control}>
+            <span className={styles.controlLabel} id={`${id}-speed`}>Speed</span>
             <Segmented
-              aria-label="Suggestion speed"
+              aria-labelledby={`${id}-speed`}
               value={speed}
               onValueChange={(value) => {
                 setSpeed(value)
@@ -444,8 +477,11 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
               <SegmentedOption value="default">Default</SegmentedOption>
               <SegmentedOption value="fast">Fast</SegmentedOption>
             </Segmented>
+          </div>
+          <div className={styles.control}>
+            <span className={styles.controlLabel} id={`${id}-confidence`}>Confidence</span>
             <Segmented
-              aria-label="Confidence level"
+              aria-labelledby={`${id}-confidence`}
               value={confidence}
               onValueChange={(value) => {
                 setConfidence(value)
@@ -456,6 +492,37 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
               <SegmentedOption value="high">High</SegmentedOption>
               <SegmentedOption value="low">Low</SegmentedOption>
             </Segmented>
+          </div>
+          <div className={styles.control}>
+            <span className={styles.controlLabel} id={`${id}-rows`}>Rows</span>
+            <div ref={dataRef}>
+              <Segmented
+                aria-labelledby={`${id}-rows`}
+                value={data}
+                onValueChange={changeData}
+              >
+                <SegmentedOption value="normal">Normal</SegmentedOption>
+                <SegmentedOption value="worst">Worst case</SegmentedOption>
+              </Segmented>
+            </div>
+          </div>
+          <label className={`${styles.control} ${styles.chunkControl}`}>
+            <span className={styles.controlLabel}>Characters per step</span>
+            <input
+              className={styles.chunkInput}
+              type="number"
+              min={1}
+              max={24}
+              inputMode="numeric"
+              value={chunkDraft}
+              onChange={(event) => {
+                setChunkDraft(event.currentTarget.value)
+                setLastControl('chunk')
+              }}
+              onBlur={commitChunkDraft}
+            />
+          </label>
+          <div className={styles.actionRow}>
             <label className={styles.failSwitch}>
               <input
                 type="checkbox"
@@ -467,41 +534,11 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
               />
               Fail the next suggestion
             </label>
-            <label className={styles.field}>
-              <span>Characters per step</span>
-              <input
-                type="number"
-                min={1}
-                max={24}
-                value={chunkDraft}
-                onChange={(event) => {
-                  setChunkDraft(event.currentTarget.value)
-                  setLastControl('chunk')
-                }}
-                onBlur={commitChunkDraft}
-              />
-            </label>
-          </div>
-
-          <div className={styles.conditions}>
-            <div ref={dataRef}>
-              <Segmented
-                aria-label="Sample rows"
-                value={data}
-                onValueChange={changeData}
-              >
-                <SegmentedOption value="normal">Normal</SegmentedOption>
-                <SegmentedOption value="worst">Worst case</SegmentedOption>
-              </Segmented>
-            </div>
             <Button ref={resetRef} size="sm" variant="secondary" onClick={resetDemo}>Reset</Button>
             <Button size="sm" variant="ghost" onClick={() => void copyLink()}>
               {linkState === 'copied' ? 'Copied' : linkState === 'failed' ? 'Copy failed' : 'Copy link'}
             </Button>
           </div>
-        </div>
-
-        <div className={styles.sourceBlock}>
           <Button
             size="sm"
             variant="secondary"
@@ -512,34 +549,62 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
           >
             {codeOpen ? 'Hide the code' : 'Show the code'}
           </Button>
-          <div
-            id={`${id}-source`}
-            className={styles.sourcePanel}
-            data-open={codeOpen || undefined}
-          >
-            <div className={styles.sourceHead}>
-              <p className={styles.sourceTitle}>{EXCERPT_LABEL[lastControl]}</p>
-              <Button size="sm" variant="ghost" onClick={() => void copySource()}>
-                {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy'}
-              </Button>
-            </div>
-            <p className={styles.running}>
-              Running now: {runningValue}. This value is not written in the file.
-            </p>
-            <pre className={styles.sourceCode} tabIndex={0}>
-              <code>
-                {sourceLines.map((line, index) => (
-                  <span
-                    key={`${lastControl}-${index}`}
-                    className={styles.sourceLine}
-                    data-marked={marked.test(line) || undefined}
+        </div>
+
+        <div
+          id={`${id}-source`}
+          className={styles.sourceStack}
+          data-open={codeOpen || undefined}
+        >
+          {REVIEW_QUEUE_EXCERPTS.map((name) => {
+            const active = name === lastControl
+            const lines = excerpts[name].split('\n')
+            return (
+              <div
+                key={name}
+                className={styles.sourcePanel}
+                data-active={active || undefined}
+                aria-hidden={active ? undefined : true}
+                inert={active ? undefined : true}
+              >
+                <div className={styles.sourceHead}>
+                  <p className={styles.sourceTitle}>{EXCERPT_LABEL[name]}</p>
+                  <button
+                    type="button"
+                    className={styles.copyCode}
+                    aria-label="Copy code"
+                    tabIndex={active ? undefined : -1}
+                    onClick={() => void copySource()}
                   >
-                    {line}{'\n'}
-                  </span>
-                ))}
-              </code>
-            </pre>
-          </div>
+                    {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+                    <span>{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</span>
+                  </button>
+                </div>
+                <p className={styles.running}>{runningNoteFor(name)}</p>
+                <pre
+                  className={styles.sourceCode}
+                  tabIndex={active ? 0 : -1}
+                  role="group"
+                  aria-label={`${EXCERPT_LABEL[name]}, typescript code`}
+                >
+                  <code>
+                    {highlighted[name].map((tokens, index) => (
+                      <span
+                        key={index}
+                        className={styles.sourceLine}
+                        data-marked={isMarkedLine(name, lines[index] ?? '') || undefined}
+                      >
+                        {tokens.map((token, tokenIndex) => (
+                          <span key={tokenIndex} style={token.style}>{token.text}</span>
+                        ))}
+                        {'\n'}
+                      </span>
+                    ))}
+                  </code>
+                </pre>
+              </div>
+            )
+          })}
         </div>
       </div>
 
@@ -603,7 +668,10 @@ export default function ReviewQueueDemo({ excerpts }: ReviewQueueDemoProps) {
             {shownPhase === 'needs-person' && (
               <p className={styles.needsPerson}>A person should decide. The confidence is below 70%.</p>
             )}
-            <p className={styles.stream} aria-live="off">{streamed}</p>
+            <p className={styles.stream} aria-live="off">
+              <span className={styles.streamSizer} aria-hidden="true">{suggestionText(suggestion)}</span>
+              <span className={styles.streamText}>{streamed}</span>
+            </p>
             <p className={styles.source}>Source: {suggestion.source}</p>
             {currentDecision && (
               <p className={styles.decision}>

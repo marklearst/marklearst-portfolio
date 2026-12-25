@@ -2,8 +2,9 @@
 
 import {
   DEFAULT_CHUNK_SIZE,
+  MAX_CHUNK_SIZE,
+  MIN_CHUNK_SIZE,
   SAMPLE_ITEMS,
-  clampChunkSize,
   confidenceFor,
   needsPerson,
   sortItems,
@@ -160,15 +161,14 @@ export function parseReviewQueueSearch(
   const fail = search.get('fail')
   const chunk = search.get('chunk')
   const data = search.get('data')
-  const chunkNumber = chunk == null || chunk === '' ? DEFAULT_CHUNK_SIZE : Number(chunk)
+  const chunkNumber = chunk != null && /^\d+$/.test(chunk) ? Number(chunk) : Number.NaN
+  const chunkInRange = chunkNumber >= MIN_CHUNK_SIZE && chunkNumber <= MAX_CHUNK_SIZE
 
   return {
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : 'default',
     confidence: CONFIDENCE.includes(confidence as ConfidenceMode) ? (confidence as ConfidenceMode) : 'mixed',
     fail: fail === '1',
-    chunk: chunk == null || chunk === '' || !Number.isFinite(chunkNumber)
-      ? DEFAULT_CHUNK_SIZE
-      : clampChunkSize(chunkNumber),
+    chunk: chunkInRange ? chunkNumber : DEFAULT_CHUNK_SIZE,
     data: data === 'worst' ? 'worst' : 'normal',
   }
 }
