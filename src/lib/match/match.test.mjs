@@ -264,9 +264,9 @@ test('Storybook and WCAG 2.2 evidence must show that skill', () => {
     { text: 'Experience teaching a design system to other engineers', kind: 'preferred' },
     0,
   )
-  assert.equal(teaching.status, 'partial')
-  assert.match(teaching.reason, /Not shown: teaching/)
-  assert.doesNotMatch(teaching.reason, /Shown:[^.]*teaching/)
+  assert.equal(teaching.status, 'backed')
+  assert.match(teaching.reason, /teaching/i)
+  assert.match(teaching.reason, /design system/i)
 })
 
 test('equal evidence prefers public open-source work over Aurora', () => {
@@ -478,6 +478,77 @@ test('the invented paragraph splits into requirements and keeps Kubernetes prefe
   const result = runDeterministicMatch(PARAGRAPH_REGRESSION)
   const scored = result.requirements.find((item) => /Kubernetes/i.test(item.text))
   assert.equal(scored?.status, 'missing')
+})
+
+test('named skills can be shown by separate published pieces', () => {
+  const match = matchRequirement({ text: 'React, a design system, and data tables', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  assert.match(match.reason, /React \(/)
+  assert.match(match.reason, /design system \(/i)
+  assert.match(match.reason, /data tables \(/i)
+})
+
+test('a soft duty is left out of the percentage and a named skill gap is not', () => {
+  const soft = matchRequirement({ text: 'Collaborate with PMs', kind: 'required' }, 0)
+  assert.equal(soft.conversation, true)
+  const gap = matchRequirement({ text: 'Build distributed systems in Go and Kubernetes', kind: 'required' }, 0)
+  assert.notEqual(gap.conversation, true)
+  assert.equal(gap.status, 'missing')
+  const score = scoreRequirements([
+    { ...soft, id: '1' },
+    { ...gap, id: '2' },
+    {
+      id: '3',
+      text: 'React',
+      kind: 'required',
+      status: 'backed',
+      reason: '',
+      evidenceId: null,
+      href: null,
+      evidenceTitle: null,
+    },
+  ])
+  assert.equal(score?.percent, 50)
+})
+
+test('nursing and backend postings stay near zero', () => {
+  const nurse = runDeterministicMatch(`Northline Clinic is hiring a Registered Nurse.
+
+CORE RESPONSIBILITIES
+- Current RN license and bedside patient assessment
+- Medication administration and vital-sign checks
+- Charting in an electronic health record
+- Keyboard skills and accurate clinical notes
+- Experience with glucose monitoring data
+- Collaborate with physicians
+
+PREFERRED SKILLS AND BACKGROUND
+- Patient education for chronic conditions
+`)
+  assert.ok((nurse.score?.percent ?? 100) <= 15)
+  assert.ok(nurse.requirements.some((item) => item.conversation && /Collaborate with physicians/i.test(item.text)))
+  assert.ok(nurse.requirements.filter((item) => !item.conversation && !/glucose/i.test(item.text)).every((item) => item.status === 'missing'))
+
+  const backend = runDeterministicMatch(`Northline Systems is hiring a backend engineer.
+
+Required
+- Build distributed services in Go
+- Operate Kubernetes clusters
+- Design PostgreSQL schemas
+- Collaborate with product managers
+`)
+  assert.equal(backend.score?.percent, 0)
+  assert.ok(backend.requirements.some((item) => /Go/.test(item.text) && item.status === 'missing' && !item.conversation))
+})
+
+test('an AI review line credits only the parts the queue shows', () => {
+  const match = matchRequirement(
+    { text: 'UX patterns for multi-step workflows, AI-generated content, data-dense tables', kind: 'required' },
+    0,
+  )
+  assert.equal(match.status, 'partial')
+  assert.match(match.reason, /data tables|AI review/i)
+  assert.match(match.reason, /multi-step workflows/i)
 })
 
 test('a created surface without components is still loading', () => {

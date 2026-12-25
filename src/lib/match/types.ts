@@ -8,6 +8,13 @@ export interface ExtractedRequirement {
   kind: RequirementKind
 }
 
+export interface SkillEvidence {
+  skill: string
+  shown: boolean
+  evidenceTitle: string | null
+  href: string | null
+}
+
 export interface ScoredRequirement {
   id: string
   text: string
@@ -17,6 +24,8 @@ export interface ScoredRequirement {
   evidenceId: string | null
   href: string | null
   evidenceTitle: string | null
+  conversation?: boolean
+  skills?: SkillEvidence[]
 }
 
 export interface ExcludedItem {

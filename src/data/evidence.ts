@@ -251,7 +251,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'vitest',
       'testing library',
     ],
-    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library'],
+    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library', 'unit-tests'],
     openSource: true,
   },
   {
@@ -340,18 +340,18 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['playwright', 'testing library', 'vitest', 'jest', 'testing', 'ci', 'visual regression'],
-    shows: ['playwright', 'testing-library', 'vitest', 'jest'],
+    shows: ['playwright', 'testing-library', 'vitest', 'jest', 'unit-tests'],
   },
   {
     id: 'ai-review-queue',
     title: 'AI review queue',
     claim:
-      'The AI review queue is a sample expense table. You can select rows, filter and sort them, and accept, edit, or dismiss a simulated suggestion that shows its source and a confidence number.',
+      'The AI review queue is a sample expense table. You can select rows, filter and sort them, run bulk accept or dismiss, and accept, edit, or dismiss a simulated suggestion that shows its source and a confidence number.',
     href: '/artifacts/ai-review-queue',
     source: 'AI review queue article',
     kind: 'demo',
-    terms: ['data table', 'selection', 'filter', 'sort', 'ai review', 'review queue'],
-    shows: ['data-table', 'row-selection', 'filter-sort', 'ai-review'],
+    terms: ['data table', 'selection', 'filter', 'sort', 'bulk actions', 'ai review', 'review queue'],
+    shows: ['data-table', 'row-selection', 'filter', 'sort', 'filter-sort', 'bulk-actions', 'ai-review'],
   },
   {
     id: 'agentic-workflows',
