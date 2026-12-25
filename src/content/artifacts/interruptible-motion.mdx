@@ -1,0 +1,38 @@
+---
+title: Grab it halfway
+slug: interruptible-motion
+summary: Two sheets, the same press. One snaps back. One turns around.
+tags:
+  - motion
+  - frontend
+  - accessibility
+  - react
+published_at: 2026-12-25
+pinned: false
+---
+
+<InteractiveArticle demo={<InterruptibleMotion />}>
+
+The left sheet is a CSS transition. The right sheet rides the spring in `src/lib/spring.ts`. Both start closed and take the same press. After the first reverse, Open and Close still work, and you can grab the spring sheet while it moves.
+
+### When a transition is reversed
+
+The site ease-out starts at its fastest. Reverse a sheet that is moving up and the transition does not pause. On the next frame it is already moving down, often much faster than it was going up. The position trace draws a sharp corner at the mark. Pause and Step one frame are there if you want to watch that snap yourself.
+
+### What the spring keeps
+
+The spring stores position and velocity. A new target changes where it is heading. It keeps the speed it already had, so it slows, runs a little further, turns, and comes back. The trace draws a round turn. Grab the grip and the sheet follows your finger from the place you caught it. Past the top, it resists, and the grip stays in view.
+
+### How a throw picks an end
+
+On release I read the last few pointer samples and turn them into a speed. If the drag has been still for a tenth of a second, that counts as slow. A slow drag released near the middle goes to the nearest end. A fast throw is carried a fifth of a second further at that speed, and the sheet goes to the end that throw was heading for.
+
+### Reduced motion
+
+If you've asked for less motion, both sheets arrive at once. Dragging still follows your finger, and the line under the demo says so. The release still picks an end.
+
+### When a transition is the better choice
+
+I still use a plain CSS transition for a hover color and for a tooltip. Those changes are short, they rarely reverse halfway, and they do not need to keep a throw. A spring earns its place when the same object can be sent somewhere new before it has arrived, or when a person can catch it.
+
+</InteractiveArticle>

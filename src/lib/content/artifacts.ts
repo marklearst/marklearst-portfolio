@@ -10,6 +10,7 @@ import AgenticWorkflowsContent from '@/content/artifacts/agentic-workflows-claud
 import A11yCompanionV2ContrastHonestyContent from '@/content/artifacts/a11y-companion-v2-contrast-honesty.mdx'
 import A11yCompanionV3EvidenceContent from '@/content/artifacts/a11y-companion-v3-evidence.mdx'
 import AiReviewQueueContent from '@/content/artifacts/ai-review-queue.mdx'
+import InterruptibleMotionContent from '@/content/artifacts/interruptible-motion.mdx'
 
 export type ArtifactFrontmatter = {
   title: string
@@ -58,6 +59,10 @@ const ARTIFACT_ENTRIES: Array<{
   {
     fileName: 'ai-review-queue.mdx',
     Content: AiReviewQueueContent,
+  },
+  {
+    fileName: 'interruptible-motion.mdx',
+    Content: InterruptibleMotionContent,
   },
 ]
 
