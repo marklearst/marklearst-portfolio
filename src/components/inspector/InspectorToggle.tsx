@@ -28,7 +28,7 @@ export default function InspectorToggle() {
     >
       {loadStatus === 'error' ? <span className={styles.retryLabel}>Retry</span> : (
         <>
-          <InspectIcon size={18} />
+          <span className={styles.toggleIcon}><InspectIcon size={18} /></span>
           <span className={styles.toggleLabel}>Inspect</span>
         </>
       )}

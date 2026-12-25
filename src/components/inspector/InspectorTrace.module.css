@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  inset: auto calc(var(--space-5) + env(safe-area-inset-right, 0px)) calc(var(--space-5) + env(safe-area-inset-bottom, 0px)) auto;
+  inset: calc(var(--site-header-height) + var(--space-3)) calc(var(--space-5) + env(safe-area-inset-right, 0px)) auto auto;
 }
 .prompt p { margin: 0; }
 .path { list-style: none; padding: var(--space-4) 0; }
@@ -46,6 +46,7 @@
 @media (max-width: 959px) {
   .reader { inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)) auto; max-height: 48dvh; }
   .reader[data-above] { bottom: auto; top: calc(var(--site-header-height) + var(--space-2)); }
+  .prompt { inset: calc(var(--site-header-height) + var(--space-2)) var(--space-3) auto; }
   .path { padding-block: var(--space-2); }
   .path li { padding-bottom: var(--space-1); }
   .top button, .reader .more { min-height: 44px; }

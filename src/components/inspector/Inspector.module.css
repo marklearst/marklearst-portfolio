@@ -973,6 +973,11 @@
   --button-border: transparent;
 }
 
+.toggleIcon {
+  display: inline-flex;
+  flex: none;
+}
+
 .toggle svg {
   flex: none;
   color: var(--color-accent-primary);
@@ -1152,7 +1157,7 @@
 /* raw: breakpoints can't read custom properties. At 360 the icon leaves so the word Inspect still fits. */
 @media (max-width: 389px) {
 
-  .toggle svg {
+  .toggleIcon {
     display: none;
   }
 
