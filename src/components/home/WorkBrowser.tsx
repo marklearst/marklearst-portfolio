@@ -9,7 +9,6 @@ import styles from './FeaturedWork.module.css'
 
 interface WorkItem {
   id: string
-  label: string
   discipline: string
   title: ReactNode
   panel: ReactNode
@@ -99,7 +98,6 @@ export default function WorkBrowser({ items }: { items: readonly WorkItem[] }) {
             type='button'
             role='tab'
             id={`${id}-tab-${item.id}`}
-            aria-label={item.label}
             aria-selected={value === item.id}
             aria-controls={`${id}-panel-${item.id}`}
             tabIndex={value === item.id ? 0 : -1}

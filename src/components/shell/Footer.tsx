@@ -11,7 +11,7 @@ const coffeeUrl = 'https://www.buymeacoffee.com/marklearst'
 const socialLinks = [
   { name: 'GitHub', href: 'https://github.com/marklearst', platform: 'github', icon: GithubIcon },
   { name: 'LinkedIn', href: 'https://linkedin.com/in/marklearst', platform: 'linkedin', icon: LinkedinIcon },
-  { name: 'Email', href: 'mailto:github@marklearst.com', platform: 'email', icon: MailIcon },
+  { name: 'Email', href: 'mailto:jobs@marklearst.com', platform: 'email', icon: MailIcon },
 ] as const
 
 export default function Footer({ showPrivacyLink = true }: { showPrivacyLink?: boolean }) {
