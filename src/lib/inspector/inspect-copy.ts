@@ -21,5 +21,5 @@ export function inspectInput(keyboard: boolean, touch: boolean): InspectInput {
 
 /** One line on the first result, using the check that ran for this deploy. */
 export function inspectWhy(check: Pick<CheckSummary, 'tokens'>): string {
-  return `Primitree checks all ${check.tokens} of these named values on every deploy.`
+  return `Primitree, my token tool, checks all ${check.tokens} of these named values on every deploy.`
 }

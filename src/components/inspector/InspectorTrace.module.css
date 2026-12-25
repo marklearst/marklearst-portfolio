@@ -24,9 +24,18 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  inset: calc(var(--site-header-height) + var(--space-3)) calc(var(--space-5) + env(safe-area-inset-right, 0px)) auto auto;
+  /* Same edges as the header bar. The prompt sits over the page and does not take the pointer, except on Close. */
+  pointer-events: none;
+  /* raw: sit in the gap under the hero title and above the intro, which tokens do not name. */
+  inset: 608px auto auto;
+  left: 0;
+  right: 0;
+  width: min(calc(100% - 80px), 1280px);
+  margin-inline: auto;
+  padding-block: var(--space-2);
 }
 .prompt p { margin: 0; }
+.prompt button { pointer-events: auto; }
 .path { list-style: none; padding: var(--space-4) 0; }
 .path li { position: relative; display: grid; padding: 0 0 var(--space-3) var(--space-5); }
 .path li::before { content: ''; position: absolute; inset: 0 auto 0 var(--space-1); border-left: 1px solid var(--color-ink-muted); }
@@ -46,8 +55,26 @@
 @media (max-width: 959px) {
   .reader { inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom)) auto; max-height: 48dvh; }
   .reader[data-above] { bottom: auto; top: calc(var(--site-header-height) + var(--space-2)); }
-  .prompt { inset: calc(var(--site-header-height) + var(--space-2)) var(--space-3) auto; }
+  /* raw: the hero title ends higher on a narrower screen, and the intro starts below this band. */
+  .prompt { inset: 348px auto auto; left: 0; right: 0; }
   .path { padding-block: var(--space-2); }
   .path li { padding-bottom: var(--space-1); }
   .top button, .reader .more { min-height: 44px; }
+}
+
+/* raw: match the header bar gutters so the prompt lines up with it. */
+@media (max-width: 1060px) {
+  .prompt { width: calc(100% - 56px); }
+}
+/* raw: match the header bar gutters so the prompt lines up with it. */
+@media (max-width: 800px) {
+  .prompt { width: calc(100% - 48px); }
+}
+/* raw: tablet title and intro leave a shorter gap than the desktop hero. */
+@media (max-width: 959px) and (min-width: 656px) {
+  .prompt { top: 448px; }
+}
+/* raw: match the header bar gutters so the prompt lines up with it. */
+@media (max-width: 479px) {
+  .prompt { width: calc(100% - 32px); }
 }

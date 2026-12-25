@@ -509,7 +509,7 @@ export class InspectorRuntime {
       // From the dock, Escape steps back to the element it describes. From the page, it stops inspecting.
       const target = this.target
       if (active?.closest(DOCK) && (target instanceof HTMLElement || target instanceof SVGElement) && target.isConnected && target.matches(NATIVE_FOCUS)) {
-        target.focus()
+        target.focus({ preventScroll: true })
         return
       }
       void this.setInspecting(false)

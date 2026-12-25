@@ -22,6 +22,6 @@ test('the opening announcement names Escape and the current verb', () => {
 })
 
 test('the why line reads the live token count', () => {
-  assert.equal(inspectWhy({ tokens: 164 }), 'Primitree checks all 164 of these named values on every deploy.')
-  assert.equal(inspectWhy({ tokens: 12 }), 'Primitree checks all 12 of these named values on every deploy.')
+  assert.equal(inspectWhy({ tokens: 164 }), 'Primitree, my token tool, checks all 164 of these named values on every deploy.')
+  assert.equal(inspectWhy({ tokens: 12 }), 'Primitree, my token tool, checks all 12 of these named values on every deploy.')
 })

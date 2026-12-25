@@ -94,11 +94,6 @@ html[data-inspecting] [data-inspect-tab]:focus-visible {
   outline: none;
 }
 
-/* The opening prompt sits under the header, so the first screen stays readable. */
-html[data-inspecting]:not(:has([data-inspector-dock='trace']:not([data-prompt]))) #page-content {
-  padding-top: calc(var(--space-16) + var(--space-8));
-}
-
 /* raw: breakpoints can't read custom properties */
 @media (max-width: 959px) {
   /* Room to scroll the whole page clear of the inspector's sheet. */
