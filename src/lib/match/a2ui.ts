@@ -10,6 +10,7 @@ export const MATCH_CATALOG = {
     Text: { required: ['text'] },
     MatchScore: { required: ['percent', 'explanation'] },
     Requirement: { required: ['text', 'status', 'reason'] },
+    Split: { required: ['text'] },
     EvidenceLink: { required: ['href', 'label'] },
     Notice: { required: ['text'] },
   },
@@ -37,6 +38,9 @@ export interface A2uiComponent {
   href?: string
   label?: string
   kind?: string
+  shown?: number
+  partial?: number
+  missing?: number
 }
 
 export interface ValidatedSurface {
@@ -51,19 +55,34 @@ const STATUS_LABEL: Record<string, string> = {
   missing: 'Not shown on this site',
 }
 
-function strongestWork(result: MatchResult): Array<{ href: string; title: string }> {
-  const counts = new Map<string, { href: string; title: string; count: number }>()
+function strongestWork(result: MatchResult): Array<{ href: string; title: string; answers: string }> {
+  const counts = new Map<string, { href: string; title: string; answers: string[] }>()
   for (const requirement of result.requirements) {
-    if (requirement.status !== 'backed' || !requirement.href || !requirement.evidenceTitle) continue
-    if (!isEvidenceHref(requirement.href)) continue
-    const current = counts.get(requirement.href)
-    if (current) current.count += 1
-    else counts.set(requirement.href, { href: requirement.href, title: requirement.evidenceTitle, count: 1 })
+    if (requirement.conversation) continue
+    for (const skill of requirement.skills ?? []) {
+      if (!skill.shown || !skill.href || !skill.evidenceTitle || !isEvidenceHref(skill.href)) continue
+      const current = counts.get(skill.href) ?? { href: skill.href, title: skill.evidenceTitle, answers: [] }
+      if (!current.answers.includes(requirement.text)) current.answers.push(requirement.text)
+      counts.set(skill.href, current)
+    }
   }
   return [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title))
+    .sort((a, b) => b.answers.length - a.answers.length || a.title.localeCompare(b.title))
     .slice(0, 3)
-    .map(({ href, title }) => ({ href, title }))
+    .map((item) => ({
+      href: item.href,
+      title: item.title,
+      answers: item.answers.slice(0, 2).join('; '),
+    }))
+}
+
+function countLine(result: MatchResult): string {
+  const scored = result.requirements.filter((item) => !item.conversation)
+  const required = scored.filter((item) => item.kind === 'required')
+  const shown = required.filter((item) => item.status === 'backed').length
+  const partial = required.filter((item) => item.status === 'partial').length
+  const missing = required.filter((item) => item.status === 'missing').length
+  return `${shown} required ${shown === 1 ? 'requirement is' : 'requirements are'} shown, ${partial} partly shown, and ${missing} not shown.`
 }
 
 export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
@@ -72,7 +91,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     {
       id: 'root',
       component: 'Column',
-      children: ['score', 'strongest', 'shown', 'partial', 'missing', 'more'],
+      children: ['score', 'split', 'strongest', 'shown', 'partial', 'missing', 'conversation', 'more'],
     },
     { id: 'notice', component: 'Notice', text: result.message },
     { id: 'mode', component: 'Text', text: result.modeNote },
@@ -83,7 +102,10 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       id: 'score',
       component: 'MatchScore',
       percent: result.score.percent,
-      explanation: 'This is the share of scored requirements backed by published work on this site.',
+      explanation: countLine(result),
+      shown: result.requirements.filter((item) => !item.conversation && item.status === 'backed').length,
+      partial: result.requirements.filter((item) => !item.conversation && item.status === 'partial').length,
+      missing: result.requirements.filter((item) => !item.conversation && item.status === 'missing').length,
     })
   } else {
     components.push({
@@ -92,6 +114,16 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       text: result.message || 'No percentage is shown until there are scored requirements.',
     })
   }
+
+  const scored = result.requirements.filter((item) => !item.conversation)
+  components.push({
+    id: 'split',
+    component: 'Split',
+    text: 'Scored requirements',
+    shown: scored.filter((item) => item.status === 'backed').length,
+    partial: scored.filter((item) => item.status === 'partial').length,
+    missing: scored.filter((item) => item.status === 'missing').length,
+  })
 
   const strongestIds: string[] = []
   strongest.forEach((item, index) => {
@@ -102,6 +134,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       component: 'EvidenceLink',
       href: item.href,
       label: item.title,
+      text: item.answers,
     })
   })
   components.push({
@@ -124,7 +157,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
   for (const group of groups) {
     const ids: string[] = []
     result.requirements.forEach((requirement, index) => {
-      if (requirement.status !== group.status) return
+      if (requirement.conversation || requirement.status !== group.status) return
       const id = `req-${index + 1}`
       ids.push(id)
       const children = [`${id}-reason`]
@@ -164,6 +197,37 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       })
     }
   }
+
+  const conversationIds: string[] = []
+  result.requirements.forEach((requirement, index) => {
+    if (!requirement.conversation) return
+    const id = `talk-${index + 1}`
+    conversationIds.push(id)
+    components.push({
+      id,
+      component: 'Requirement',
+      text: requirement.text,
+      status: 'Better covered in a conversation',
+      reason: requirement.reason,
+      kind: requirement.kind === 'required' ? 'Required' : 'Nice to have',
+      children: [`${id}-reason`],
+    })
+    components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
+  })
+  components.push({ id: 'conversation-label', component: 'Text', text: 'Better covered in a conversation' })
+  components.push({
+    id: 'conversation',
+    component: 'Column',
+    children:
+      conversationIds.length > 0
+        ? ['conversation-label', 'conversation-note', ...conversationIds]
+        : ['conversation-label', 'conversation-note'],
+  })
+  components.push({
+    id: 'conversation-note',
+    component: 'Text',
+    text: 'These lines are not part of the percentage.',
+  })
 
   components.push({
     id: 'more',

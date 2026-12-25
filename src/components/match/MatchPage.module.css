@@ -5,7 +5,7 @@
 }
 
 .container {
-  width: min(calc(100% - var(--space-12)), calc(var(--space-16) * 14));
+  width: min(calc(100% - var(--space-12)), calc(var(--space-16) * 22));
   margin-inline: auto;
   padding-block: calc(var(--space-16) * 2) var(--space-16);
 }
@@ -80,11 +80,74 @@
 }
 
 .score h2,
-.groupTitle,
-.requirement h3 {
+.groupTitle {
   margin: 0 0 var(--space-3);
   color: var(--color-ink-primary);
   font: var(--font-weight-medium) var(--text-subheading) / var(--leading-subheading) var(--font-body);
+}
+
+.result {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.split,
+.work,
+.row,
+.rowText {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.splitBar {
+  display: flex;
+  gap: var(--space-1);
+  min-height: var(--space-3);
+}
+
+.splitShown,
+.splitPartial,
+.splitMissing {
+  min-width: var(--space-2);
+  border-radius: var(--radius-1);
+}
+
+.splitShown {
+  background: var(--color-ink-primary);
+}
+
+.splitPartial {
+  background: var(--color-ink-secondary);
+}
+
+.splitMissing {
+  background: var(--color-ink-muted);
+}
+
+.row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  min-height: var(--space-10);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-regular) var(--text-body) / var(--leading-body) var(--font-body);
+  cursor: pointer;
+}
+
+.nice {
+  display: block;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+}
+
+.requirement summary {
+  list-style: none;
+}
+
+.requirement summary::-webkit-details-marker {
+  display: none;
 }
 
 .group,
@@ -105,7 +168,7 @@
 }
 
 .percentValue {
-  font: var(--font-weight-medium) var(--text-heading) / var(--leading-heading) var(--font-body);
+  font: var(--font-weight-medium) var(--text-title) / var(--leading-title) var(--font-body);
 }
 
 .kind {
@@ -122,7 +185,8 @@
 .link:focus-visible,
 .results:focus-visible,
 .events summary:focus-visible,
-.more summary:focus-visible {
+.more summary:focus-visible,
+.row:focus-visible {
   outline: 2px solid var(--color-ink-primary);
   outline-offset: var(--space-1);
 }
@@ -152,5 +216,21 @@
   .container {
     width: calc(100% - var(--space-10));
     padding-block: calc(var(--space-16) + var(--space-12)) var(--space-12);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .events {
+    grid-column: 1 / -1;
   }
 }

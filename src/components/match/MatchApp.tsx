@@ -249,12 +249,16 @@ export default function MatchApp() {
       )}
 
       <div ref={resultRef} tabIndex={-1} className={styles.results}>
+        {busy && messages.length === 0 && <p className={styles.copy}>Reading the posting and matching it to published work.</p>}
+        {!busy && messages.length === 0 && !error && (
+          <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
+        )}
         {messages.length > 0 && <A2uiSurface messages={messages} />}
       </div>
 
       <details className={styles.events} open={showEvents} onToggle={(event) => setShowEvents(event.currentTarget.open)}>
         <summary>Show the event stream</summary>
-        <p className={styles.copy}>This is the AG-UI stream for the last match. Recruiters can ignore it.</p>
+        <p className={styles.copy}>This is the AG-UI stream for the last match.</p>
         <pre className={styles.code}>{events.length ? JSON.stringify(events, null, 2) : 'No events yet.'}</pre>
       </details>
     </div>

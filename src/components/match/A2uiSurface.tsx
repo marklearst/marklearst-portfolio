@@ -12,6 +12,13 @@ function toneFor(status: string | undefined): 'backed' | 'partial' | 'missing' |
   return 'neutral'
 }
 
+function shortStatus(status: string | undefined): string {
+  if (status === 'Backed by evidence') return 'Shown'
+  if (status === 'Partly backed') return 'Partly shown'
+  if (status === 'Not shown on this site') return 'Not shown'
+  return status ?? 'Not shown'
+}
+
 function renderComponent(component: A2uiComponent, byId: Map<string, A2uiComponent>): ReactNode {
   const children = (component.children ?? []).map((id) => {
     const child = byId.get(id)
@@ -23,18 +30,24 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
       if (component.id === 'more') {
         return (
           <details className={styles.more}>
-            <DisclosureSummary>How this percentage was calculated</DisclosureSummary>
+            <DisclosureSummary>Calculation and lines not scored</DisclosureSummary>
             <div className={styles.stack}>{children}</div>
           </details>
         )
       }
-      if (component.id === 'shown' || component.id === 'partial' || component.id === 'missing' || component.id === 'strongest') {
+      if (
+        component.id === 'shown' ||
+        component.id === 'partial' ||
+        component.id === 'missing' ||
+        component.id === 'strongest' ||
+        component.id === 'conversation'
+      ) {
         return <section className={styles.group}>{children}</section>
       }
       return <div className={styles.stack}>{children}</div>
     case 'Text':
       if (component.id?.endsWith('-label')) {
-        return <h2 className={styles.groupTitle}>{component.text}</h2>
+        return <h3 className={styles.groupTitle}>{component.text}</h3>
       }
       return <p className={styles.copy}>{component.text}</p>
     case 'Notice':
@@ -49,26 +62,39 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
           <p className={styles.copy}>{component.explanation}</p>
         </section>
       )
+    case 'Split': {
+      const shown = component.shown ?? 0
+      const partial = component.partial ?? 0
+      const missing = component.missing ?? 0
+      const total = Math.max(shown + partial + missing, 1)
+      return (
+        <div className={styles.split}>
+          <p className={styles.copy}>
+            Shown {shown}, partly shown {partial}, not shown {missing}.
+          </p>
+          <div className={styles.splitBar} aria-hidden='true'>
+            <span className={styles.splitShown} style={{ flexGrow: shown / total }} />
+            <span className={styles.splitPartial} style={{ flexGrow: partial / total }} />
+            <span className={styles.splitMissing} style={{ flexGrow: missing / total }} />
+          </div>
+        </div>
+      )
+    }
     case 'Requirement': {
       const reason = (component.children ?? [])
         .map((id) => byId.get(id))
         .find((child) => child?.component === 'Text')
-      const link = (component.children ?? [])
-        .map((id) => byId.get(id))
-        .find((child) => child?.component === 'EvidenceLink')
       return (
-        <article className={styles.requirement}>
-          <p className={styles.kind}>{component.kind}</p>
-          <h3>{component.text}</h3>
-          <StatusText tone={toneFor(component.status)}>{component.status ?? 'Not shown on this site'}</StatusText>
-          {link ? renderComponent(link, byId) : null}
-          {reason?.text ? (
-            <details className={styles.more}>
-              <DisclosureSummary>Why this status</DisclosureSummary>
-              <p className={styles.copy}>{reason.text}</p>
-            </details>
-          ) : null}
-        </article>
+        <details className={styles.requirement}>
+          <summary className={styles.row}>
+            <span className={styles.rowText}>
+              {component.text}
+              {component.kind === 'Nice to have' ? <span className={styles.nice}>Nice to have</span> : null}
+            </span>
+            <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
+          </summary>
+          {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
+        </details>
       )
     }
     case 'EvidenceLink':
@@ -76,10 +102,11 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
         return <p className={styles.copy}>That link is not in the published evidence index.</p>
       }
       return (
-        <p>
+        <p className={styles.work}>
           <a className={styles.link} href={component.href}>
             {component.label ?? 'Published work'}
           </a>
+          {component.text ? <span className={styles.copy}>{component.text}</span> : null}
         </p>
       )
     default:
