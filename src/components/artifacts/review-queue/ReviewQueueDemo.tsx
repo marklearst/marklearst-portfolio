@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CheckIcon, CopyIcon } from '@/components/ui/Icon'
+import { IconSwap } from '@/components/ui/IconSwap'
 import { Segmented, SegmentedOption } from '@/components/ui/Segmented'
+import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import {
   DEFAULT_CHUNK_SIZE,
   REVIEW_CATEGORIES,
@@ -13,43 +15,40 @@ import {
   emptySnapshot,
   formatAmount,
   formatConfidence,
-  needsPerson,
   reviewPrefersReducedMotion,
-  statusLabel,
   STREAM_DELAY_MS,
   streamDelayMs,
   streamSuggestionChunks,
   waitForStream,
-  suggestionText,
   type ConfidenceMode,
   type Decision,
   type QueueSnapshot,
-  type SampleItem,
-  type SortDirection,
-  type SortKey,
   type Speed,
-  type StatusFilter,
-  type Suggestion,
-  type SuggestionPhase,
 } from '@/lib/review-queue'
 import {
-  demoApplyBulkDecision,
-  demoItemStatus,
-  demoItems,
-  demoPartitionBulkAccept,
   demoSuggestionFor,
-  demoVisibleItems,
   receiptLabel,
   serializeReviewQueueSearch,
   type ReviewQueueData,
 } from '@/lib/review-queue-demo'
+import {
+  PILL_LABEL,
+  flowItems,
+  holdFor,
+  isTypingTarget,
+  nextUndecided,
+  pillFor,
+  policyFor,
+  queueComplete,
+  reviewedCount,
+  shortcutFor,
+  stepIndex,
+  summarize,
+} from '@/lib/review-queue-flow'
 import { REVIEW_QUEUE_EXCERPTS, type ReviewQueueExcerpt } from '@/lib/review-queue-excerpts'
 import type { CodeLines } from './highlight'
 import { useReviewQueueBoot } from './ReviewQueueBoot'
 import styles from './ReviewQueueDemo.module.css'
-import { IconSwap } from '@/components/ui/IconSwap'
-
-const STATUS_FILTERS: StatusFilter[] = ['all', 'open', 'needs-person', 'accepted', 'edited', 'dismissed']
 
 const EXCERPT_LABEL: Record<ReviewQueueExcerpt, string> = {
   speed: 'Delay for the current speed',
@@ -58,10 +57,20 @@ const EXCERPT_LABEL: Record<ReviewQueueExcerpt, string> = {
   fail: 'Failure branch for the fail switch',
 }
 
+const SHORTCUTS: [string, string][] = [
+  ['J / K', 'Next / previous'],
+  ['A', 'Accept'],
+  ['E', 'Edit'],
+  ['D', 'Dismiss'],
+  ['Z', 'Undo'],
+]
+
 type ReviewQueueDemoProps = {
   excerpts: Record<ReviewQueueExcerpt, string>
   highlighted: Record<ReviewQueueExcerpt, CodeLines>
 }
+
+type LastDecision = { itemId: string; kind: Decision['kind']; category: string }
 
 export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDemoProps) {
   const boot = useReviewQueueBoot()
@@ -72,51 +81,45 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
   const [chunkSize, setChunkSize] = useState(boot.chunk)
   const [chunkDraft, setChunkDraft] = useState(String(boot.chunk))
   const [data, setData] = useState<ReviewQueueData>(boot.data)
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('submitted')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
-  const [selected, setSelected] = useState<string[]>([])
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const items = flowItems(data)
+  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '')
   const [snapshot, setSnapshot] = useState<QueueSnapshot>(emptySnapshot)
-  const [undoStack, setUndoStack] = useState<QueueSnapshot[]>([])
-  const [phase, setPhase] = useState<SuggestionPhase>('idle')
-  const [streamed, setStreamed] = useState('')
-  const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
+  const [undoStack, setUndoStack] = useState<{ snapshot: QueueSnapshot; activeId: string }[]>([])
+  const [lastDecision, setLastDecision] = useState<LastDecision | null>(null)
+  const [phase, setPhase] = useState<'loading' | 'streaming' | 'ready' | 'error'>('ready')
+  const [streamed, setStreamed] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
-  const [editCategory, setEditCategory] = useState('')
   const [editNote, setEditNote] = useState('')
-  const [announcement, setAnnouncement] = useState('Select a row to review a simulated suggestion.')
+  const [showSummary, setShowSummary] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
   const [announceSeq, setAnnounceSeq] = useState(0)
   const [reviewTicket, setReviewTicket] = useState(0)
   const [lastControl, setLastControl] = useState<ReviewQueueExcerpt>('speed')
-  const [codeOpen, setCodeOpen] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [linkState, setLinkState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const request = useRef(0)
-  const announceGen = useRef(0)
-  const retryRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const editSelectRef = useRef<HTMLSelectElement>(null)
-  const editButtonRef = useRef<HTMLButtonElement>(null)
-  const undoRef = useRef<HTMLButtonElement>(null)
-  const resetRef = useRef<HTMLButtonElement>(null)
-  const dataRef = useRef<HTMLDivElement>(null)
-  const editingRef = useRef(false)
   const failRef = useRef(boot.fail)
+  const interacted = useRef(false)
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const linkTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const editStarted = useRef<{ confidence: ConfidenceMode; speed: Speed; chunkSize: number } | null>(null)
+  const editFirstRef = useRef<HTMLButtonElement>(null)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
+  const confirmRef = useRef<HTMLButtonElement>(null)
+  const paneRef = useRef<HTMLDivElement>(null)
+  const startOverRef = useRef<HTMLButtonElement>(null)
+  const queueRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
-  const items = demoItems(data)
-  const rows = useMemo(
-    () => demoVisibleItems(items, query, status, snapshot.decisions, confidence, sortKey, sortDirection),
-    [items, query, status, snapshot.decisions, confidence, sortKey, sortDirection],
-  )
-  const activeItem = items.find((item) => item.id === activeId) ?? null
-  const selectedVisible = selected.filter((itemId) => rows.some((row) => row.id === itemId))
-  const allVisibleSelected = rows.length > 0 && rows.every((row) => selected.includes(row.id))
+  const decisions = snapshot.decisions
+  const activeIndex = Math.max(0, items.findIndex((item) => item.id === activeId))
+  const activeItem = items[activeIndex] ?? items[0]
+  const suggestion = activeItem ? demoSuggestionFor(activeItem, confidence) : null
+  const hold = activeItem && suggestion ? holdFor(activeItem, suggestion) : null
+  const currentDecision = activeItem ? decisions[activeItem.id] : undefined
+  const reviewed = reviewedCount(items, decisions)
+  const complete = queueComplete(items, decisions)
+  const summaryVisible = complete && showSummary
+
   const source = excerpts[lastControl]
   function runningNoteFor(name: ReviewQueueExcerpt) {
     if (name === 'speed') {
@@ -149,9 +152,8 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
   }
 
   function announce(message: string) {
-    announceGen.current += 1
     setAnnouncement(message)
-    setAnnounceSeq(announceGen.current)
+    setAnnounceSeq((seq) => seq + 1)
   }
 
   function writeSettings(next: {
@@ -168,29 +170,6 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
     if (href !== current) window.history.replaceState(window.history.state, '', href)
   }
-
-  function clearQueue() {
-    request.current += 1
-    setQuery('')
-    setStatus('all')
-    setSortKey('submitted')
-    setSortDirection('asc')
-    setSelected([])
-    setActiveId(null)
-    setSnapshot(emptySnapshot())
-    setUndoStack([])
-    setPhase('idle')
-    setStreamed('')
-    setSuggestion(null)
-    setEditing(false)
-    setEditCategory('')
-    setEditNote('')
-    editStarted.current = null
-  }
-
-  useEffect(() => {
-    editingRef.current = editing
-  }, [editing])
 
   useEffect(() => {
     failRef.current = failNext
@@ -218,34 +197,31 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
     if (linkTimer.current) clearTimeout(linkTimer.current)
   }, [])
 
+  // Stream the reason in after the visitor moves to another receipt or changes a scenario.
+  // On arrival the first suggestion is already there in full, so nothing waits on a stream.
   useEffect(() => {
-    if (!activeItem || editingRef.current) return
-
+    if (!activeItem || !suggestion) return
+    if (!interacted.current && reviewTicket === 0 && !failRef.current) {
+      setPhase('ready')
+      setStreamed(null)
+      return
+    }
     const ticket = ++request.current
-    const startedAnnounce = announceGen.current
     const controller = new AbortController()
-    const nextSuggestion = demoSuggestionFor(activeItem, confidence)
-
+    const text = suggestion.summary
     const run = async () => {
       try {
-        await waitForStream(0, controller.signal)
-        if (ticket !== request.current) return
-        setSuggestion(nextSuggestion)
         setStreamed('')
         setPhase('loading')
-        await waitForStream(streamDelayMs(speed, reviewPrefersReducedMotion()) * 4, controller.signal)
+        await waitForStream(streamDelayMs(speed, reviewPrefersReducedMotion()) * 3, controller.signal)
         if (ticket !== request.current) return
         // excerpt:fail-start
         if (failRef.current) {
           setPhase('error')
-          if (announceGen.current === startedAnnounce) {
-            announce(`The suggestion for ${activeItem.merchant} failed. Retry, or turn the fail switch off.`)
-          }
+          announce(`The suggestion for ${activeItem.merchant} failed. Retry, or turn the fail switch off.`)
           return
         }
         // excerpt:fail-end
-
-        const text = suggestionText(nextSuggestion)
         const delay = streamDelayMs(speed, reviewPrefersReducedMotion())
         if (delay === 0) {
           setStreamed(text)
@@ -259,114 +235,161 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
           // excerpt:chunk-end
         }
         if (ticket !== request.current) return
-        const person = needsPerson(nextSuggestion.confidence)
-        setPhase(person ? 'needs-person' : 'ready')
-        if (announceGen.current === startedAnnounce) {
-          announce(
-            person
-              ? `Suggestion ready for ${activeItem.merchant}. Confidence ${formatConfidence(nextSuggestion.confidence)}. A person should decide.`
-              : `Suggestion ready for ${activeItem.merchant}. ${nextSuggestion.category}, confidence ${formatConfidence(nextSuggestion.confidence)}.`,
-          )
-        }
+        setPhase('ready')
+        setStreamed(null)
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return
         throw error
       }
     }
-
     void run()
     return () => controller.abort()
-  }, [activeItem, confidence, speed, chunkSize, reviewTicket])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeItem?.id, confidence, speed, chunkSize, reviewTicket])
 
   useEffect(() => {
-    if (phase === 'error') retryRef.current?.focus()
-  }, [phase])
-
-  useEffect(() => {
-    if (editing) editSelectRef.current?.focus()
+    if (editing) editFirstRef.current?.focus()
   }, [editing])
 
-  function remember(next: QueueSnapshot, message: string) {
-    setUndoStack((stack) => [...stack, snapshot])
-    setSnapshot(next)
-    announce(message)
+  useEffect(() => {
+    if (summaryVisible) startOverRef.current?.focus({ preventScroll: true })
+  }, [summaryVisible])
+
+  function openReceipt(nextId: string, focusQueue = false) {
+    interacted.current = true
+    setActiveId(nextId)
+    setEditing(false)
+    setShowSummary(false)
+    setReviewTicket((ticket) => ticket + 1)
+    if (focusQueue) queueMicrotask(() => queueRefs.current[nextId]?.focus({ preventScroll: true }))
   }
 
-  function decide(kind: Decision['kind'], edited?: { category: string; note: string }) {
-    if (!suggestion || !activeItem) return
-    const decision = decisionFromSuggestion(suggestion, kind, edited)
-    remember(
-      applyDecision(snapshot, decision),
-      kind === 'accepted'
-        ? `Accepted ${decision.category} for ${activeItem.merchant}.`
-        : kind === 'edited'
-          ? `Saved an edited category for ${activeItem.merchant}.`
-          : `Dismissed the suggestion for ${activeItem.merchant}.`,
+  function move(delta: 1 | -1, focusQueue = false) {
+    const next = items[stepIndex(items.length, activeIndex, delta)]
+    if (!next) return
+    openReceipt(next.id, focusQueue)
+    announce(`Receipt ${items.indexOf(next) + 1} of ${items.length}: ${next.merchant}.`)
+  }
+
+  function decide(kind: Decision['kind'], category?: string) {
+    if (!suggestion || !activeItem || phase === 'error') return
+    const decision = decisionFromSuggestion(
+      suggestion,
+      kind,
+      kind === 'edited' ? { category: category ?? suggestion.category, note: editNote || suggestion.summary } : undefined,
     )
-    endEdit()
-    queueMicrotask(() => undoRef.current?.focus())
+    setUndoStack((stack) => [...stack, { snapshot, activeId: activeItem.id }])
+    const nextSnapshot = applyDecision(snapshot, decision)
+    setSnapshot(nextSnapshot)
+    setLastDecision({ itemId: activeItem.id, kind, category: decision.category })
+    setEditing(false)
+    const verb = kind === 'accepted' ? 'Accepted' : kind === 'edited' ? 'Saved' : 'Dismissed'
+    const what = kind === 'dismissed' ? `the suggestion for ${activeItem.merchant}` : `${decision.category} for ${activeItem.merchant}`
+    if (queueComplete(items, nextSnapshot.decisions)) {
+      setShowSummary(true)
+      announce(`${verb} ${what}. All ${items.length} receipts are reviewed.`)
+      return
+    }
+    const next = nextUndecided(items, nextSnapshot.decisions, activeItem.id)
+    if (next) {
+      interacted.current = true
+      setActiveId(next)
+      setReviewTicket((ticket) => ticket + 1)
+    }
+    announce(`${verb} ${what}. Press Z to undo.`)
+  }
+
+  function accept() {
+    if (!activeItem || !suggestion) return
+    if (phase !== 'ready') return
+    if (currentDecision) {
+      announce(`${activeItem.merchant} is already ${PILL_LABEL[currentDecision.kind].toLowerCase()}. Undo or edit it to change it.`)
+      return
+    }
+    if (hold) {
+      announce(`${hold.title}. ${hold.check}`)
+      queueMicrotask(() => confirmRef.current?.focus({ preventScroll: true }))
+      return
+    }
+    decide('accepted')
+  }
+
+  function beginEdit() {
+    if (!suggestion || !activeItem || phase === 'error') return
+    setEditNote(currentDecision?.note || suggestion.summary)
+    setEditing(true)
   }
 
   function undo() {
     const previous = undoStack.at(-1)
     if (!previous) return
-    const remaining = undoStack.length - 1
     setUndoStack((stack) => stack.slice(0, -1))
-    setSnapshot(previous)
-    announce('Undid the last decision.')
-    if (remaining === 0) queueMicrotask(() => panelRef.current?.focus())
-  }
-
-  function toggleSort(nextKey: SortKey) {
-    if (sortKey === nextKey) {
-      setSortDirection((direction) => (direction === 'asc' ? 'desc' : 'asc'))
-      return
-    }
-    setSortKey(nextKey)
-    setSortDirection('asc')
-  }
-
-  function toggleSelected(itemId: string) {
-    setSelected((current) => (
-      current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId]
-    ))
-  }
-
-  function bulk(kind: 'accepted' | 'dismissed') {
-    if (selectedVisible.length === 0) return
-    if (kind === 'accepted') {
-      const { accept, held } = demoPartitionBulkAccept(selectedVisible, confidence, snapshot.decisions, items)
-      if (accept.length === 0) {
-        announce('Those rows need a person. Review them one at a time.')
-        return
-      }
-      remember(
-        demoApplyBulkDecision(snapshot, accept, 'accepted', confidence, items),
-        held.length
-          ? `Accepted ${accept.length} selected ${accept.length === 1 ? 'row' : 'rows'}. ${held.length} still ${held.length === 1 ? 'needs' : 'need'} a person.`
-          : `Accepted suggestions for ${accept.length} selected ${accept.length === 1 ? 'row' : 'rows'}.`,
-      )
-      setSelected((current) => current.filter((id) => !accept.includes(id)))
-      return
-    }
-    remember(
-      demoApplyBulkDecision(snapshot, selectedVisible, 'dismissed', confidence, items),
-      `Dismissed suggestions for ${selectedVisible.length} selected ${selectedVisible.length === 1 ? 'row' : 'rows'}.`,
-    )
-    setSelected((current) => current.filter((id) => !selectedVisible.includes(id)))
-  }
-
-  function reviewRow(item: SampleItem) {
-    setActiveId(item.id)
-    setReviewTicket((ticket) => ticket + 1)
-    setPhase('loading')
-    setStreamed('')
-    editStarted.current = null
+    setSnapshot(previous.snapshot)
+    setLastDecision(null)
+    setShowSummary(false)
     setEditing(false)
-    queueMicrotask(() => {
-      panelRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      panelRef.current?.focus({ preventScroll: true })
-    })
+    interacted.current = true
+    setActiveId(previous.activeId)
+    setReviewTicket((ticket) => ticket + 1)
+    announce('Undid the last decision.')
+  }
+
+  function startOver() {
+    request.current += 1
+    interacted.current = false
+    setSnapshot(emptySnapshot())
+    setUndoStack([])
+    setLastDecision(null)
+    setEditing(false)
+    setShowSummary(false)
+    setPhase('ready')
+    setStreamed(null)
+    setActiveId(items[0]?.id ?? '')
+    announce('Started the sample queue over.')
+    queueMicrotask(() => paneRef.current?.focus({ preventScroll: true }))
+  }
+
+  const keyHandler = useRef<(event: KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+   keyHandler.current = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) return
+    const target = event.target as HTMLElement | null
+    if (!target) return
+    // Leave keys alone while focus is somewhere else on the page, unless nothing has focus.
+    const section = paneRef.current?.closest('section')
+    const idle = target === document.body || target === document.documentElement
+    if (!idle && section && !section.contains(target)) return
+    if (isTypingTarget(target)) return
+    const shortcut = shortcutFor(event.key, event)
+    if (!shortcut) return
+    const inQueue = Boolean(target.closest('[data-queue-list]'))
+    if ((shortcut === 'next' || shortcut === 'prev') && inQueue && event.key.startsWith('Arrow')) return
+    if (event.key.startsWith('Arrow') && target.closest('[role="radiogroup"]')) return
+    event.preventDefault()
+    if (shortcut === 'next') return move(1, inQueue)
+    if (shortcut === 'prev') return move(-1, inQueue)
+    if (shortcut === 'undo') return undo()
+    if (summaryVisible) return
+    if (shortcut === 'accept') return accept()
+    if (shortcut === 'edit') return beginEdit()
+    if (shortcut === 'dismiss') {
+      if (phase !== 'ready') return
+      decide('dismissed')
+    }
+   }
+  })
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => keyHandler.current(event)
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
+
+  function onQueueKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    const next = items[stepIndex(items.length, index, event.key === 'ArrowDown' ? 1 : -1)]
+    if (next) openReceipt(next.id, true)
   }
 
   function commitChunkDraft() {
@@ -374,52 +397,35 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
     setChunkSize(next)
     setChunkDraft(String(next))
     setLastControl('chunk')
+    interacted.current = true
+    setReviewTicket((ticket) => ticket + 1)
   }
 
-  function beginEdit() {
-    if (!suggestion || !activeItem) return
-    const decision = snapshot.decisions[activeItem.id]
-    editStarted.current = { confidence, speed, chunkSize }
-    setEditCategory(decision?.category ?? suggestion.category)
-    setEditNote(decision?.note || suggestion.summary)
-    setEditing(true)
-  }
-
-  function endEdit() {
-    const started = editStarted.current
-    editStarted.current = null
-    setEditing(false)
-    if (
-      started
-      && (started.confidence !== confidence || started.speed !== speed || started.chunkSize !== chunkSize)
-    ) {
-      setReviewTicket((ticket) => ticket + 1)
-    }
-  }
-
-  function resetDemo() {
+  function resetScenarios() {
     setSpeed('default')
     setConfidence('mixed')
     setFailNext(false)
     failRef.current = false
     setChunkSize(DEFAULT_CHUNK_SIZE)
     setChunkDraft(String(DEFAULT_CHUNK_SIZE))
-    setData('normal')
+    if (data !== 'normal') setData('normal')
     setLastControl('speed')
-    clearQueue()
-    announce('Reset the sample queue.')
-    queueMicrotask(() => resetRef.current?.focus())
+    startOver()
   }
 
   function changeData(next: ReviewQueueData) {
     if (next === data) return
     setData(next)
-    clearQueue()
+    const nextItems = flowItems(next)
+    interacted.current = true
+    setSnapshot(emptySnapshot())
+    setUndoStack([])
+    setLastDecision(null)
+    setEditing(false)
+    setShowSummary(false)
+    setActiveId(nextItems[0]?.id ?? '')
+    setReviewTicket((ticket) => ticket + 1)
     announce(next === 'worst' ? 'Showing the worst-case invented rows.' : 'Showing the normal invented rows.')
-    queueMicrotask(() => {
-      const selectedOption = dataRef.current?.querySelector<HTMLInputElement>('input:checked')
-      selectedOption?.focus()
-    })
   }
 
   async function copySource() {
@@ -446,57 +452,325 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
     }
   }
 
-  const shownPhase = activeItem ? phase : 'idle'
-  const busy = shownPhase === 'loading' || shownPhase === 'streaming'
-  const currentDecision = activeItem ? snapshot.decisions[activeItem.id] : undefined
-  const canDecide = (shownPhase === 'ready' || shownPhase === 'needs-person') && !editing
-  const activeVisible = Boolean(activeItem && rows.some((row) => row.id === activeItem.id))
+  const busy = phase === 'loading' || phase === 'streaming'
+  const reasonText = streamed ?? suggestion?.summary ?? ''
+  const outcome = summarize(items, decisions)
+  const lastItem = lastDecision ? items.find((item) => item.id === lastDecision.itemId) : undefined
+  const receiptLine = activeItem ? receiptLabel(activeItem) : ''
+  const missingReceipt = Boolean(activeItem && !activeItem.receiptLine.trim())
 
   return (
-    <section className={styles.demo} aria-labelledby={`${id}-title`} data-phase={shownPhase}>
+    <section
+      className={styles.demo}
+      aria-labelledby={`${id}-title`}
+      data-phase={phase}
+    >
       <header className={styles.header}>
-        <div>
+        <div className={styles.heading}>
           <h2 id={`${id}-title`} className={styles.title}>Expense review</h2>
-          <p className={styles.lede}>Select a row. Check the suggestion, then accept, edit, or dismiss it.</p>
+          <p className={styles.lede}>
+            Each receipt comes with a suggested category and the receipt line behind it. Accept it, edit it, or dismiss it.
+          </p>
         </div>
         <p className={styles.sample}>Sample data. Simulated AI.</p>
       </header>
 
-      <div className={styles.stage}>
-        <div className={styles.controls}>
-          <div className={styles.control}>
-            <span className={styles.controlLabel} id={`${id}-speed`}>Speed</span>
-            <Segmented
-              aria-labelledby={`${id}-speed`}
-              value={speed}
-              onValueChange={(value) => {
-                setSpeed(value)
-                setLastControl('speed')
-              }}
-            >
-              <SegmentedOption value="slow">Slow</SegmentedOption>
-              <SegmentedOption value="default">Default</SegmentedOption>
-              <SegmentedOption value="fast">Fast</SegmentedOption>
-            </Segmented>
-          </div>
-          <div className={styles.control}>
-            <span className={styles.controlLabel} id={`${id}-confidence`}>Confidence</span>
-            <Segmented
-              aria-labelledby={`${id}-confidence`}
-              value={confidence}
-              onValueChange={(value) => {
-                setConfidence(value)
-                setLastControl('confidence')
-              }}
-            >
-              <SegmentedOption value="mixed">Mixed</SegmentedOption>
-              <SegmentedOption value="high">High</SegmentedOption>
-              <SegmentedOption value="low">Low</SegmentedOption>
-            </Segmented>
-          </div>
-          <div className={styles.control}>
-            <span className={styles.controlLabel} id={`${id}-rows`}>Rows</span>
-            <div ref={dataRef}>
+      <div className={styles.progress}>
+        <p className={styles.progressText}>
+          <strong>{reviewed} of {items.length} reviewed</strong>
+          {!summaryVisible && activeItem && <span> · Receipt {activeIndex + 1} of {items.length}</span>}
+        </p>
+        <div className={styles.steps} aria-hidden="true">
+          {items.map((item) => (
+            <span
+              key={item.id}
+              className={styles.step}
+              data-done={decisions[item.id] ? decisions[item.id].kind : undefined}
+              data-current={!summaryVisible && item.id === activeItem?.id ? true : undefined}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.workspace}>
+        <nav className={styles.queue} aria-label="Receipts in this queue">
+          <ul className={styles.queueList} data-queue-list>
+            {items.map((item, index) => {
+              const pill = pillFor(item, decisions, confidence)
+              const decision = decisions[item.id]
+              const current = !summaryVisible && item.id === activeItem?.id
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    ref={(node) => { queueRefs.current[item.id] = node }}
+                    className={styles.queueItem}
+                    aria-current={current ? 'true' : undefined}
+                    onClick={() => openReceipt(item.id)}
+                    onKeyDown={(event) => onQueueKeyDown(event, index)}
+                  >
+                    <span className={styles.queueTop}>
+                      <span className={styles.queueMerchant}>{item.merchant}</span>
+                      <span className={styles.queueAmount}>{formatAmount(item.amount)}</span>
+                    </span>
+                    <span className={styles.queueBottom}>
+                      <span className={styles.queueLine}>{receiptLabel(item)}</span>
+                      <span className={styles.pill} data-status={pill}>
+                        {PILL_LABEL[pill]}{decision && decision.kind !== 'dismissed' ? ` · ${decision.category}` : ''}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+
+        <div ref={paneRef} className={styles.pane} tabIndex={-1} aria-busy={busy}>
+          {summaryVisible ? (
+            <div className={styles.summary}>
+              <p className={styles.eyebrow}>Queue finished</p>
+              <h3 className={styles.paneTitle}>All {items.length} receipts reviewed</h3>
+              <dl className={styles.totals}>
+                <div><dt>Accepted</dt><dd>{outcome.accepted}</dd></div>
+                <div><dt>Edited</dt><dd>{outcome.edited}</dd></div>
+                <div><dt>Dismissed</dt><dd>{outcome.dismissed}</dd></div>
+              </dl>
+              <ul className={styles.outcomeList}>
+                {items.map((item) => {
+                  const decision = decisions[item.id]
+                  if (!decision) return null
+                  return (
+                    <li key={item.id}>
+                      <span className={styles.outcomeMerchant}>{item.merchant}</span>
+                      <span className={styles.pill} data-status={decision.kind}>
+                        {PILL_LABEL[decision.kind]}{decision.kind !== 'dismissed' ? ` · ${decision.category}` : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className={styles.actions}>
+                <Button ref={startOverRef} onClick={startOver}>Start over</Button>
+                <Button variant="ghost" disabled={undoStack.length === 0} onClick={undo}>Undo last decision</Button>
+              </div>
+            </div>
+          ) : activeItem && suggestion ? (
+            <>
+              <div className={styles.receipt} aria-label={`Receipt from ${activeItem.merchant}`}>
+                <div className={styles.receiptHead}>
+                  <div>
+                    <p className={styles.eyebrow}>Receipt {activeIndex + 1} of {items.length}</p>
+                    <h3 className={styles.paneTitle}>{activeItem.merchant}</h3>
+                  </div>
+                  <p className={styles.amount}>{formatAmount(activeItem.amount)}</p>
+                </div>
+                <p className={styles.receiptMeta}>Submitted {activeItem.submitted}</p>
+                <p className={styles.evidence} data-missing={missingReceipt || undefined}>
+                  <span className={styles.evidenceLabel}>Receipt line</span>
+                  <mark className={styles.mark}>{missingReceipt ? 'No receipt line on this receipt' : receiptLine}</mark>
+                </p>
+                <p className={styles.policy}>
+                  <span className={styles.evidenceLabel}>Policy</span>
+                  {policyFor(activeItem)}
+                </p>
+              </div>
+
+              <div className={styles.suggestion}>
+                <div className={styles.suggestionHead}>
+                  <p className={styles.eyebrow}>AI suggestion</p>
+                  <span className={styles.confidence} data-low={hold ? true : undefined}>
+                    Confidence {formatConfidence(suggestion.confidence)}
+                  </span>
+                </div>
+                {phase === 'error' ? (
+                  <div className={styles.error}>
+                    <p>The simulated suggestion failed. Nothing was saved.</p>
+                    <div className={styles.actions}>
+                      <Button size="sm" onClick={() => { interacted.current = true; setReviewTicket((t) => t + 1) }}>Retry</Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          failRef.current = false
+                          setFailNext(false)
+                          interacted.current = true
+                          setReviewTicket((t) => t + 1)
+                        }}
+                      >
+                        Turn fail off
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className={styles.proposed}>
+                      <span className={styles.evidenceLabel}>Proposed category</span>
+                      <span className={styles.category}>{busy && phase === 'loading' ? 'Reading the receipt…' : suggestion.category}</span>
+                    </p>
+                    <p className={styles.reason}>
+                      <span className={styles.streamSizer} aria-hidden="true">{suggestion.summary}</span>
+                      <span className={styles.streamText}>{phase === 'loading' ? '' : reasonText}</span>
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {currentDecision && (
+                <p className={styles.decisionNote}>
+                  You marked this receipt <strong>{PILL_LABEL[currentDecision.kind]}</strong>
+                  {currentDecision.kind !== 'dismissed' ? <> as <strong>{currentDecision.category}</strong></> : null}.
+                  Pick another receipt, or undo to change it.
+                </p>
+              )}
+
+              {hold && !currentDecision && phase !== 'error' && (
+                <div className={styles.hold} role="note">
+                  <p className={styles.holdTitle}>{hold.title}</p>
+                  <p className={styles.holdDetail}>{hold.detail}</p>
+                  <p className={styles.holdCheck}><strong>What to check:</strong> {hold.check}</p>
+                </div>
+              )}
+
+              {editing && phase !== 'error' ? (
+                <div className={styles.edit}>
+                  <p className={styles.editLabel} id={`${id}-edit`}>
+                    {hold ? 'Confirm or change the category. Picking one saves it.' : 'Pick the right category. Picking one saves it.'}
+                  </p>
+                  <div className={styles.chips} role="group" aria-labelledby={`${id}-edit`}>
+                    {REVIEW_CATEGORIES.map((category, index) => (
+                      <button
+                        key={category}
+                        type="button"
+                        ref={index === 0 ? editFirstRef : undefined}
+                        className={styles.chip}
+                        data-suggested={category === suggestion.category || undefined}
+                        onClick={() => {
+                          if (hold && category === suggestion.category && !currentDecision) decide('accepted')
+                          else decide('edited', category)
+                        }}
+                      >
+                        {category}
+                        {category === suggestion.category && <span className={styles.chipTag}>Suggested</span>}
+                      </button>
+                    ))}
+                  </div>
+                  <label className={styles.noteField}>
+                    <span>Note (optional)</span>
+                    <input
+                      type="text"
+                      value={editNote}
+                      onChange={(event) => setEditNote(event.currentTarget.value)}
+                    />
+                  </label>
+                  <div className={styles.actions}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditing(false)
+                        queueMicrotask(() => editButtonRef.current?.focus())
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className={styles.actions}>
+                  {hold && !currentDecision ? (
+                    <>
+                      <Button
+                        ref={confirmRef}
+                        disabled={phase !== 'ready'}
+                        onClick={beginEdit}
+                      >
+                        Review category
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        disabled
+                        aria-describedby={`${id}-held`}
+                        className={styles.heldButton}
+                      >
+                        Accept held
+                      </Button>
+                      <span id={`${id}-held`} className={styles.srOnly}>{hold.title}</span>
+                    </>
+                  ) : (
+                    <Button disabled={phase !== 'ready' || Boolean(currentDecision)} onClick={accept}>Accept</Button>
+                  )}
+                  {!(hold && !currentDecision) && (
+                    <Button ref={editButtonRef} variant="secondary" disabled={phase !== 'ready'} onClick={beginEdit}>Edit</Button>
+                  )}
+                  <Button variant="ghost" disabled={phase !== 'ready'} onClick={() => decide('dismissed')}>Dismiss</Button>
+                  <Button variant="ghost" disabled={undoStack.length === 0} onClick={undo}>Undo</Button>
+                </div>
+              )}
+
+              {lastDecision && lastItem && undoStack.length > 0 && (
+                <div className={styles.undoBar}>
+                  <span>
+                    {lastDecision.kind === 'accepted' && `Accepted ${lastDecision.category} for ${lastItem.merchant}.`}
+                    {lastDecision.kind === 'edited' && `Saved ${lastDecision.category} for ${lastItem.merchant}.`}
+                    {lastDecision.kind === 'dismissed' && `Dismissed the suggestion for ${lastItem.merchant}.`}
+                  </span>
+                  <button type="button" className={styles.undoLink} onClick={undo}>Undo <kbd>Z</kbd></button>
+                </div>
+              )}
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      {complete && !summaryVisible && (
+        <div className={styles.actions}>
+          <Button size="sm" variant="secondary" onClick={() => setShowSummary(true)}>See summary</Button>
+        </div>
+      )}
+
+      <ul className={styles.shortcuts} aria-label="Keyboard shortcuts">
+        {SHORTCUTS.map(([key, label]) => (
+          <li key={key}><kbd>{key}</kbd> {label}</li>
+        ))}
+      </ul>
+
+      <details className={styles.drawer}>
+        <DisclosureSummary>Test scenarios &amp; live code</DisclosureSummary>
+        <div className={styles.drawerBody}>
+          <div className={styles.controls}>
+            <div className={styles.control}>
+              <span className={styles.controlLabel} id={`${id}-speed`}>Speed</span>
+              <Segmented
+                aria-labelledby={`${id}-speed`}
+                value={speed}
+                onValueChange={(value) => {
+                  setSpeed(value)
+                  setLastControl('speed')
+                }}
+              >
+                <SegmentedOption value="slow">Slow</SegmentedOption>
+                <SegmentedOption value="default">Default</SegmentedOption>
+                <SegmentedOption value="fast">Fast</SegmentedOption>
+              </Segmented>
+            </div>
+            <div className={styles.control}>
+              <span className={styles.controlLabel} id={`${id}-confidence`}>Confidence</span>
+              <Segmented
+                aria-labelledby={`${id}-confidence`}
+                value={confidence}
+                onValueChange={(value) => {
+                  setConfidence(value)
+                  setLastControl('confidence')
+                }}
+              >
+                <SegmentedOption value="mixed">Mixed</SegmentedOption>
+                <SegmentedOption value="high">High</SegmentedOption>
+                <SegmentedOption value="low">Low</SegmentedOption>
+              </Segmented>
+            </div>
+            <div className={styles.control}>
+              <span className={styles.controlLabel} id={`${id}-rows`}>Rows</span>
               <Segmented
                 aria-labelledby={`${id}-rows`}
                 value={data}
@@ -506,361 +780,98 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
                 <SegmentedOption value="worst">Worst case</SegmentedOption>
               </Segmented>
             </div>
-          </div>
-          <label className={`${styles.control} ${styles.chunkControl}`}>
-            <span className={styles.controlLabel}>Characters per step</span>
-            <input
-              className={styles.chunkInput}
-              type="number"
-              min={1}
-              max={24}
-              inputMode="numeric"
-              value={chunkDraft}
-              onChange={(event) => {
-                setChunkDraft(event.currentTarget.value)
-                setLastControl('chunk')
-              }}
-              onBlur={commitChunkDraft}
-            />
-          </label>
-          <div className={styles.actionRow}>
-            <label className={styles.failSwitch}>
+            <label className={`${styles.control} ${styles.chunkControl}`}>
+              <span className={styles.controlLabel}>Characters per step</span>
               <input
-                type="checkbox"
-                checked={failNext}
+                className={styles.chunkInput}
+                type="number"
+                min={1}
+                max={24}
+                inputMode="numeric"
+                value={chunkDraft}
                 onChange={(event) => {
-                  setFailNext(event.currentTarget.checked)
-                  setLastControl('fail')
+                  setChunkDraft(event.currentTarget.value)
+                  setLastControl('chunk')
                 }}
+                onBlur={commitChunkDraft}
               />
-              Fail the next suggestion
             </label>
-            <Button ref={resetRef} size="sm" variant="secondary" onClick={resetDemo}>Reset</Button>
-            <Button size="sm" variant="ghost" onClick={() => void copyLink()}>
-              {linkState === 'copied' ? 'Copied' : linkState === 'failed' ? 'Copy failed' : 'Copy link'}
-            </Button>
-          </div>
-          <Button
-            size="sm"
-            variant="secondary"
-            className={styles.sourceToggle}
-            aria-expanded={codeOpen}
-            aria-controls={`${id}-source`}
-            onClick={() => setCodeOpen((open) => !open)}
-          >
-            {codeOpen ? 'Hide the code' : 'Show the code'}
-          </Button>
-        </div>
-
-        <div
-          id={`${id}-source`}
-          className={styles.sourceStack}
-          data-open={codeOpen || undefined}
-        >
-          {REVIEW_QUEUE_EXCERPTS.map((name) => {
-            const active = name === lastControl
-            const lines = excerpts[name].split('\n')
-            return (
-              <div
-                key={name}
-                className={styles.sourcePanel}
-                data-active={active || undefined}
-                aria-hidden={active ? undefined : true}
-                inert={active ? undefined : true}
-              >
-                <div className={styles.sourceHead}>
-                  <p className={styles.sourceTitle}>{EXCERPT_LABEL[name]}</p>
-                  <button
-                    type="button"
-                    className={styles.copyCode}
-                    aria-label="Copy code"
-                    tabIndex={active ? undefined : -1}
-                    onClick={() => void copySource()}
-                  >
-                    <IconSwap swapped={copyState === 'copied'} from={<CopyIcon />} to={<CheckIcon />} />
-                    <span>{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</span>
-                  </button>
-                </div>
-                <p className={styles.running}>{runningNoteFor(name)}</p>
-                <pre
-                  className={styles.sourceCode}
-                  tabIndex={active ? 0 : -1}
-                  role="group"
-                  aria-label={`${EXCERPT_LABEL[name]}, typescript code`}
-                >
-                  <code>
-                    {highlighted[name].map((tokens, index) => (
-                      <span
-                        key={index}
-                        className={styles.sourceLine}
-                        data-marked={isMarkedLine(name, lines[index] ?? '') || undefined}
-                      >
-                        {tokens.map((token, tokenIndex) => (
-                          <span key={tokenIndex} style={token.style}>{token.text}</span>
-                        ))}
-                        {'\n'}
-                      </span>
-                    ))}
-                  </code>
-                </pre>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className={styles.toolbar}>
-        <label className={styles.field}>
-          <span>Filter</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
-            placeholder="Merchant or receipt line"
-          />
-        </label>
-        <label className={styles.field}>
-          <span>Show</span>
-          <select value={status} onChange={(event) => setStatus(event.currentTarget.value as StatusFilter)}>
-            {STATUS_FILTERS.map((value) => (
-              <option key={value} value={value}>{statusLabel(value)}</option>
-            ))}
-          </select>
-        </label>
-        <div className={styles.bulk} role="group" aria-label="Bulk actions">
-          <Button size="sm" variant="secondary" disabled={selectedVisible.length === 0} onClick={() => bulk('accepted')}>
-            Accept selected
-          </Button>
-          <Button size="sm" variant="ghost" disabled={selectedVisible.length === 0} onClick={() => bulk('dismissed')}>
-            Dismiss selected
-          </Button>
-        </div>
-      </div>
-
-      <div ref={panelRef} className={styles.panel} aria-busy={busy} tabIndex={-1}>
-        {(!activeItem || !activeVisible) && rows.length === 0 && <p>Clear the filter to review a row.</p>}
-        {(!activeItem || !activeVisible) && rows.length > 0 && <p>Select a row to stream a simulated suggestion.</p>}
-        {activeItem && activeVisible && shownPhase === 'loading' && <p>Reading the sample receipt for {activeItem.merchant}…</p>}
-        {activeItem && activeVisible && shownPhase === 'error' && (
-          <div className={styles.error}>
-            <p>The simulated suggestion failed. Nothing was saved.</p>
-            <div className={styles.actions}>
-              <Button ref={retryRef} size="sm" onClick={() => reviewRow(activeItem)}>Retry</Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  failRef.current = false
-                  setFailNext(false)
-                  reviewRow(activeItem)
-                }}
-              >
-                Turn fail off
+            <div className={styles.actionRow}>
+              <label className={styles.failSwitch}>
+                <input
+                  type="checkbox"
+                  checked={failNext}
+                  onChange={(event) => {
+                    setFailNext(event.currentTarget.checked)
+                    failRef.current = event.currentTarget.checked
+                    setLastControl('fail')
+                  }}
+                />
+                Fail the next suggestion
+              </label>
+              <Button size="sm" variant="secondary" onClick={resetScenarios}>Reset</Button>
+              <Button size="sm" variant="ghost" onClick={() => void copyLink()}>
+                {linkState === 'copied' ? 'Copied' : linkState === 'failed' ? 'Copy failed' : 'Copy link'}
               </Button>
             </div>
           </div>
-        )}
-        {activeItem && activeVisible && suggestion && (shownPhase === 'streaming' || shownPhase === 'ready' || shownPhase === 'needs-person') && (
-          <>
-            <p className={styles.panelMeta}>
-              <span>{activeItem.merchant}</span>
-              <span>Confidence {formatConfidence(suggestion.confidence)}</span>
-            </p>
-            {shownPhase === 'needs-person' && (
-              <p className={styles.needsPerson}>A person should decide. The confidence is below 70%.</p>
-            )}
-            <p className={styles.stream} aria-live="off">
-              <span className={styles.streamSizer} aria-hidden="true">{suggestionText(suggestion)}</span>
-              <span className={styles.streamText}>{streamed}</span>
-            </p>
-            <p className={styles.source}>Source: {suggestion.source}</p>
-            {currentDecision && (
-              <p className={styles.decision}>
-                {statusLabel(currentDecision.kind)} · {currentDecision.category}
-                {currentDecision.note ? ` · ${currentDecision.note}` : ''}
-              </p>
-            )}
-            {editing ? (
-              <form
-                className={styles.edit}
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  decide('edited', { category: editCategory, note: editNote })
-                }}
-              >
-                <label className={styles.field}>
-                  <span>Category</span>
-                  <select ref={editSelectRef} value={editCategory} onChange={(event) => setEditCategory(event.currentTarget.value)}>
-                    {REVIEW_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
-                  </select>
-                </label>
-                <label className={styles.field}>
-                  <span>Note</span>
-                  <textarea
-                    value={editNote}
-                    onChange={(event) => setEditNote(event.currentTarget.value)}
-                    rows={3}
-                  />
-                </label>
-                <div className={styles.actions}>
-                  <Button size="sm" type="submit">Save edit</Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      endEdit()
-                      queueMicrotask(() => editButtonRef.current?.focus() ?? panelRef.current?.focus())
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className={styles.actions}>
-                <Button size="sm" disabled={!canDecide} onClick={() => decide('accepted')}>Accept</Button>
-                <Button
-                  ref={editButtonRef}
-                  size="sm"
-                  variant="secondary"
-                  disabled={!canDecide}
-                  onClick={beginEdit}
+
+          <div className={styles.sourceStack}>
+            {REVIEW_QUEUE_EXCERPTS.map((name) => {
+              const active = name === lastControl
+              const lines = excerpts[name].split('\n')
+              return (
+                <div
+                  key={name}
+                  className={styles.sourcePanel}
+                  data-active={active || undefined}
+                  aria-hidden={active ? undefined : true}
+                  inert={active ? undefined : true}
                 >
-                  Edit
-                </Button>
-                <Button size="sm" variant="ghost" disabled={!canDecide} onClick={() => decide('dismissed')}>Dismiss</Button>
-                <Button ref={undoRef} size="sm" variant="ghost" disabled={undoStack.length === 0} onClick={undo}>Undo</Button>
-              </div>
-            )}
-          </>
-        )}
-        {undoStack.length > 0 && (shownPhase === 'idle' || shownPhase === 'error' || shownPhase === 'loading' || !activeVisible) && (
-          <div className={styles.actions}>
-            <Button ref={undoRef} size="sm" variant="ghost" onClick={undo}>Undo</Button>
+                  <div className={styles.sourceHead}>
+                    <p className={styles.sourceTitle}>{EXCERPT_LABEL[name]}</p>
+                    <button
+                      type="button"
+                      className={styles.copyCode}
+                      aria-label="Copy code"
+                      tabIndex={active ? undefined : -1}
+                      onClick={() => void copySource()}
+                    >
+                      <IconSwap swapped={copyState === 'copied'} from={<CopyIcon />} to={<CheckIcon />} />
+                      <span>{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</span>
+                    </button>
+                  </div>
+                  <p className={styles.running}>{runningNoteFor(name)}</p>
+                  <pre
+                    className={styles.sourceCode}
+                    tabIndex={active ? 0 : -1}
+                    role="group"
+                    aria-label={`${EXCERPT_LABEL[name]}, typescript code`}
+                  >
+                    <code>
+                      {highlighted[name].map((tokens, index) => (
+                        <span
+                          key={index}
+                          className={styles.sourceLine}
+                          data-marked={isMarkedLine(name, lines[index] ?? '') || undefined}
+                        >
+                          {tokens.map((token, tokenIndex) => (
+                            <span key={tokenIndex} style={token.style}>{token.text}</span>
+                          ))}
+                          {'\n'}
+                        </span>
+                      ))}
+                    </code>
+                  </pre>
+                </div>
+              )
+            })}
           </div>
-        )}
-      </div>
-
-      <div className={styles.mobileTools}>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={allVisibleSelected}
-            disabled={rows.length === 0}
-            onChange={() => setSelected(allVisibleSelected ? [] : rows.map((row) => row.id))}
-          />
-          Select all visible rows
-        </label>
-        <label className={styles.field}>
-          <span>Sort</span>
-          <select
-            value={`${sortKey}:${sortDirection}`}
-            onChange={(event) => {
-              const [nextKey, nextDirection] = event.currentTarget.value.split(':') as [SortKey, SortDirection]
-              setSortKey(nextKey)
-              setSortDirection(nextDirection)
-            }}
-          >
-            <option value="merchant:asc">Merchant A to Z</option>
-            <option value="merchant:desc">Merchant Z to A</option>
-            <option value="amount:asc">Amount low to high</option>
-            <option value="amount:desc">Amount high to low</option>
-            <option value="submitted:asc">Submitted oldest</option>
-            <option value="submitted:desc">Submitted newest</option>
-          </select>
-        </label>
-      </div>
-
-      <div className={styles.workspace}>
-      {rows.length === 0 ? (
-        <div className={styles.empty}>
-          <p>No sample expenses match this filter.</p>
-          <Button size="sm" variant="secondary" onClick={() => { setQuery(''); setStatus('all') }}>
-            Clear filter
-          </Button>
         </div>
-      ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table} data-demo-table="">
-            <caption className={styles.caption}>Invented expenses waiting for a category</caption>
-            <thead>
-              <tr>
-                <th scope="col">
-                  <label className={styles.check}>
-                    <input
-                      type="checkbox"
-                      checked={allVisibleSelected}
-                      onChange={() => setSelected(allVisibleSelected ? [] : rows.map((row) => row.id))}
-                    />
-                    <span className={styles.srOnly}>Select all visible rows</span>
-                  </label>
-                </th>
-                <th scope="col" aria-sort={sortKey === 'merchant' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                  <button type="button" onClick={() => toggleSort('merchant')}>Merchant</button>
-                </th>
-                <th scope="col" aria-sort={sortKey === 'amount' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                  <button type="button" onClick={() => toggleSort('amount')}>Amount</button>
-                </th>
-                <th scope="col" aria-sort={sortKey === 'submitted' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                  <button type="button" onClick={() => toggleSort('submitted')}>Submitted</button>
-                </th>
-                <th scope="col">Status</th>
-                <th scope="col">Review</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((item) => {
-                const rowStatus = demoItemStatus(item, snapshot.decisions, confidence)
-                const decision = snapshot.decisions[item.id]
-                return (
-                  <tr key={item.id} data-active={item.id === activeId || undefined}>
-                    <td>
-                      <label className={styles.check}>
-                        <input
-                          type="checkbox"
-                          checked={selected.includes(item.id)}
-                          onChange={() => toggleSelected(item.id)}
-                        />
-                        <span className={styles.srOnly}>Select {item.merchant}</span>
-                      </label>
-                    </td>
-                    <td>
-                      <span className={styles.cellLabel}>Merchant</span>
-                      <span className={styles.merchant}>{item.merchant}</span>
-                      <span className={styles.receipt}>{receiptLabel(item)}</span>
-                    </td>
-                    <td>
-                      <span className={styles.cellLabel}>Amount</span>
-                      {formatAmount(item.amount)}
-                    </td>
-                    <td>
-                      <span className={styles.cellLabel}>Submitted</span>
-                      {item.submitted}
-                    </td>
-                    <td>
-                      <span className={styles.cellLabel}>Status</span>
-                      {decision ? `${statusLabel(rowStatus)} · ${decision.category}` : statusLabel(rowStatus)}
-                    </td>
-                    <td>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        aria-pressed={item.id === activeId}
-                        onClick={() => reviewRow(item)}
-                      >
-                        {item.id === activeId ? 'Reviewing' : 'Review'}
-                      </Button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      </div>
+      </details>
 
       <p key={announceSeq} className={styles.live} role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
     </section>
   )
 }
+

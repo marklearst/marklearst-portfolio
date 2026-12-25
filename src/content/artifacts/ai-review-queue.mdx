@@ -13,22 +13,22 @@ pinned: false
 
 <InteractiveArticle demo={<ReviewQueue />}>
 
-Select a row. A suggestion streams in with the receipt line it used and a confidence number. Accept it, change it, or throw it out.
+The first receipt is already open. Its suggested category, the reason, and the receipt line behind it sit next to Accept, Edit, and Dismiss.
 
 ### Keep the source next to the claim
 
 A category with no receipt line is hard to check. I put the source on the suggestion, not in a footnote. If the line does not support the category, dismiss it. Confidence is a number you can read. It is not a reason to skip the check.
 
-When confidence is low, the panel says a person should decide. A missing receipt line never gets a confident score. Accept, edit, and dismiss stay available. I did not auto-accept a high score, and I did not hide a low one behind a quieter label.
+When confidence is low, a receipt line is missing, or a policy needs a check, one-click Accept is held and the panel says why and what to check. Edit and dismiss stay available. A missing receipt line never gets a confident score. I did not auto-accept a high score, and I did not hide a low one behind a quieter label.
 
 ### Make accept, edit, and dismiss equal
 
-Accept is not the only finished state. Edit keeps the suggestion as a starting point and lets you change the category and the note. Dismiss leaves the row uncategorized. Each action writes one decision. Undo restores the previous set, including a bulk accept or dismiss on the selected rows.
+Accept is not the only finished state. Edit keeps the suggestion as a starting point and lets you change the category and the note. Dismiss leaves the row uncategorized. Each action writes one decision. Undo restores the previous set and brings that receipt back.
 
 ### Stream the text, announce the result
 
-The suggestion appears a few characters at a time so you can see it arrive. A screen reader should not hear every chunk. The live region waits until the suggestion is ready, fails, or needs a person. The streamed sentence itself stays silent. Reduced motion skips the stream and shows the full text.
+The first suggestion is there when the page opens. After that, each suggestion appears a few characters at a time so you can see it arrive. A screen reader should not hear every chunk. The live region waits until the suggestion is ready, fails, or needs a person. The streamed sentence itself stays silent. Reduced motion skips the stream and shows the full text.
 
-The code beside the controls comes from the files running this page.
+The test scenarios and the code are folded under the queue, closed until you open them. The code comes from the files running this page.
 
 </InteractiveArticle>
