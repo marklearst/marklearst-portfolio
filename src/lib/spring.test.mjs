@@ -80,3 +80,31 @@ test('with a duration of zero, which is what the reduced motion context gives it
   run()
   assert.deepEqual(seen, [0, 100])
 })
+
+test('read reports the speed a retarget keeps', () => {
+  const spring = createSpring(() => {}, () => 180, 0)
+  spring.set([0])
+  spring.to([100])
+  for (let i = 0; i < 4; i += 1) {
+    const callback = queued
+    queued = null
+    now += 1000 / 60
+    callback(now)
+  }
+  const before = spring.read().velocity[0]
+  spring.to([-100])
+  const after = spring.read().velocity[0]
+  spring.stop()
+  assert.ok(before > 20, `had speed ${before}`)
+  assert.equal(after, before)
+})
+
+test('advance steps the same spring without a frame callback', () => {
+  const seen = []
+  const spring = createSpring(([value]) => seen.push(value), () => 180, 0)
+  spring.set([0])
+  spring.to([100])
+  spring.stop()
+  spring.advance(1000 / 60)
+  assert.ok(seen.at(-1) > 0 && seen.at(-1) < 100)
+})
