@@ -1,12 +1,24 @@
 .header {
   position: sticky;
   inset: 0 0 auto;
+  /* A stuck header reports its offset as the scroll position, so focus would scroll the page to clear the scroll padding. These controls are already on screen. */
   /* Keep the usual page position; additional rows reserve their own space. */
   margin-bottom: calc(-1 * var(--site-header-rest-height));
   z-index: var(--layer-header);
   background: color-mix(in srgb, var(--color-canvas) 70%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+
+.header :is(a, button) {
+  scroll-margin-top: calc(-1 * (var(--site-header-height) + var(--space-6)));
+}
+
+/* raw: match the scroll-padding breakpoint; media conditions cannot use custom properties. */
+@media (min-width: 640px) {
+  .header :is(a, button) {
+    scroll-margin-top: calc(-1 * (var(--site-header-height) + var(--space-8)));
+  }
 }
 
 .inner {

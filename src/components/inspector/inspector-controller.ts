@@ -49,6 +49,10 @@ export interface InspectorState {
   stranded: Stranded | null
   /** True while the visitor is driving with the keyboard, so the dock can show the keys that matter. */
   keyboard: boolean
+  /** True when the last pointer was a finger or stylus, so the prompt can say Tap. */
+  touch: boolean
+  /** True once this inspect session has read an element. The opening prompt leaves at that point. */
+  picked: boolean
   /** The side of the screen the floating dock sits on. It crosses over when it would cover what has focus. */
   side: 'right' | 'left'
 }
@@ -116,7 +120,7 @@ export class InspectorController {
       selection: null, selectionId: 0, animate: false, lit: null,
       check: config.check, broken: false, brokenChain: null, severed: null, severedChain: null,
       theme: 'dark', themePreference: 'system', motion: 'default', floating: false, brand: config.brand.built,
-      brandPreview: null, stranded: null, keyboard: false, side: 'right',
+      brandPreview: null, stranded: null, keyboard: false, touch: false, picked: false, side: 'right',
     }
   }
 
@@ -233,8 +237,10 @@ export class InspectorController {
       void this.setInspecting(false)
     }
   }
-  private onPointerDown = () => {
-    if (!this.runtime && this.state.keyboard) this.set({ keyboard: false })
+  private onPointerDown = (event: PointerEvent) => {
+    if (this.runtime) return
+    const touch = event.pointerType === 'touch'
+    if (this.state.keyboard || this.state.touch !== touch) this.set({ keyboard: false, touch })
   }
   private onPendingClick = (event: MouseEvent) => {
     if (this.runtime || !this.state.inspecting) return
@@ -263,7 +269,7 @@ export class InspectorController {
         && active.matches('a[href], button, input, select, textarea, summary')
         && active.closest('#page-content') && !active.closest('[data-inspector-ui]') ? active : null
       delete document.documentElement.dataset.inspecting
-      this.set({ inspecting: false, loadStatus: 'idle' })
+      this.set({ inspecting: false, loadStatus: 'idle', picked: false })
       this.announce('Inspect off.')
       const started = this.returnFocus
       this.returnFocus = null
@@ -283,7 +289,7 @@ export class InspectorController {
     delete document.documentElement.dataset.intro
     this.returnFocus = options.returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     document.documentElement.dataset.inspecting = ''
-    this.set({ inspecting: true, loadStatus: 'loading' })
+    this.set({ inspecting: true, loadStatus: 'loading', picked: false })
     this.announce('Loading inspector. Escape cancels.')
     try {
       const runtime = await this.load()

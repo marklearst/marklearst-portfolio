@@ -2,12 +2,14 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import { InspectorBody, InspectorControls, InspectorDock, InspectorStatus } from './InspectorDock'
-import { useInspectorController } from './InspectorProvider'
+import { useInspector, useInspectorController } from './InspectorProvider'
+import InspectorPrompt from './InspectorPrompt'
 import InspectorTrace from './InspectorTrace'
 import styles from './Inspector.module.css'
 
 export default function FloatingInspectorPanel() {
   const controller = useInspectorController()
+  const selection = useInspector((state) => state.selection)
   const [expanded, setExpanded] = useState(false)
   const pinnedForDetails = useRef(false)
   const changed = useRef(false)
@@ -27,7 +29,7 @@ export default function FloatingInspectorPanel() {
     setExpanded(true)
   }
 
-  if (!expanded) return <InspectorTrace expand={showDetails} />
+  if (!expanded) return selection ? <InspectorTrace expand={showDetails} /> : <InspectorPrompt />
   return (
     <InspectorDock placement='floating'>
       <button type='button' className={styles.traceBack} data-trace-back='' onClick={() => {
