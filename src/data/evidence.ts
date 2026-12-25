@@ -343,6 +343,17 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     shows: ['playwright', 'testing-library', 'vitest', 'jest'],
   },
   {
+    id: 'ai-review-queue',
+    title: 'AI review queue',
+    claim:
+      'The AI review queue is a sample expense table. You can select rows, filter and sort them, and accept, edit, or dismiss a simulated suggestion that shows its source and a confidence number.',
+    href: '/artifacts/ai-review-queue',
+    source: 'AI review queue article',
+    kind: 'demo',
+    terms: ['data table', 'selection', 'filter', 'sort', 'ai review', 'review queue'],
+    shows: ['data-table', 'row-selection', 'filter-sort', 'ai-review'],
+  },
+  {
     id: 'agentic-workflows',
     title: 'Agentic workflows',
     claim:

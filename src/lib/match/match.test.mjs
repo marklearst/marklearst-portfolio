@@ -297,6 +297,52 @@ test('location lines stay out of the score', () => {
   assert.ok(extracted.excluded.some((item) => /Austin/i.test(item.text)))
 })
 
+const NURSE_KEYBOARD_JOB = `Northline Clinic is hiring a Registered Nurse.
+
+CORE RESPONSIBILITIES
+- Current RN license and bedside patient assessment
+- Medication administration and vital-sign checks
+- Charting in an electronic health record
+- Keyboard skills and accurate clinical notes
+- Experience with glucose monitoring data
+
+PREFERRED SKILLS AND BACKGROUND
+- Patient education for chronic conditions
+`
+
+test('keyboard skills in an unrelated posting are not backed by interface work', () => {
+  const match = matchRequirement({ text: 'Keyboard skills and accurate clinical notes', kind: 'required' }, 0)
+  assert.equal(match.status, 'missing')
+  assert.notEqual(match.evidenceId, 'hailstorm')
+  const result = runDeterministicMatch(NURSE_KEYBOARD_JOB)
+  assert.ok((result.score?.percent ?? 100) <= 15)
+  const keyboard = result.requirements.find((item) => /keyboard skills/i.test(item.text))
+  assert.ok(keyboard)
+  assert.equal(keyboard.status, 'missing')
+})
+
+test('a multi-skill Figma line is only partial', () => {
+  const match = matchRequirement(
+    { text: 'Figma auto-layout, prototyping, and library hygiene', kind: 'required' },
+    0,
+  )
+  assert.equal(match.status, 'partial')
+  assert.match(match.reason, /auto-layout|prototyping|library hygiene/i)
+  assert.doesNotMatch(match.reason, /class-variance-authority|MSW/)
+})
+
+test('MSW and class-variance-authority are never credited', () => {
+  assert.equal(matchRequirement({ text: 'MSW for API mocks', kind: 'required' }, 0).status, 'missing')
+  assert.equal(matchRequirement({ text: 'class-variance-authority for variants', kind: 'required' }, 0).status, 'missing')
+})
+
+test('review-queue work can back table selection, filter, and sort', () => {
+  const match = matchRequirement({ text: 'Build data tables with row selection, filter and sort', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  assert.equal(match.evidenceId, 'ai-review-queue')
+  assert.equal(match.href, '/artifacts/ai-review-queue')
+})
+
 test('an invented nurse posting scores near zero', () => {
   const result = runDeterministicMatch(NURSE_JOB)
   assert.equal(result.outcome, 'matched')

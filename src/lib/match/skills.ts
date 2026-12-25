@@ -22,7 +22,7 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'wcag', label: 'WCAG', aliases: ['wcag'] },
   { id: 'accessibility', label: 'accessibility', aliases: ['accessibility', 'a11y'] },
   { id: 'aria', label: 'ARIA', aliases: ['aria'] },
-  { id: 'keyboard', label: 'keyboard', aliases: ['keyboard'] },
+  { id: 'keyboard', label: 'keyboard', aliases: ['keyboard navigation', 'keyboard accessibility', 'keyboard checks', 'keyboard and focus', 'keyboard'] },
   { id: 'screen-reader', label: 'screen reader', aliases: ['screen reader', 'screen readers'] },
   { id: 'design-tokens', label: 'design tokens', aliases: ['design tokens', 'design token', 'tokens', 'token'] },
   { id: 'theming', label: 'theming', aliases: ['theming', 'multi brand', 'multi-brand'] },
@@ -30,6 +30,14 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'component-library', label: 'component library', aliases: ['component library', 'component libraries'] },
   { id: 'figma-variables', label: 'Figma Variables', aliases: ['figma variables'] },
   { id: 'figma', label: 'Figma', aliases: ['figma'] },
+  { id: 'figma-auto-layout', label: 'Figma auto-layout', aliases: ['auto-layout', 'auto layout'] },
+  { id: 'figma-prototyping', label: 'Figma prototyping', aliases: ['prototyping'] },
+  { id: 'figma-library', label: 'Figma library hygiene', aliases: ['library hygiene'] },
+  { id: 'msw', label: 'MSW', aliases: ['msw', 'mock service worker'] },
+  { id: 'data-table', label: 'data tables', aliases: ['data tables', 'data table'] },
+  { id: 'row-selection', label: 'row selection', aliases: ['row selection', 'select rows'] },
+  { id: 'filter-sort', label: 'filter and sort', aliases: ['filter and sort', 'filtering and sorting', 'sort and filter'] },
+  { id: 'ai-review', label: 'AI review', aliases: ['ai review', 'review queue'] },
   { id: 'style-dictionary', label: 'Style Dictionary', aliases: ['style dictionary'] },
   { id: 'playwright', label: 'Playwright', aliases: ['playwright'] },
   { id: 'vitest', label: 'Vitest', aliases: ['vitest'] },
@@ -77,6 +85,12 @@ export function extractNamedSkills(text: string): string[] {
   if (skills.includes('react-native')) skills = skills.filter((id) => id !== 'react')
   if (skills.includes('figma-variables')) skills = skills.filter((id) => id !== 'figma')
   if (skills.includes('tailwind')) skills = skills.filter((id) => id !== 'css')
+  if (
+    skills.includes('keyboard') &&
+    !/\b(wcag|accessib|a11y|focus|screen reader|aria|voiceover|keyboard navigation|keyboard accessibility|keyboard checks)\b/i.test(text)
+  ) {
+    skills = skills.filter((id) => id !== 'keyboard')
+  }
   return skills
 }
 
