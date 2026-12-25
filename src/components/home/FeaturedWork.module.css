@@ -180,16 +180,55 @@
 .revealHost .imageLink img { transition: none; }
 .revealHost .imageAction { display: none; }
 
-.imageLink {
+.imageLink,
+.livePreview {
   position: relative;
   display: block;
   padding: var(--space-5);
-  overflow: hidden;
   border-radius: var(--radius-4);
   background: var(--color-surface);
   touch-action: pan-y pinch-zoom;
+}
+
+.imageLink {
+  overflow: hidden;
   user-select: none;
   cursor: grab;
+}
+
+.livePreview {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  cursor: grab;
+}
+
+.livePreview :is(button, select, textarea, [data-work-swipe-ignore]) {
+  cursor: auto;
+}
+
+.livePreview button {
+  cursor: pointer;
+}
+
+.liveStage {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  /* Match the screenshot previews. */
+  min-height: calc(100cqw * 9 / 16);
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 800px) {
+  .liveStage {
+    min-height: 0;
+  }
+}
+
+.browser[data-motion='true'] .liveStage {
+  animation: preview-arrive var(--duration-handoff) var(--ease-out) both;
 }
 
 .imageViewport {
@@ -288,6 +327,7 @@
   .projectTitle { font-size: var(--text-body); line-height: var(--leading-body); }
   .projectDiscipline { display: none; }
   .imageLink { padding: var(--space-3); }
+  .livePreview { padding: var(--space-3); }
   .revealHost { --reveal-inset: var(--space-3); }
   .imageAction { bottom: var(--space-5); right: var(--space-5); }
   .projectFoot { gap: var(--space-2); }
@@ -295,3 +335,5 @@
 
 :global([data-motion='reduced']) .imageLink:hover img,
 :global([data-motion='reduced']) .imageLink:active img { transform: none; }
+
+:global([data-motion='reduced']) .liveStage { animation: none; }

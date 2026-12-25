@@ -68,15 +68,23 @@ class Element extends EventSurface {
     this.animations = parent?.animations ?? []
   }
 
+  tag = 'div'
+
   hasAttribute(name) {
     assert.ok(name.startsWith('data-'))
     const key = name.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
     return Object.hasOwn(this.dataset, key)
   }
 
+  matches(selector) {
+    return selector.split(',').map(part => part.trim()).some(part => {
+      if (part.startsWith('[') && part.endsWith(']')) return this.hasAttribute(part.slice(1, -1))
+      return this.tag === part
+    })
+  }
+
   closest(selector) {
-    assert.ok(selector === '[data-work-preview]' || selector === '[data-seam-control]')
-    if (this.hasAttribute(selector.slice(1, -1))) return this
+    if (this.matches(selector)) return this
     return this.parent?.closest(selector) ?? null
   }
 
@@ -123,6 +131,10 @@ function setup(t) {
   const image = new Element(preview)
   const grip = new Element(panels[0])
   grip.dataset.seamControl = ''
+  const reviewButton = new Element(preview)
+  reviewButton.tag = 'button'
+  const reviewText = new Element(preview)
+  reviewText.dataset.workSwipeIgnore = ''
   const textLink = new Element(panels[0])
   const animations = stage.animations
   const observers = []
@@ -167,8 +179,23 @@ function setup(t) {
     for (const panel of panels) assert.equal(panel.hasAttribute('data-swipe-visible'), false)
   }
 
-  return { stage, window, panels, preview, image, grip, textLink, animations, observers, selected, api, startDrag, assertClean }
+  return { stage, window, panels, preview, image, grip, reviewButton, reviewText, textLink, animations, observers, selected, api, startDrag, assertClean }
 }
+
+test('a pointer on a review control or its text does not start a project swipe', t => {
+  const h = setup(t)
+  for (const target of [h.reviewButton, h.reviewText]) {
+    h.stage.emit('pointerdown', { target })
+    h.window.emit('pointermove', { target, clientX: 100, timeStamp: 40 })
+    h.window.emit('pointerup', { target, timeStamp: 50 })
+    const click = h.stage.emit('click', { target })
+    assert.equal(click.defaultPrevented, false)
+    assert.equal(h.stage.hasPointerCapture(1), false)
+    assert.equal(h.stage.hasAttribute('data-swiping'), false)
+  }
+  assert.deepEqual(h.selected, [])
+  h.assertClean()
+})
 
 test('a pointer on the seam grip does not start a project swipe', t => {
   const h = setup(t)

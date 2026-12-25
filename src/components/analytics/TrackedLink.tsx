@@ -5,6 +5,7 @@ import type { ComponentPropsWithRef } from 'react'
 import {
   trackCaseStudyClick,
   trackCaseStudyLinkClick,
+  trackArtifactClick,
   getLinkTypeFromUrl,
   trackExternalLinkClick,
   trackHeroCTAClick,
@@ -15,6 +16,7 @@ import {
 type LinkEvent =
   | { type: 'case-study'; data: Parameters<typeof trackCaseStudyClick>[0] }
   | { type: 'case-study-link'; data: Omit<Parameters<typeof trackCaseStudyLinkClick>[0], 'linkType'> }
+  | { type: 'artifact'; data: Parameters<typeof trackArtifactClick>[0] }
   | { type: 'external'; data: Parameters<typeof trackExternalLinkClick>[0] }
   | { type: 'hero'; data: Parameters<typeof trackHeroCTAClick>[0] }
   | { type: 'navigation'; data: Parameters<typeof trackNavigationClick>[0] }
@@ -28,6 +30,7 @@ function trackLinkEvent(event: LinkEvent) {
   switch (event.type) {
     case 'case-study': trackCaseStudyClick(event.data); break
     case 'case-study-link': trackCaseStudyLinkClick({ ...event.data, linkType: getLinkTypeFromUrl(event.data.href) }); break
+    case 'artifact': trackArtifactClick(event.data); break
     case 'external': trackExternalLinkClick(event.data); break
     case 'hero': trackHeroCTAClick(event.data); break
     case 'navigation': trackNavigationClick(event.data); break

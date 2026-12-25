@@ -1,0 +1,583 @@
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius-2);
+  background: var(--color-canvas);
+  color: var(--color-ink-primary);
+}
+
+.card > * {
+  min-width: 0;
+}
+
+.card:focus {
+  outline: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--space-12);
+}
+
+.counter {
+  display: none;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+}
+
+.sample,
+.receiptDate,
+.receiptLine,
+.receiptLineMarked,
+.usedLabel,
+.confidence,
+.reason,
+.reading,
+.progressState,
+.receiptDecision {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.sample,
+.receiptDate,
+.usedLabel,
+.progressState {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage > * {
+  min-width: 0;
+}
+
+.receipt {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  transform-origin: top left;
+}
+
+.receipt > * {
+  min-width: 0;
+}
+
+.receiptHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.receiptMerchant {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.receiptDecision {
+  color: var(--color-ink-primary);
+}
+
+.receiptMerchant,
+.receiptTotal,
+.needsPerson,
+.progressMerchant {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.receiptAmount {
+  display: none;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-mono);
+}
+
+.receiptLines,
+.progress,
+.finishedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receiptLines {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.receiptLine,
+.receiptLineMarked,
+.receiptTotal,
+.figure {
+  font-family: var(--font-mono);
+}
+
+.receiptLineMarked,
+.usedLabel {
+  color: var(--color-accent-text);
+}
+
+.receiptTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.figure {
+  text-align: right;
+}
+
+.suggestion,
+.edit,
+.finished,
+.finishedList,
+.finishedItem {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.suggestion > *,
+.edit > *,
+.finished > *,
+.finishedItem > * {
+  min-width: 0;
+}
+
+.verdict {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.suggestion,
+.edit {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.suggestion:has(.edit) {
+  align-content: stretch;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.edit {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  min-height: 100%;
+  height: 100%;
+  align-content: stretch;
+  overflow: hidden;
+}
+
+.reason {
+  align-self: start;
+  min-height: 3lh;
+  color: var(--color-ink-primary);
+}
+
+.category {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-heading) / var(--leading-heading) var(--font-body);
+  letter-spacing: var(--tracking-heading);
+}
+
+.needsPerson {
+  color: var(--color-ink-primary);
+}
+
+.needsPerson[data-empty] {
+  visibility: hidden;
+}
+
+.reading {
+  color: var(--color-ink-muted);
+}
+
+.actions,
+.editActions,
+.finishedActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-self: end;
+  min-width: 0;
+}
+
+.editActions,
+.finishedActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.finishedActions {
+  grid-template-columns: minmax(0, 12rem);
+  justify-content: start;
+}
+
+.actions > *,
+.editActions > *,
+.finishedActions > * {
+  width: 100%;
+}
+
+.undoSlot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--space-12);
+  min-height: var(--space-12);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.progressItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  transform-origin: top left;
+}
+
+.progressItem[data-current] {
+  background: var(--color-surface-raised);
+}
+
+.progressMerchant,
+.progressState {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: var(--space-12);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.field textarea {
+  min-height: 0;
+  height: 100%;
+  resize: none;
+}
+
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
+.finished {
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.finishedList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: stretch;
+}
+
+.finishedItem {
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
+
+/* raw: container queries cannot read tokens */
+@container (max-width: 640px) {
+  .finished .receiptDate,
+  .finished .receiptLines {
+    display: none;
+  }
+
+  .finished .receipt {
+    min-height: 0;
+    padding: var(--space-3);
+  }
+}
+
+.flight {
+  position: fixed;
+  z-index: var(--layer-outline);
+  margin: 0;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+.live,
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 800px) {
+  .card {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    gap: var(--space-2);
+    grid-template-rows: auto auto;
+  }
+
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: calc(var(--space-10) + var(--space-1));
+  }
+
+  .sample {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .counter {
+    display: block;
+  }
+
+  .undoSlot {
+    min-height: calc(var(--space-10) + var(--space-1));
+  }
+
+  .stage,
+  .finished {
+    /* raw: locks the review and finished phone cards to one height */
+    min-height: 318px;
+  }
+
+  .stage,
+  .finishedList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .receipt {
+    min-height: 0;
+    padding: var(--space-3);
+    gap: 0;
+    grid-template-rows: none;
+  }
+
+  .receiptTotal {
+    margin-top: 0;
+  }
+
+  .receiptDate,
+  .receiptTotal {
+    display: none;
+  }
+
+  .receiptAmount {
+    display: inline;
+  }
+
+  .receiptLine,
+  .receiptLineMarked,
+  .receiptTotal,
+  .usedLabel,
+  .receiptDecision {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .receiptLines {
+    min-height: 2lh;
+  }
+
+  .suggestion,
+  .edit {
+    gap: var(--space-3);
+    height: auto;
+    min-height: 0;
+    grid-template-rows: none;
+  }
+
+  .field textarea {
+    min-height: calc(var(--space-12) + var(--space-4));
+    height: auto;
+  }
+
+  .suggestion {
+    gap: var(--space-3);
+  }
+
+  .suggestion .actions {
+    margin-top: var(--space-1);
+  }
+
+  .verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+
+  .verdict .category {
+    flex: 0 1 auto;
+  }
+
+  .verdict .confidence {
+    flex: 0 1 auto;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .category {
+    font-size: var(--text-subheading);
+    line-height: var(--leading-subheading);
+    letter-spacing: 0;
+  }
+
+  .reason,
+  .confidence,
+  .needsPerson {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .needsPerson[data-empty] {
+    display: block;
+    visibility: hidden;
+  }
+
+  .reason {
+    min-height: 2lh;
+    text-wrap: pretty;
+  }
+
+  .reading {
+    min-height: calc(var(--space-16) + var(--space-12));
+  }
+
+  .progress,
+  .progressItem,
+  .progressItem * {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    max-width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .finished .receipt {
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .finished .receiptDate,
+  .finished .receiptTotal,
+  .finished .receiptLines,
+  .finished .usedLabel {
+    display: none;
+  }
+
+  .finishedList {
+    gap: var(--space-3);
+  }
+
+  .finishedItem {
+    gap: 0;
+    height: auto;
+    grid-template-rows: none;
+  }
+
+  .finished {
+    gap: var(--space-4);
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 380px) {
+  .verdict {
+    min-height: calc(var(--space-12) + var(--space-2));
+  }
+
+  .stage,
+  .finished {
+    /* raw: locks the review and finished phone cards to one height */
+    min-height: 344px;
+  }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (min-width: 801px) {
+  .card {
+    min-height: max(100%, calc(var(--space-16) * 6 + var(--space-5)));
+  }
+}

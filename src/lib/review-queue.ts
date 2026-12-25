@@ -12,6 +12,7 @@ export const NEEDS_PERSON_BELOW = 0.7
 export const DEFAULT_CHUNK_SIZE = 8
 export const MIN_CHUNK_SIZE = 1
 export const MAX_CHUNK_SIZE = 24
+export const REVIEW_CATEGORIES = ['Office supplies', 'Travel', 'Meals', 'Shipping', 'Equipment', 'Uncategorized'] as const
 
 export const STREAM_DELAY_MS: Record<Speed, number> = {
   slow: 72,
@@ -199,6 +200,32 @@ export function streamChunks(text: string, chunkSize: number): string[] {
   }
   chunks.push(text)
   return chunks
+}
+
+/** True when the page or the visitor asked for less motion. */
+export function reviewPrefersReducedMotion(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.documentElement.dataset.motion === 'reduced'
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Reveal suggestion text in the same steps the full queue uses. */
+export async function streamSuggestionChunks(
+  text: string,
+  chunkSize: number,
+  delayMs: number,
+  signal: AbortSignal,
+  onChunk: (chunk: string) => void,
+): Promise<void> {
+  if (delayMs <= 0) {
+    onChunk(text)
+    return
+  }
+  for (const chunk of streamChunks(text, chunkSize)) {
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    onChunk(chunk)
+    await waitForStream(delayMs, signal)
+  }
 }
 
 export function confidenceFor(base: number, mode: ConfidenceMode): number {

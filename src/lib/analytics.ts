@@ -30,6 +30,21 @@ export function trackCaseStudyClick(data: {
 }
 
 /**
+ * Track artifact clicks from featured work. Artifacts are not case studies.
+ */
+export function trackArtifactClick(data: {
+  artifact: string
+  route: string
+  source?: string
+}) {
+  track('Artifact Click', {
+    artifact: trimValue(data.artifact),
+    route: trimValue(data.route),
+    source: trimValue(data.source || 'featured_work'),
+  })
+}
+
+/**
  * Track external link clicks
  */
 export function trackExternalLinkClick(data: {

@@ -1,8 +1,9 @@
-/** The preview owns a swipe. The seam grip owns its own drag. */
+/** The preview owns a swipe. Controls, text, and the seam grip keep their own pointer. */
 export function previewOwnsPointer(target: EventTarget | null | undefined) {
   if (!target || typeof target !== 'object' || !('closest' in target) || typeof (target as Element).closest !== 'function') return false
   const element = target as Element
   if (element.closest('[data-seam-control]')) return false
+  if (element.closest('button, input, select, textarea, [data-work-swipe-ignore]')) return false
   return Boolean(element.closest('[data-work-preview]'))
 }
 

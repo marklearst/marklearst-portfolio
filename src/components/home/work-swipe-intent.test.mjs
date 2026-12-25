@@ -18,3 +18,10 @@ test('first and last projects resist without wrapping', () => {
   assert.equal(swipeDestination(0, 3, 340, 100, 2, 10), 0)
   assert.equal(swipeDestination(2, 3, 340, -100, -2, 10), 2)
 })
+
+test('four entries still move one step and stop at the ends', () => {
+  assert.equal(swipeDestination(2, 4, 340, -100, 0, 100), 3)
+  assert.equal(swipeDestination(3, 4, 340, -100, -2, 10), 3)
+  assert.equal(swipeDestination(3, 4, 340, 100, 0, 100), 2)
+  assert.equal(swipeDestination(0, 4, 340, 100, 2, 10), 0)
+})
