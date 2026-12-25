@@ -36,7 +36,8 @@ export function extractRequirementsDeterministic(text: string): Extraction {
   const seen = new Set<string>()
 
   for (const raw of text.split(/\n+/)) {
-    const line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
+    const bullet = /^\s*([-*•]|\d+[.)])\s+/.test(raw)
+    let line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
     if (!line) continue
     if (/invented for this page|not a real opening|is hiring\b|not scored here/i.test(line)) continue
     const heading = headingKind(line)
@@ -45,14 +46,15 @@ export function extractRequirementsDeterministic(text: string): Extraction {
       section = heading
       continue
     }
-    if (line.length < 8 || line.length > 280) continue
+    if (line.length < 8) continue
+    if (line.length > 280) line = line.slice(0, 280)
 
     const excludedReason = exclusionReason(line)
     if (excludedReason) {
       excluded.push({ text: line, reason: excludedReason })
       continue
     }
-    if (line.length < 48 && !SKILL_HINTS.test(line) && !REQUIRED.test(line) && !PREFERRED.test(line)) continue
+    if (!bullet && line.length < 48 && !SKILL_HINTS.test(line) && !REQUIRED.test(line) && !PREFERRED.test(line)) continue
 
     const key = line.toLowerCase()
     if (seen.has(key)) continue
@@ -68,7 +70,6 @@ export function extractRequirementsDeterministic(text: string): Extraction {
         excluded.push({ text: line, reason: excludedReason })
         continue
       }
-      if (line.length < 48 && !SKILL_HINTS.test(line)) continue
       requirements.push({ text: line, kind: 'required' })
       if (requirements.length >= MATCH_LIMITS.maxRequirements) break
     }

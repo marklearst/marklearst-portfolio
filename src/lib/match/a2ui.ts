@@ -196,6 +196,9 @@ export function applyA2uiMessages(messages: unknown[]): ValidatedSurface {
   }
 
   if (!created) return { ok: false, error: 'No surface was created.', components: [] }
+  if (components.length === 0) {
+    return { ok: true, error: null, components: [] }
+  }
   if (!components.some((component) => component.id === 'root')) {
     return { ok: false, error: 'The surface has no root component.', components: [] }
   }

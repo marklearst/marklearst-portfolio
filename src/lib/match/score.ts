@@ -17,17 +17,23 @@ function tokens(value: string): string[] {
     .filter((token) => token.length > 1)
 }
 
+function hasPhrase(haystack: string, phrase: string): boolean {
+  if (!phrase) return false
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^| )${escaped}(?: |$)`).test(haystack)
+}
+
 function overlap(requirement: string, item: EvidenceItem): number {
   const haystack = normalizeTerm(`${item.title} ${item.claim} ${item.terms.join(' ')}`)
   const req = normalizeTerm(requirement)
   let hits = 0
   for (const term of item.terms) {
     const needle = normalizeTerm(term)
-    if (needle && req.includes(needle)) hits += needle.includes(' ') ? 2 : 1
+    if (hasPhrase(req, needle)) hits += needle.includes(' ') ? 2 : 1
   }
   for (const token of tokens(requirement)) {
     if (token.length < 4) continue
-    if (haystack.includes(token)) hits += 0.35
+    if (hasPhrase(haystack, token)) hits += 0.35
   }
   return hits
 }

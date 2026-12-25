@@ -21,17 +21,17 @@ export function normalizeTerm(value: string): string {
     .trim()
 }
 
-const EXCLUDE_PATTERNS: Array<{ reason: string; pattern: RegExp }> = [
-  { reason: 'Years of experience are not scored as a skill.', pattern: /\b(\d+\+?\s*(\+|plus)?\s*)?(years?|yrs)\b.*\b(experience|exp)\b|\bexperience\b.*\b(\d+\+?\s*)?(years?|yrs)\b/i },
-  { reason: 'Location is not scored as a skill.', pattern: /\b(remote|hybrid|on-?site|relocat|location|based in|timezone|time zone|office)\b/i },
-  { reason: 'Pay is not scored as a skill.', pattern: /\b(salary|compensation|pay range|pay band|equity|bonus|hourly rate|\$\d)/i },
-  { reason: 'Work authorization is not scored as a skill.', pattern: /\b(work authorization|authorized to work|visa|sponsorship|citizen|green card|right to work)\b/i },
-]
+const YEARS = /\b(\d+\+?\s*(years?|yrs)|years? of experience|yrs of experience)\b/i
+const LOCATION = /\b(remote|hybrid|on-?site|relocation|based in|time ?zone|office location|work location)\b|^(location|office)\b/i
+const PAY = /\b(salary|compensation|pay range|pay band|hourly rate|signing bonus|annual bonus|bonus pay)\b|\$\d/i
+const AUTH = /\b(work authorization|authorized to work|visa|sponsorship|citizen|green card|right to work)\b/i
 
 export function exclusionReason(text: string): string | null {
-  for (const rule of EXCLUDE_PATTERNS) {
-    if (rule.pattern.test(text)) return rule.reason
-  }
+  const hasSkill = SKILL_HINTS.test(text)
+  if (YEARS.test(text) && !hasSkill) return 'Years of experience are not scored as a skill.'
+  if (LOCATION.test(text) && !hasSkill) return 'Location is not scored as a skill.'
+  if (PAY.test(text) && !hasSkill) return 'Pay is not scored as a skill.'
+  if (AUTH.test(text) && !hasSkill) return 'Work authorization is not scored as a skill.'
   return null
 }
 

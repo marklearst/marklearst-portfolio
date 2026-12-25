@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/Button'
 import { FileField } from '@/components/ui/FileField'
 import { LiveStatus } from '@/components/ui/LiveStatus'
 import { TextArea } from '@/components/ui/TextArea'
+import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
 import { A2uiSurface } from './A2uiSurface'
 import { readJobFile } from './parse-file'
@@ -37,33 +38,50 @@ async function readEvents(response: Response, onEvent: (event: AgUiEvent) => voi
   }
 }
 
+let cachedSavedRaw: string | null | undefined
+let cachedSavedResult: { messages: unknown[]; events: AgUiEvent[]; status: string } | null = null
+
 function readSavedResult(): { messages: unknown[]; events: AgUiEvent[]; status: string } | null {
-  if (typeof sessionStorage === 'undefined') return null
   try {
     const saved = sessionStorage.getItem('ml:match-result')
-    if (!saved) return null
+    if (saved === cachedSavedRaw) return cachedSavedResult
+    cachedSavedRaw = saved
+    if (!saved) {
+      cachedSavedResult = null
+      return null
+    }
     const parsed = JSON.parse(saved) as { messages?: unknown[]; events?: AgUiEvent[]; status?: string }
-    return {
+    cachedSavedResult = {
       messages: parsed.messages ?? [],
       events: parsed.events ?? [],
       status: parsed.status ?? 'The match is ready.',
     }
+    return cachedSavedResult
   } catch {
+    cachedSavedRaw = undefined
+    cachedSavedResult = null
     return null
   }
 }
 
+const emptySubscribe = () => () => {}
+
 export default function MatchApp() {
   const formId = useId()
-  const saved = readSavedResult()
+  const saved = useSyncExternalStore(emptySubscribe, readSavedResult, () => null)
   const [jobText, setJobText] = useState('')
   const [useAi, setUseAi] = useState(true)
   const [aiAvailable, setAiAvailable] = useState(false)
+  const [capabilityReady, setCapabilityReady] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState(saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.')
+  const [readingFile, setReadingFile] = useState(false)
+  const [statusOverride, setStatusOverride] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [messages, setMessages] = useState<unknown[]>(saved?.messages ?? [])
-  const [events, setEvents] = useState<AgUiEvent[]>(saved?.events ?? [])
+  const [messageOverride, setMessageOverride] = useState<unknown[] | null>(null)
+  const [eventOverride, setEventOverride] = useState<AgUiEvent[] | null>(null)
+  const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
+  const messages = messageOverride ?? saved?.messages ?? []
+  const events = eventOverride ?? saved?.events ?? []
   const [showEvents, setShowEvents] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
 
@@ -74,19 +92,21 @@ export default function MatchApp() {
         const available = Boolean(data.aiAvailable)
         setAiAvailable(available)
         if (!available) setUseAi(false)
+        setCapabilityReady(true)
       })
       .catch(() => {
         setAiAvailable(false)
         setUseAi(false)
+        setCapabilityReady(true)
       })
   }, [])
 
   const run = async (text: string, ai: boolean) => {
     setBusy(true)
     setError(null)
-    setMessages([])
-    setEvents([])
-    setStatus('Reading the job description.')
+    setMessageOverride([])
+    setEventOverride([])
+    setStatusOverride('Reading the job description.')
     try {
       const response = await fetch('/api/match', {
         method: 'POST',
@@ -101,19 +121,19 @@ export default function MatchApp() {
       const collectedEvents: AgUiEvent[] = []
       await readEvents(response, (event) => {
         collectedEvents.push(event)
-        setEvents([...collectedEvents])
+        setEventOverride([...collectedEvents])
         if (event.type === 'TEXT_MESSAGE_CONTENT' && event.delta) {
-          setStatus((current) => `${current} ${event.delta}`.trim())
+          setStatusOverride((current) => `${current ?? ''} ${event.delta}`.trim())
         }
         if (event.type === 'CUSTOM' && event.name === 'a2ui' && event.value) {
           collected.push(event.value)
-          setMessages([...collected])
+          setMessageOverride([...collected])
         }
         if (event.type === 'RUN_ERROR') {
           throw new Error(event.message ?? 'The match could not be finished.')
         }
       })
-      setStatus('The match is ready.')
+      setStatusOverride('The match is ready.')
       try {
         sessionStorage.setItem(
           'ml:match-result',
@@ -125,7 +145,7 @@ export default function MatchApp() {
       resultRef.current?.focus()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The match could not be finished.')
-      setStatus('The match stopped.')
+      setStatusOverride('The match stopped.')
     } finally {
       setBusy(false)
     }
@@ -137,7 +157,7 @@ export default function MatchApp() {
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault()
-          void run(jobText, useAi && aiAvailable)
+          void run(jobText, useAi && aiAvailable && capabilityReady)
         }}
       >
         <TextArea
@@ -152,17 +172,25 @@ export default function MatchApp() {
           label='Or drop a file'
           hint='Text, PDF, or DOCX. Parsers load only when you choose a file.'
           accept='.txt,.md,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-          disabled={busy}
+          disabled={busy || readingFile}
           onFile={(file) => {
-            setStatus(`Reading ${file.name}.`)
+            setReadingFile(true)
+            setError(null)
+            setStatusOverride(`Reading ${file.name}.`)
             void readJobFile(file)
               .then((text) => {
                 setJobText(text)
-                setStatus(`Loaded ${file.name}. Review the text, then match it.`)
+                if (text.trim().length > MATCH_LIMITS.maxChars) {
+                  setError(`That job description is longer than ${MATCH_LIMITS.maxChars.toLocaleString('en-US')} characters. Shorten it before matching.`)
+                  setStatusOverride(`Loaded ${file.name}, but it is too long to match.`)
+                  return
+                }
+                setStatusOverride(`Loaded ${file.name}. Review the text, then match it.`)
               })
               .catch((caught: unknown) => {
                 setError(caught instanceof Error ? caught.message : 'That file could not be read.')
               })
+              .finally(() => setReadingFile(false))
           }}
         />
         <fieldset className={styles.choice}>
@@ -196,16 +224,16 @@ export default function MatchApp() {
               : 'The model is not available here, so this match stays on this site. The job text is not sent to a model, stored, or sent to analytics.'}
         </p>
         <div className={styles.actions}>
-          <Button type='submit' disabled={busy || !jobText.trim()}>
+          <Button type='submit' disabled={busy || readingFile || !capabilityReady || !jobText.trim()}>
             {busy ? 'Matching' : 'Match this job'}
           </Button>
           <Button
             type='button'
             variant='secondary'
-            disabled={busy}
+            disabled={busy || readingFile}
             onClick={() => {
               setJobText(SAMPLE_JOB)
-              setStatus('Loaded the invented sample job.')
+              setStatusOverride('Loaded the invented sample job.')
             }}
           >
             {SAMPLE_JOB_LABEL}

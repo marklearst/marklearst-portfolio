@@ -65,6 +65,9 @@ export function A2uiSurface({ messages }: { messages: unknown[] }) {
   if (!surface.ok) {
     return <p className={styles.notice}>{surface.error}</p>
   }
+  if (surface.components.length === 0) {
+    return <p className={styles.copy}>The match is still arriving.</p>
+  }
   const byId = new Map(surface.components.map((component) => [component.id, component]))
   const root = byId.get('root')
   if (!root) return <p className={styles.notice}>The result surface has no root.</p>
