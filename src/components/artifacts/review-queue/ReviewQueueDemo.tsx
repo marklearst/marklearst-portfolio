@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Segmented, SegmentedOption } from '@/components/ui/Segmented'
 import {
   DEFAULT_CHUNK_SIZE,
+  REVIEW_CATEGORIES,
   SAMPLE_ITEMS,
   applyBulkDecision,
   applyDecision,
@@ -16,9 +17,10 @@ import {
   itemStatus,
   needsPerson,
   partitionBulkAccept,
+  reviewPrefersReducedMotion,
   statusLabel,
-  streamChunks,
   streamDelayMs,
+  streamSuggestionChunks,
   waitForStream,
   suggestionFor,
   suggestionText,
@@ -37,13 +39,6 @@ import {
 import styles from './ReviewQueueDemo.module.css'
 
 const STATUS_FILTERS: StatusFilter[] = ['all', 'open', 'needs-person', 'accepted', 'edited', 'dismissed']
-const CATEGORIES = ['Office supplies', 'Travel', 'Meals', 'Shipping', 'Equipment', 'Uncategorized']
-
-function reducedMotionActive() {
-  if (typeof document === 'undefined') return false
-  return document.documentElement.dataset.motion === 'reduced'
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 export default function ReviewQueueDemo() {
   const id = useId()
@@ -117,7 +112,7 @@ export default function ReviewQueueDemo() {
         setSuggestion(nextSuggestion)
         setStreamed('')
         setPhase('loading')
-        await waitForStream(streamDelayMs(speed, reducedMotionActive()) * 4, controller.signal)
+        await waitForStream(streamDelayMs(speed, reviewPrefersReducedMotion()) * 4, controller.signal)
         if (ticket !== request.current) return
         if (failRef.current) {
           setPhase('error')
@@ -128,17 +123,15 @@ export default function ReviewQueueDemo() {
         }
 
         const text = suggestionText(nextSuggestion)
-        const chunks = streamChunks(text, chunkSize)
-        const delay = streamDelayMs(speed, reducedMotionActive())
+        const delay = streamDelayMs(speed, reviewPrefersReducedMotion())
         if (delay === 0) {
           setStreamed(text)
         } else {
           setPhase('streaming')
-          for (const chunk of chunks) {
+          await streamSuggestionChunks(text, chunkSize, delay, controller.signal, (chunk) => {
             if (ticket !== request.current) return
             setStreamed(chunk)
-            await waitForStream(delay, controller.signal)
-          }
+          })
         }
         if (ticket !== request.current) return
         const person = needsPerson(nextSuggestion.confidence)
@@ -394,7 +387,7 @@ export default function ReviewQueueDemo() {
                 <label className={styles.field}>
                   <span>Category</span>
                   <select ref={editSelectRef} value={editCategory} onChange={(event) => setEditCategory(event.currentTarget.value)}>
-                    {CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+                    {REVIEW_CATEGORIES.map((category) => <option key={category}>{category}</option>)}
                   </select>
                 </label>
                 <label className={styles.field}>

@@ -87,7 +87,7 @@ export default function WorkBrowser({ items }: { items: readonly WorkItem[] }) {
 
   return (
     <div ref={root} className={styles.browser} data-motion={motion}>
-      <div ref={list} className={styles.projectList} role='tablist' aria-label='Selected projects' aria-orientation='vertical'>
+      <div ref={list} className={styles.projectList} role='tablist' aria-label='Selected work' aria-orientation='vertical'>
         <span className={styles.selectionClip} aria-hidden='true'>
           <span ref={surface} className={styles.selectionSurface} />
         </span>
