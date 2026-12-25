@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import type { ProjectRevealPair } from '@/data/project-reveals'
 import { clampPercent, peelFromGuide, peelFromRange, rangeFromPeel } from './seam'
 import { REVEAL_BLUEPRINT_TEXT, REVEAL_CAPTION, REVEAL_CONTROL_NAME, revealButtonLabel, revealValueText } from './project-reveal-copy'
@@ -12,9 +12,12 @@ const SEAM_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'H
 export default function ProjectReveal({
   pair,
   children,
+  onPeelChange,
 }: {
   pair: ProjectRevealPair
   children: ReactNode
+  /** Reports the seam position, as the percent of the widget still showing, whenever it changes. */
+  onPeelChange?: (peel: number) => void
 }) {
   const captionId = useId()
   const sheet = useRef<HTMLDivElement>(null)
@@ -22,6 +25,10 @@ export default function ProjectReveal({
   const [peel, setPeel] = useState(pair.rest)
   const [mode, setMode] = useState<'rest' | 'drag' | 'switch'>('rest')
   const [covered, setCovered] = useState(pair.rest <= 0)
+
+  useEffect(() => {
+    onPeelChange?.(peel)
+  }, [peel, onPeelChange])
 
   function motionIsInstant() {
     return document.documentElement.dataset.motion === 'reduced'

@@ -1,5 +1,6 @@
 import Hero from '@/components/home/Hero'
 import FeaturedWork from '@/components/home/FeaturedWork'
+import LatestArtifacts from '@/components/home/LatestArtifacts'
 import Testimonials from '@/components/home/Testimonials'
 import Footer from '@/components/shell/Footer'
 
@@ -38,6 +39,7 @@ export default function Home() {
         <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
         <Hero />
         <FeaturedWork />
+        <LatestArtifacts />
         <Testimonials />
       </main>
       <Footer />
