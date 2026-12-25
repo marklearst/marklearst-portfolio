@@ -51,9 +51,29 @@ const STATUS_LABEL: Record<string, string> = {
   missing: 'Not shown on this site',
 }
 
+function strongestWork(result: MatchResult): Array<{ href: string; title: string }> {
+  const counts = new Map<string, { href: string; title: string; count: number }>()
+  for (const requirement of result.requirements) {
+    if (requirement.status !== 'backed' || !requirement.href || !requirement.evidenceTitle) continue
+    if (!isEvidenceHref(requirement.href)) continue
+    const current = counts.get(requirement.href)
+    if (current) current.count += 1
+    else counts.set(requirement.href, { href: requirement.href, title: requirement.evidenceTitle, count: 1 })
+  }
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title))
+    .slice(0, 3)
+    .map(({ href, title }) => ({ href, title }))
+}
+
 export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
+  const strongest = strongestWork(result)
   const components: A2uiComponent[] = [
-    { id: 'root', component: 'Column', children: ['notice', 'mode', 'score', 'list', 'gaps', 'excluded'] },
+    {
+      id: 'root',
+      component: 'Column',
+      children: ['score', 'strongest', 'shown', 'partial', 'missing', 'more'],
+    },
     { id: 'notice', component: 'Notice', text: result.message },
     { id: 'mode', component: 'Text', text: result.modeNote },
   ]
@@ -63,56 +83,98 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       id: 'score',
       component: 'MatchScore',
       percent: result.score.percent,
-      explanation: result.score.explanation,
+      explanation: `${result.score.percent}% of the scored requirements are backed by published work on this site. Required items count twice as much as nice-to-haves. A partial match counts half.`,
     })
   } else {
-    components.push({ id: 'score', component: 'Text', text: 'No percentage is shown until there are scored requirements.' })
+    components.push({
+      id: 'score',
+      component: 'Notice',
+      text: result.message || 'No percentage is shown until there are scored requirements.',
+    })
   }
 
-  const requirementIds: string[] = []
-  result.requirements.forEach((requirement, index) => {
-    const id = `req-${index + 1}`
-    requirementIds.push(id)
-    const children = [`${id}-reason`]
-    if (requirement.href && requirement.evidenceId && EVIDENCE_BY_ID[requirement.evidenceId]) {
-      children.push(`${id}-link`)
-    }
+  const strongestIds: string[] = []
+  strongest.forEach((item, index) => {
+    const id = `strong-${index + 1}`
+    strongestIds.push(id)
     components.push({
       id,
-      component: 'Requirement',
-      text: requirement.text,
-      status: STATUS_LABEL[requirement.status],
-      reason: requirement.reason,
-      kind: requirement.kind === 'required' ? 'Required' : 'Nice to have',
-      children,
+      component: 'EvidenceLink',
+      href: item.href,
+      label: item.title,
     })
-    components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
-    if (requirement.href && requirement.evidenceId && isEvidenceHref(requirement.href)) {
+  })
+  components.push({
+    id: 'strongest',
+    component: 'Column',
+    children: strongestIds.length > 0 ? ['strongest-label', ...strongestIds] : ['strongest-label'],
+  })
+  components.push({
+    id: 'strongest-label',
+    component: 'Text',
+    text: strongestIds.length > 0 ? 'Strongest published work for this posting' : 'No published work was a strong match.',
+  })
+
+  const groups: Array<{ id: string; status: 'backed' | 'partial' | 'missing'; label: string }> = [
+    { id: 'shown', status: 'backed', label: 'Shown' },
+    { id: 'partial', status: 'partial', label: 'Partly shown' },
+    { id: 'missing', status: 'missing', label: 'Not shown' },
+  ]
+
+  for (const group of groups) {
+    const ids: string[] = []
+    result.requirements.forEach((requirement, index) => {
+      if (requirement.status !== group.status) return
+      const id = `req-${index + 1}`
+      ids.push(id)
+      const children = [`${id}-reason`]
+      if (requirement.href && requirement.evidenceId && EVIDENCE_BY_ID[requirement.evidenceId]) {
+        children.push(`${id}-link`)
+      }
       components.push({
-        id: `${id}-link`,
-        component: 'EvidenceLink',
-        href: requirement.href,
-        label: requirement.evidenceTitle ?? 'Published work',
+        id,
+        component: 'Requirement',
+        text: requirement.text,
+        status: STATUS_LABEL[requirement.status],
+        reason: requirement.reason,
+        kind: requirement.kind === 'required' ? 'Required' : 'Nice to have',
+        children,
+      })
+      components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
+      if (requirement.href && requirement.evidenceId && isEvidenceHref(requirement.href)) {
+        components.push({
+          id: `${id}-link`,
+          component: 'EvidenceLink',
+          href: requirement.href,
+          label: requirement.evidenceTitle ?? 'Published work',
+        })
+      }
+    })
+    components.push({ id: `${group.id}-label`, component: 'Text', text: group.label })
+    components.push({
+      id: group.id,
+      component: 'Column',
+      children: ids.length > 0 ? [`${group.id}-label`, ...ids] : [`${group.id}-label`, `${group.id}-empty`],
+    })
+    if (ids.length === 0) {
+      components.push({
+        id: `${group.id}-empty`,
+        component: 'Text',
+        text: group.status === 'missing' ? 'No gaps in the scored requirements.' : 'None.',
       })
     }
-  })
+  }
 
   components.push({
-    id: 'list',
+    id: 'more',
     component: 'Column',
-    children: requirementIds,
+    children: ['notice', 'mode', 'score-detail', 'excluded'],
   })
-
-  const gaps = result.requirements.filter((item) => item.status === 'missing')
   components.push({
-    id: 'gaps',
-    component: 'Notice',
-    text:
-      gaps.length === 0
-        ? 'No requirement is completely missing. Partial matches are listed above.'
-        : `Gaps: ${gaps.map((item) => item.text).join('; ')}`,
+    id: 'score-detail',
+    component: 'Text',
+    text: result.score?.explanation ?? 'No scored requirements were found.',
   })
-
   components.push({
     id: 'excluded',
     component: 'Notice',
