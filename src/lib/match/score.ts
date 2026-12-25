@@ -1,9 +1,12 @@
-import { EVIDENCE, type EvidenceItem } from '../../data/evidence'
-import type { ExtractedRequirement, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
-import { extractNamedSkills, skillLabel } from './skills'
+import { EVIDENCE, EVIDENCE_BY_ID, type EvidenceItem } from '../../data/evidence'
+import { ADJACENCY } from './adjacency'
+import { MATCH_WEIGHTS, POTENTIAL_CREDIT } from './config'
+import { importanceFor, mergeKey, readRole, type RoleReading } from './role'
+import { extractNamedSkills, skillLabel, unrecognizedParts } from './skills'
+import type { ExtractedRequirement, Importance, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
 
-export const REQUIRED_WEIGHT = 2
-export const PREFERRED_WEIGHT = 1
+export const REQUIRED_WEIGHT = MATCH_WEIGHTS.standard
+export const PREFERRED_WEIGHT = MATCH_WEIGHTS.niceToHave
 
 const STATUS_VALUE: Record<MatchStatus, number> = {
   backed: 1,
@@ -11,11 +14,18 @@ const STATUS_VALUE: Record<MatchStatus, number> = {
   missing: 0,
 }
 
-/** Skills the site shows only as related work, not as the same job duty. */
 const RELATED_ONLY = new Set(['glucose'])
-
-const CONVERSATION =
-  /\b(collaborat\w*|partner with|work(?:ing)? with (?:pms?|product managers?|designers?|engineers?)|contribute to strategy|strategy discussions?|pragmatic trade-?offs?|stakeholder|cross-functional)\b/i
+const OTHER_PROFESSION = /\b(nurses?|nursing|patients?|physicians?|clinical charting)\b/i
+const LICENCE = /\b(rn license|registered nurse|professional licen[cs]e|bar admission|medical licen[cs]e)\b/i
+const NEIGHBOUR: ReadonlySet<string> = new Set([
+  'frontend',
+  'design-engineering',
+  'design-systems',
+  'product-design',
+  'product-engineering',
+  'product-management',
+  'mobile',
+])
 
 function showsSkill(item: EvidenceItem, skillId: string): boolean {
   if (RELATED_ONLY.has(skillId)) return false
@@ -46,32 +56,54 @@ function bestItemForSkill(skillId: string, related: boolean): EvidenceItem | nul
   return best
 }
 
-export function isConversationDuty(text: string): boolean {
-  if (extractNamedSkills(text).length > 0) return false
-  if (/\b(licen[cs]e|certified|certification|degree|react|typescript|kubernetes|python|swift)\b/i.test(text)) return false
-  return CONVERSATION.test(text)
+function weightFor(importance: Importance | undefined): number {
+  if (importance === 'core') return MATCH_WEIGHTS.core
+  if (importance === 'nice-to-have') return MATCH_WEIGHTS.niceToHave
+  return MATCH_WEIGHTS.standard
+}
+
+export function prepareRequirements(requirements: ExtractedRequirement[], posting: string, role: RoleReading): ExtractedRequirement[] {
+  const merged = new Map<string, ExtractedRequirement>()
+  for (const requirement of requirements) {
+    const importance = requirement.importance ?? importanceFor(requirement.text, requirement.kind, role, posting)
+    const key = mergeKey(requirement.text)
+    const current = merged.get(key)
+    if (!current) {
+      merged.set(key, { ...requirement, importance })
+      continue
+    }
+    const rank = { core: 3, standard: 2, 'nice-to-have': 1 }
+    if (rank[importance] > rank[current.importance ?? 'standard']) current.importance = importance
+  }
+  return [...merged.values()]
 }
 
 export function matchRequirement(requirement: ExtractedRequirement, index: number): ScoredRequirement {
-  if (isConversationDuty(requirement.text)) {
+  const skills = extractNamedSkills(requirement.text)
+  const leftovers = unrecognizedParts(requirement.text)
+  const professionBlock = OTHER_PROFESSION.test(requirement.text)
+
+  const concrete = /\b(licen[cs]e|nurse|nursing|patient|clinical|medication|charting|keyboard|go|kubernetes|postgres)\b/i.test(requirement.text)
+  if (skills.length === 0 && leftovers.length === 0 && !concrete) {
     return {
       id: `req-${index + 1}`,
       text: requirement.text,
       kind: requirement.kind,
       status: 'missing',
-      reason: 'A portfolio page cannot show this. It is better covered in a conversation, and it is not part of the percentage.',
+      reason: 'This line is too vague to judge, so it is left out of the score.',
       evidenceId: null,
       href: null,
       evidenceTitle: null,
-      conversation: true,
+      aside: true,
+      importance: requirement.importance,
       skills: [],
     }
   }
 
-  const skills = extractNamedSkills(requirement.text)
   const skillRows: SkillEvidence[] = skills.map((id) => {
-    const shownItem = bestItemForSkill(id, false)
-    const relatedItem = shownItem ? null : bestItemForSkill(id, true)
+    const blocked = professionBlock && (id === 'training' || id === 'teaching' || id === 'keyboard' || id === 'mentoring')
+    const shownItem = blocked ? null : bestItemForSkill(id, false)
+    const relatedItem = shownItem || blocked ? null : bestItemForSkill(id, true)
     const item = shownItem ?? relatedItem
     return {
       id,
@@ -83,85 +115,97 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
   })
 
   const shown = skillRows.filter((row) => row.shown)
-  const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true))
+  const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock)
   let status: MatchStatus = 'missing'
-  if (skills.length === 0) status = 'missing'
-  else if (shown.length === skills.length) status = 'backed'
+  if (skills.length > 0 && shown.length === skills.length && leftovers.length === 0) status = 'backed'
   else if (shown.length > 0 || related.length > 0) status = 'partial'
-
-  const primary = shown[0] ? bestItemForSkill(skills[skillRows.findIndex((row) => row.shown)], false) : related[0] ? bestItemForSkill(related[0], true) : null
 
   const shownText = skillRows
     .filter((row) => row.shown && row.evidenceTitle)
     .map((row) => `${row.skill} (${row.evidenceTitle})`)
     .join('; ')
-  const missingText = skillRows
-    .filter((row) => !row.shown)
-    .map((row) => row.skill)
-    .join(', ')
-
+  const missingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
+  const notFound = [...missingSkills, ...leftovers]
   let reason = 'This site does not show published work for that requirement.'
-  if (status === 'backed') {
-    reason = shownText ? `Shown: ${shownText}.` : reason
-  } else if (status === 'partial') {
-    reason = `${shownText ? `Shown: ${shownText}.` : ''}${missingText ? ` Not shown: ${missingText}.` : ''}`.trim()
-  } else if (missingText) {
-    reason = `Not shown: ${missingText}.`
+  if (status === 'backed') reason = shownText ? `Shown: ${shownText}.` : reason
+  else if (status === 'partial' || notFound.length > 0) {
+    reason = `${shownText ? `Shown: ${shownText}.` : ''}${notFound.length > 0 ? ` Not found: ${notFound.join(', ')}.` : ''}`.trim()
   }
 
-  if (status === 'missing' || !primary) {
-    return {
-      id: `req-${index + 1}`,
-      text: requirement.text,
-      kind: requirement.kind,
-      status: 'missing',
-      reason,
-      evidenceId: null,
-      href: null,
-      evidenceTitle: null,
-      skills: skillRows,
-    }
-  }
+  const primarySkill = shown[0]?.id
+  const primary = primarySkill ? bestItemForSkill(primarySkill, false) : null
 
   return {
     id: `req-${index + 1}`,
     text: requirement.text,
     kind: requirement.kind,
-    status,
+    status: status === 'backed' && leftovers.length > 0 ? 'partial' : status,
     reason,
-    evidenceId: primary.id,
-    href: primary.href,
-    evidenceTitle: primary.title,
+    evidenceId: status === 'missing' ? null : primary?.id ?? null,
+    href: status === 'missing' ? null : primary?.href ?? null,
+    evidenceTitle: status === 'missing' ? null : primary?.title ?? null,
+    importance: requirement.importance,
     skills: skillRows,
   }
 }
 
-export function scoreRequirements(requirements: ScoredRequirement[]): MatchScore | null {
-  const scored = requirements.filter((requirement) => !requirement.conversation)
+function closeCredit(requirement: ScoredRequirement): number {
+  if (requirement.aside || requirement.status === 'backed') return 0
+  const missing = (requirement.skills ?? []).filter((skill) => !skill.shown)
+  const close = missing.some((skill) => ADJACENCY.some((entry) => entry.skill === skill.id && EVIDENCE_BY_ID[entry.evidenceId]))
+  if (!close && requirement.status !== 'missing') return 0
+  if (!close) return 0
+  return weightFor(requirement.importance) * POTENTIAL_CREDIT
+}
+
+export function scoreRequirements(
+  requirements: ScoredRequirement[],
+  options?: { family?: string; licenceMissing?: boolean },
+): MatchScore | null {
+  const scored = requirements.filter((requirement) => !requirement.aside && !requirement.conversation)
   if (scored.length === 0) return null
   let earned = 0
   let possible = 0
+  let potentialEarned = 0
   for (const requirement of scored) {
-    const weight = requirement.kind === 'required' ? REQUIRED_WEIGHT : PREFERRED_WEIGHT
+    const weight = weightFor(requirement.importance)
     possible += weight
     earned += weight * STATUS_VALUE[requirement.status]
+    potentialEarned += weight * STATUS_VALUE[requirement.status] + closeCredit(requirement)
   }
-  const percent = Math.round((earned / possible) * 100)
+  let percent = Math.round((earned / possible) * 100)
+  const core = scored.filter((requirement) => requirement.importance === 'core')
+  const coreMissing = core.filter((requirement) => requirement.status === 'missing').length
+  if (core.length > 0 && coreMissing > core.length / 2) {
+    const corePossible = core.reduce((sum, requirement) => sum + weightFor(requirement.importance), 0)
+    const coreEarned = core.reduce((sum, requirement) => sum + weightFor(requirement.importance) * STATUS_VALUE[requirement.status], 0)
+    percent = Math.min(percent, Math.round((coreEarned / corePossible) * 100))
+  }
+
+  const family = options?.family ?? 'other'
+  const allowPotential = NEIGHBOUR.has(family) && !options?.licenceMissing
+  const potential = allowPotential ? Math.min(100, Math.round((potentialEarned / possible) * 100)) : null
+
   return {
     percent,
     earned,
     possible,
-    requiredWeight: REQUIRED_WEIGHT,
-    preferredWeight: PREFERRED_WEIGHT,
+    requiredWeight: MATCH_WEIGHTS.core,
+    preferredWeight: MATCH_WEIGHTS.niceToHave,
+    potential: potential !== null && potential > percent ? potential : allowPotential ? percent : null,
     explanation:
-      'Required items count twice as much as nice-to-haves. A requirement backed by published work counts fully, a partial match counts half, and a gap counts as zero. Working-style lines that a portfolio cannot show are listed separately and do not change this percentage. Years of experience, location, pay, and work authorization are also listed separately.',
+      'Core needs weigh 4, standard needs weigh 2, and nice-to-haves weigh 1. Shown counts fully, partly shown counts half, and a gap counts as zero. If most core needs are missing, the main number cannot rise above the core result. Potential adds at most half credit for close skills and never changes the main number.',
   }
 }
 
-export function scoreExtracted(requirements: ExtractedRequirement[]): {
+export function scoreExtracted(requirements: ExtractedRequirement[], posting = ''): {
   scored: ScoredRequirement[]
   score: MatchScore | null
+  role: RoleReading
 } {
-  const scored = requirements.map((requirement, index) => matchRequirement(requirement, index))
-  return { scored, score: scoreRequirements(scored) }
+  const role = readRole(posting || requirements.map((item) => item.text).join('\n'))
+  const prepared = prepareRequirements(requirements, posting, role)
+  const scored = prepared.map((requirement, index) => matchRequirement(requirement, index))
+  const licenceMissing = requirements.some((item) => LICENCE.test(item.text)) && scored.some((item) => LICENCE.test(item.text) && item.status !== 'backed')
+  return { scored, score: scoreRequirements(scored, { family: role.family, licenceMissing }), role }
 }

@@ -164,7 +164,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'a11y',
       'design review',
     ],
-    shows: ['figma', 'accessibility', 'wcag-22', 'wcag'],
+    shows: ['figma', 'accessibility', 'wcag-22', 'wcag', 'handoff'],
     openSource: true,
   },
   {
@@ -219,7 +219,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'config driven',
       'component architecture',
     ],
-    shows: ['react', 'typescript', 'storybook', 'tailwind', 'vitest'],
+    shows: ['react', 'typescript', 'storybook', 'tailwind', 'vitest', 'vite'],
   },
   {
     id: 'skydio-storybook',
@@ -251,7 +251,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'vitest',
       'testing library',
     ],
-    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library', 'unit-tests'],
+    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library', 'unit-tests', 'vite'],
     openSource: true,
   },
   {
@@ -318,7 +318,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['react', 'react 19', 'typescript', 'next.js', 'nextjs', 'component api', 'frontend'],
-    shows: ['react', 'typescript', 'nextjs', 'component-library'],
+    shows: ['react', 'typescript', 'nextjs', 'component-library', 'component-docs'],
   },
   {
     id: 'about-a11y',
@@ -362,7 +362,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Agentic workflows article',
     kind: 'article',
     terms: ['claude', 'cursor', 'ai', 'mcp', 'agent', 'workflow'],
-    shows: ['mcp'],
+    shows: ['mcp', 'specs'],
   },
 ]
 

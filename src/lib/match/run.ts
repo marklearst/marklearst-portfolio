@@ -34,7 +34,20 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
       'This does not look like a job description. Paste a role with requirements, or try the invented sample.',
     )
   }
-  const { scored, score } = scoreExtracted(extraction.requirements)
+  const { scored, score, role } = scoreExtracted(extraction.requirements, extraction.posting ?? '')
+  if (!score && scored.length > 0) {
+    return {
+      outcome: 'matched',
+      mode,
+      modeNote: note ?? (mode === 'ai' ? AI_NOTE : FALLBACK_NOTE),
+      requirements: scored,
+      excluded: extraction.excluded,
+      score: null,
+      message: 'Too little of this posting could be judged to score it fairly. The lines I could not judge are set aside.',
+      roleLine: role.line,
+      roleFamily: role.family,
+    }
+  }
   if (extraction.incomplete) {
     return {
       outcome: 'matched',
@@ -44,6 +57,8 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
       excluded: extraction.excluded,
       score: null,
       message: 'Too little of this posting could be read to score it fairly.',
+      roleLine: role.line,
+      roleFamily: role.family,
     }
   }
   return {
@@ -53,6 +68,8 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
     requirements: scored,
     excluded: extraction.excluded,
     score,
+    roleLine: role.line,
+    roleFamily: role.family,
     message: score
       ? `${score.percent}% of the scored requirements are backed by published work on this site.${
           extraction.omitted > 0
@@ -90,6 +107,12 @@ export async function runMatch(options: {
   try {
     const raw = await options.model.extract(clipJobText(options.jobText))
     const parsed = sanitizeExtractedRequirements(raw)
+    const posting = clipJobText(options.jobText).toLowerCase()
+    if (parsed) {
+      parsed.requirements = parsed.requirements.filter((item) => posting.includes(item.text.toLowerCase()))
+      parsed.posting = clipJobText(options.jobText)
+      parsed.isJobDescription = parsed.requirements.length > 0
+    }
     if (!parsed) {
       const recovered = runDeterministicMatch(options.jobText)
       return {

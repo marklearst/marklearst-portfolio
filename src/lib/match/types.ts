@@ -1,4 +1,15 @@
 export type RequirementKind = 'required' | 'preferred'
+export type Importance = 'core' | 'standard' | 'nice-to-have'
+export type RoleFamily =
+  | 'frontend'
+  | 'design-engineering'
+  | 'design-systems'
+  | 'product-design'
+  | 'product-engineering'
+  | 'backend'
+  | 'mobile'
+  | 'product-management'
+  | 'other'
 export type MatchStatus = 'backed' | 'partial' | 'missing'
 export type MatchMode = 'ai' | 'fallback'
 export type MatchOutcome = 'matched' | 'empty' | 'non-job' | 'too-large' | 'error'
@@ -6,6 +17,7 @@ export type MatchOutcome = 'matched' | 'empty' | 'non-job' | 'too-large' | 'erro
 export interface ExtractedRequirement {
   text: string
   kind: RequirementKind
+  importance?: Importance
 }
 
 export interface SkillEvidence {
@@ -26,6 +38,8 @@ export interface ScoredRequirement {
   href: string | null
   evidenceTitle: string | null
   conversation?: boolean
+  aside?: boolean
+  importance?: Importance
   skills?: SkillEvidence[]
 }
 
@@ -40,6 +54,7 @@ export interface MatchScore {
   possible: number
   requiredWeight: number
   preferredWeight: number
+  potential: number | null
   explanation: string
 }
 
@@ -51,4 +66,6 @@ export interface MatchResult {
   excluded: ExcludedItem[]
   score: MatchScore | null
   message: string
+  roleLine?: string
+  roleFamily?: RoleFamily
 }

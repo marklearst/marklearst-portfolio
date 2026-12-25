@@ -63,7 +63,24 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'kubernetes', label: 'Kubernetes', aliases: ['kubernetes'] },
   { id: 'cobol', label: 'COBOL', aliases: ['cobol'] },
   { id: 'payroll', label: 'payroll', aliases: ['payroll'] },
-  { id: 'training', label: 'teaching', aliases: ['teaching', 'training', 'mentoring'] },
+  { id: 'training', label: 'teaching', aliases: ['teaching', 'training'] },
+  { id: 'mentoring', label: 'mentoring', aliases: ['mentoring', 'mentor'] },
+  { id: 'vite', label: 'Vite', aliases: ['vite'] },
+  { id: 'handoff', label: 'handoff', aliases: ['handoff tooling', 'handoff', 'design handoff'] },
+  { id: 'component-docs', label: 'component documentation', aliases: ['component documentation', 'documented in storybook'] },
+  { id: 'figma-libraries', label: 'Figma libraries', aliases: ['figma libraries', 'figma library'] },
+  { id: 'user-research', label: 'user research', aliases: ['user research'] },
+  { id: 'specs', label: 'specs', aliases: ['writing specs', 'product specs', 'specifications'] },
+  { id: 'product-scoping', label: 'product scoping', aliases: ['product scoping', 'scope a product'] },
+  { id: 'webpack', label: 'Webpack', aliases: ['webpack'] },
+]
+
+/** Phrases that plainly mean a skill already in the list. */
+export const SKILL_SYNONYMS: ReadonlyArray<{ phrase: string; skill: string }> = [
+  { phrase: 'reusable ui building blocks', skill: 'component-library' },
+  { phrase: 'reusable ui components', skill: 'component-library' },
+  { phrase: 'ui building blocks', skill: 'component-library' },
+  { phrase: 'shared component library', skill: 'component-library' },
 ]
 
 const SKILL_BY_ID = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill])) as Record<string, SkillDef>
@@ -81,6 +98,9 @@ function hasPhrase(haystack: string, phrase: string): boolean {
 export function extractNamedSkills(text: string): string[] {
   const haystack = normalizeTerm(text)
   const found: string[] = []
+  for (const synonym of SKILL_SYNONYMS) {
+    if (hasPhrase(haystack, synonym.phrase) && !found.includes(synonym.skill)) found.push(synonym.skill)
+  }
   const ordered = [...SKILLS].sort((a, b) => Math.max(...b.aliases.map((alias) => alias.length)) - Math.max(...a.aliases.map((alias) => alias.length)))
   for (const skill of ordered) {
     if (skill.aliases.some((alias) => hasPhrase(haystack, normalizeTerm(alias)))) {
@@ -99,6 +119,23 @@ export function extractNamedSkills(text: string): string[] {
     skills = skills.filter((id) => id !== 'keyboard')
   }
   return skills
+}
+
+export function unrecognizedParts(text: string): string[] {
+  let rest = ` ${normalizeTerm(text)} `
+  const phrases = [
+    ...SKILLS.flatMap((skill) => skill.aliases.map((alias) => normalizeTerm(alias))),
+    ...SKILL_SYNONYMS.map((item) => item.phrase),
+  ].sort((a, b) => b.length - a.length)
+  for (const phrase of phrases) {
+    if (!phrase) continue
+    rest = rest.replace(new RegExp(`(?:^| )${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= |$)`, 'g'), ' ')
+  }
+  const meaningful = new Set(['libraries', 'library', 'documentation', 'layouts', 'layout', 'b2b', 'saas', 'dense', 'handoff'])
+  return rest
+    .split(' ')
+    .map((word) => word.trim())
+    .filter((word) => meaningful.has(word))
 }
 
 export function isPitchText(text: string): boolean {

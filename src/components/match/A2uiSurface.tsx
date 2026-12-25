@@ -30,18 +30,18 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
       if (component.id === 'more') {
         return (
           <details className={styles.more}>
-            <DisclosureSummary>Calculation and lines not scored</DisclosureSummary>
+            <DisclosureSummary>How this is scored</DisclosureSummary>
             <div className={styles.stack}>{children}</div>
           </details>
         )
       }
       if (
-        component.id === 'shown' ||
-        component.id === 'partial' ||
-        component.id === 'missing' ||
+        component.id === 'core' ||
+        component.id === 'rest' ||
         component.id === 'strongest' ||
         component.id === 'conversation'
       ) {
+        if ((component.children ?? []).length === 0) return null
         return <section className={styles.group}>{children}</section>
       }
       return <div className={styles.stack}>{children}</div>
@@ -66,7 +66,8 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
       const shown = component.shown ?? 0
       const partial = component.partial ?? 0
       const missing = component.missing ?? 0
-      const total = Math.max(shown + partial + missing, 1)
+      const total = shown + partial + missing
+      if (total === 0) return null
       return (
         <div className={styles.split}>
           <p className={styles.copy}>

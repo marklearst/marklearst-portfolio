@@ -72,6 +72,7 @@ export interface Extraction {
   excluded: ExcludedItem[]
   incomplete: boolean
   omitted: number
+  posting?: string
 }
 
 type Section = RequirementKind | 'skip' | 'open'
@@ -175,7 +176,7 @@ function pushRequirement(
 
 export function extractRequirementsDeterministic(text: string): Extraction {
   if (!looksLikeJobText(text)) {
-    return { isJobDescription: false, requirements: [], excluded: [], incomplete: false, omitted: 0 }
+    return { isJobDescription: false, requirements: [], excluded: [], incomplete: false, omitted: 0, posting: text }
   }
 
   const requirements: ExtractedRequirement[] = []
@@ -232,7 +233,16 @@ export function extractRequirementsDeterministic(text: string): Extraction {
       excluded.push({ text: line, reason: excludedReason })
       continue
     }
-    if (section === 'open' && !bullet && !namesSkill(line) && !REQUIRED.test(line) && !PREFERRED.test(line)) continue
+    if (
+      section === 'open' &&
+      !bullet &&
+      !namesSkill(line) &&
+      !REQUIRED.test(line) &&
+      !PREFERRED.test(line) &&
+      !/^you (must|will|need)\b/i.test(line)
+    ) {
+      continue
+    }
 
     const kindSection: RequirementKind = section === 'preferred' ? 'preferred' : 'required'
     pushRequirement(requirements, seen, line, kindFor(line, kindSection))
@@ -264,6 +274,7 @@ export function extractRequirementsDeterministic(text: string): Extraction {
     excluded,
     incomplete,
     omitted: 0,
+    posting: text,
   }
 }
 

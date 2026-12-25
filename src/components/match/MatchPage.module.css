@@ -136,6 +136,26 @@
   cursor: pointer;
 }
 
+.importance {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.importance select {
+  min-height: var(--space-10);
+  max-width: 100%;
+  color: var(--color-ink-primary);
+  background: var(--color-canvas);
+  border: 0;
+  font: var(--font-weight-regular) var(--text-body) / var(--leading-body) var(--font-body);
+}
+
+.importance select:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
 .nice {
   display: block;
   color: var(--color-ink-muted);

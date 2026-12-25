@@ -46,6 +46,12 @@ export async function* matchEvents(options: {
   yield { type: EventType.STEP_FINISHED, stepName: 'match-evidence' }
   yield { type: EventType.STEP_STARTED, stepName: 'render-result' }
 
+  yield {
+    type: EventType.CUSTOM,
+    name: 'match-result',
+    value: result,
+  }
+
   for (const message of buildMatchSurface(result)) {
     yield {
       type: EventType.CUSTOM,

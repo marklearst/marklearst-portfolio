@@ -1,6 +1,16 @@
 /** One model name for the matcher. Change it here and nowhere else. */
 export const MATCH_MODEL = 'nvidia/nemotron-3.5-lightning-free'
 
+/** Core needs weigh most. A must-have label on a generic line does not make it core. */
+export const MATCH_WEIGHTS = {
+  core: 4,
+  standard: 2,
+  niceToHave: 1,
+} as const
+
+/** Close skills can add at most half credit, and only to the potential number. */
+export const POTENTIAL_CREDIT = 0.5
+
 export const MATCH_LIMITS = {
   maxChars: 20_000,
   maxFileBytes: 2_000_000,

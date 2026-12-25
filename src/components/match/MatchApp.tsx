@@ -7,6 +7,9 @@ import { LiveStatus } from '@/components/ui/LiveStatus'
 import { TextArea } from '@/components/ui/TextArea'
 import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
+import { buildMatchSurface } from '@/lib/match/a2ui'
+import { scoreRequirements } from '@/lib/match/score'
+import type { Importance, MatchResult } from '@/lib/match/types'
 import { A2uiSurface } from './A2uiSurface'
 import { readJobFile } from './parse-file'
 import styles from './MatchPage.module.css'
@@ -78,6 +81,8 @@ export default function MatchApp() {
   const [statusOverride, setStatusOverride] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [messageOverride, setMessageOverride] = useState<unknown[] | null>(null)
+  const [result, setResult] = useState<MatchResult | null>(null)
+  const [original, setOriginal] = useState<MatchResult | null>(null)
   const [eventOverride, setEventOverride] = useState<AgUiEvent[] | null>(null)
   const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
   const messages = messageOverride ?? saved?.messages ?? []
@@ -124,6 +129,11 @@ export default function MatchApp() {
         setEventOverride([...collectedEvents])
         if (event.type === 'TEXT_MESSAGE_CONTENT' && event.delta) {
           setStatusOverride((current) => `${current ?? ''} ${event.delta}`.trim())
+        }
+        if (event.type === 'CUSTOM' && event.name === 'match-result' && event.value) {
+          const next = event.value as MatchResult
+          setResult(next)
+          setOriginal(next)
         }
         if (event.type === 'CUSTOM' && event.name === 'a2ui' && event.value) {
           collected.push(event.value)
@@ -256,6 +266,45 @@ export default function MatchApp() {
           <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
         )}
         {messages.length > 0 && <A2uiSurface messages={messages} />}
+        {result?.score && (
+          <section className={styles.group} aria-labelledby={`${formId}-importance`}>
+            <h3 id={`${formId}-importance`} className={styles.groupTitle}>Change importance</h3>
+            <p className={styles.copy}>The first reading stays the default. Changing a line updates both numbers.</p>
+            {result.requirements.filter((item) => !item.aside).map((item) => (
+              <label key={item.id} className={styles.importance}>
+                <span>{item.text}</span>
+                <select
+                  value={item.importance ?? 'standard'}
+                  onChange={(event) => {
+                    const importance = event.target.value as Importance
+                    const requirements = result.requirements.map((row) => (row.id === item.id ? { ...row, importance } : row))
+                    const score = scoreRequirements(requirements, { family: result.roleFamily })
+                    const next = { ...result, requirements, score }
+                    setResult(next)
+                    setMessageOverride(buildMatchSurface(next))
+                    setStatusOverride(`Updated ${item.text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+                  }}
+                >
+                  <option value='core'>Core</option>
+                  <option value='standard'>Standard</option>
+                  <option value='nice-to-have'>Nice to have</option>
+                </select>
+              </label>
+            ))}
+            <Button
+              type='button'
+              variant='secondary'
+              onClick={() => {
+                if (!original) return
+                setResult(original)
+                setMessageOverride(buildMatchSurface(original))
+                setStatusOverride('Restored the original reading.')
+              }}
+            >
+              Reset importance
+            </Button>
+          </section>
+        )}
       </div>
 
       <details className={styles.events} open={showEvents} onToggle={(event) => setShowEvents(event.currentTarget.open)}>

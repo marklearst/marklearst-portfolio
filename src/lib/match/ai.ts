@@ -5,10 +5,13 @@ import type { ModelExtraction } from './run'
 
 const extractionSchema = z.object({
   isJobDescription: z.boolean(),
+  title: z.string().optional(),
+  roleFamily: z.string().optional(),
   requirements: z.array(
     z.object({
       text: z.string(),
       kind: z.enum(['required', 'preferred']),
+      importance: z.enum(['core', 'standard', 'nice-to-have']).optional(),
     }),
   ),
   excluded: z
@@ -45,6 +48,8 @@ export function createGatewayExtractor(): ModelExtraction {
             'Mark years of experience, location, pay, and work authorization as excluded, not as requirements.',
             'Skip company pitch, mission, about-us, benefits, and hiring-process text. Return only requirements and responsibilities.',
             'Use kind "required" or "preferred".',
+            'You may suggest a title, a role family, and importance core, standard, or nice-to-have.',
+            'Each requirement text must be copied from the posting. Do not invent lines.',
             'If the text is not a job description, set isJobDescription to false and return an empty requirements list.',
           ].join(' '),
           prompt: `Extract requirements from the job text between the markers.\n<<<JOB\n${jobText}\nJOB>>>`,

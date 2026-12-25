@@ -25,6 +25,7 @@ const YEARS = /\b(\d+\+?\s*(years?|yrs)|years? of experience|yrs of experience)\
 const LOCATION = /\b(remote|hybrid|on-?site|relocation|relocate|based in|time ?zone|office location|work location|job location)\b|^(location|office)\b/i
 const PAY = /\b(salary|compensation|pay range|pay band|hourly rate|signing bonus|annual bonus|bonus pay)\b|\$\d/i
 const AUTH = /\b(work authorization|authorized to work|visa|sponsorship|citizen|green card|right to work)\b/i
+const CONFIRM = /\b(bachelor|master'?s|degree|phd|security clearance|clearance)\b/i
 
 export function exclusionReason(text: string): string | null {
   const hasSkill = SKILL_HINTS.test(text)
@@ -32,6 +33,7 @@ export function exclusionReason(text: string): string | null {
   if (LOCATION.test(text) && !hasSkill) return 'Location is not scored as a skill.'
   if (PAY.test(text) && !hasSkill) return 'Pay is not scored as a skill.'
   if (AUTH.test(text) && !hasSkill) return 'Work authorization is not scored as a skill.'
+  if (CONFIRM.test(text) && !hasSkill) return 'Confirm with me. This site does not cover that.'
   return null
 }
 
