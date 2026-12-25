@@ -8,7 +8,6 @@ import {
   formatConfidence,
   needsPerson,
   suggestionFor,
-  suggestionText,
   type Decision,
   type QueueSnapshot,
   type SampleItem,
@@ -18,7 +17,7 @@ import {
 // One high-confidence office receipt, one low-confidence print job, one shipping receipt.
 export const HOME_REVIEW_IDS = ['exp-104', 'exp-107', 'exp-110'] as const
 
-export type HomeReviewPhase = 'ready' | 'needs-person' | 'streaming' | 'done'
+export type HomeReviewPhase = 'reading' | 'streaming' | 'ready' | 'needs-person' | 'done'
 
 export type HomeReviewUndo = {
   index: number
@@ -66,13 +65,22 @@ function readyAnnouncement(item: SampleItem, suggestion: Suggestion): string {
     : `Suggestion ready for ${item.merchant}. ${suggestion.category}, confidence ${formatConfidence(suggestion.confidence)}.`
 }
 
+/** Split a sample receipt line at its semicolon. Do not invent prices. */
+export function receiptLines(line: string): string[] {
+  return line.split(';').map((part) => part.trim()).filter(Boolean)
+}
+
+export function suggestionRevealed(session: HomeReviewSession): boolean {
+  return session.phase === 'streaming' || session.phase === 'ready' || session.phase === 'needs-person'
+}
+
 /** First receipt is already complete, so the panel can be read before any stream. */
 export function createHomeReviewSession(): HomeReviewSession {
   const suggestion = suggestionAt(0)
   return {
     index: 0,
     phase: readyPhase(suggestion),
-    streamed: suggestionText(suggestion),
+    streamed: suggestion.summary,
     snapshot: emptySnapshot(),
     undoStack: [],
     editing: false,
@@ -142,7 +150,7 @@ export function decideHomeReview(
       index: nextIndex,
       snapshot,
       undoStack,
-      phase: 'streaming',
+      phase: 'reading',
       streamed: '',
       editing: false,
       editCategory: '',
@@ -152,20 +160,26 @@ export function decideHomeReview(
   }
 }
 
+/** The category and mark arrive, then the reason can stream. */
+export function beginHomeReviewReason(session: HomeReviewSession): HomeReviewSession {
+  if (session.phase !== 'reading') return session
+  return { ...session, phase: 'streaming', streamed: '' }
+}
+
 export function undoHomeReview(
   session: HomeReviewSession,
 ): { session: HomeReviewSession; announcement: string } {
   const previous = session.undoStack.at(-1)
   if (!previous) return { session, announcement: '' }
   const suggestion = suggestionAt(previous.index)
-  const restoreStreaming = previous.phase === 'streaming'
+  const restoreStreaming = previous.phase === 'streaming' || previous.phase === 'reading'
   return {
     session: {
       ...session,
       index: previous.index,
       snapshot: previous.snapshot,
       phase: restoreStreaming ? readyPhase(suggestion) : previous.phase,
-      streamed: restoreStreaming ? suggestionText(suggestion) : previous.streamed,
+      streamed: restoreStreaming ? suggestion.summary : previous.streamed,
       undoStack: session.undoStack.slice(0, -1),
       editing: false,
     },
@@ -221,7 +235,7 @@ export function completeHomeReviewStream(
     session: {
       ...session,
       phase: readyPhase(suggestion),
-      streamed: suggestionText(suggestion),
+      streamed: suggestion.summary,
     },
     announcement: readyAnnouncement(item, suggestion),
   }
@@ -229,13 +243,13 @@ export function completeHomeReviewStream(
 
 /** Leaving the tab stops a stream and shows the full suggestion, without starting another. */
 export function settleHomeReviewStream(session: HomeReviewSession): HomeReviewSession {
-  if (session.phase !== 'streaming') return session
+  if (session.phase !== 'streaming' && session.phase !== 'reading') return session
   const suggestion = homeReviewSuggestion(session)
   if (!suggestion) return session
   return {
     ...session,
     phase: readyPhase(suggestion),
-    streamed: suggestionText(suggestion),
+    streamed: suggestion.summary,
   }
 }
 

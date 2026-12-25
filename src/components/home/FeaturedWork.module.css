@@ -220,6 +220,13 @@
   min-height: calc(100cqw * 9 / 16);
 }
 
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 800px) {
+  .liveStage {
+    min-height: 0;
+  }
+}
+
 .browser[data-motion='true'] .liveStage {
   animation: preview-arrive var(--duration-handoff) var(--ease-out) both;
 }
@@ -319,8 +326,8 @@
   .choiceText { gap: var(--space-1); }
   .projectTitle { font-size: var(--text-body); line-height: var(--leading-body); }
   .projectDiscipline { display: none; }
-  .imageLink,
-  .livePreview { padding: var(--space-3); }
+  .imageLink { padding: var(--space-3); }
+  .livePreview { padding: var(--space-1); }
   .revealHost { --reveal-inset: var(--space-3); }
   .imageAction { bottom: var(--space-5); right: var(--space-5); }
   .projectFoot { gap: var(--space-2); }

@@ -12,12 +12,15 @@ import {
   homeReviewItem,
   homeReviewItems,
   homeReviewSuggestion,
+  receiptLines,
   restartHomeReview,
   setHomeReviewEdit,
   settleHomeReviewStream,
+  suggestionRevealed,
   undoHomeReview,
+  beginHomeReviewReason,
 } from './home-review.ts'
-import { needsPerson, suggestionFor, suggestionText } from './review-queue.ts'
+import { needsPerson, suggestionFor } from './review-queue.ts'
 
 test('home review uses three sample receipts, including one that needs a person', () => {
   const items = homeReviewItems()
@@ -27,7 +30,8 @@ test('home review uses three sample receipts, including one that needs a person'
   const suggestion = homeReviewSuggestion(session)
   assert.equal(first?.id, 'exp-104')
   assert.equal(session.phase, 'ready')
-  assert.equal(session.streamed, suggestionText(suggestion))
+  assert.equal(session.streamed, suggestion.summary)
+  assert.deepEqual(receiptLines(first.receiptLine), ['A4 paper, 5 reams', 'toner cartridge'])
   assert.equal(needsPerson(suggestionFor(items[1], 'mixed').confidence), true)
   assert.equal(needsPerson(suggestion.confidence), false)
 })
@@ -37,16 +41,20 @@ test('accept moves to the next receipt and starts its stream', () => {
   const { session, announcement } = decideHomeReview(start, 'accepted')
   assert.match(announcement, /Accepted Office supplies for Harbor Office Supply/)
   assert.equal(session.index, 1)
-  assert.equal(session.phase, 'streaming')
+  assert.equal(session.phase, 'reading')
   assert.equal(session.streamed, '')
+  assert.equal(suggestionRevealed(session), false)
   assert.equal(session.snapshot.decisions['exp-104'].kind, 'accepted')
   assert.equal(canDecideHomeReview(session), false)
+  const revealed = beginHomeReviewReason(session)
+  assert.equal(revealed.phase, 'streaming')
+  assert.equal(suggestionRevealed(revealed), true)
 })
 
 test('edit saves a changed category, then dismiss records the third receipt', () => {
   let session = createHomeReviewSession()
   session = decideHomeReview(session, 'accepted').session
-  session = completeHomeReviewStream(applyHomeReviewChunk(session, 'Printed')).session
+  session = completeHomeReviewStream(applyHomeReviewChunk(beginHomeReviewReason(session), 'Printed')).session
   assert.equal(session.phase, 'needs-person')
   session = beginHomeReviewEdit(session)
   session = setHomeReviewEdit(session, { category: 'Equipment', note: 'Workshop printing is equipment here.' })
@@ -57,7 +65,7 @@ test('edit saves a changed category, then dismiss records the third receipt', ()
   assert.match(edited.announcement, /Saved an edited category for Fieldnote Print Co/)
   assert.equal(edited.session.snapshot.decisions['exp-107'].kind, 'edited')
   assert.equal(edited.session.snapshot.decisions['exp-107'].category, 'Equipment')
-  session = completeHomeReviewStream(edited.session).session
+  session = completeHomeReviewStream(beginHomeReviewReason(edited.session)).session
   const dismissed = decideHomeReview(session, 'dismissed')
   assert.match(dismissed.announcement, /Dismissed the suggestion for Parcel Bench/)
   assert.equal(dismissed.session.phase, 'done')
@@ -67,9 +75,9 @@ test('edit saves a changed category, then dismiss records the third receipt', ()
 test('undo walks back across receipts, including after the review is finished', () => {
   let session = createHomeReviewSession()
   session = decideHomeReview(session, 'accepted').session
-  session = completeHomeReviewStream(session).session
+  session = completeHomeReviewStream(beginHomeReviewReason(session)).session
   session = decideHomeReview(session, 'dismissed').session
-  session = completeHomeReviewStream(session).session
+  session = completeHomeReviewStream(beginHomeReviewReason(session)).session
   session = decideHomeReview(session, 'accepted').session
   assert.equal(session.phase, 'done')
 
@@ -90,10 +98,10 @@ test('undo walks back across receipts, including after the review is finished', 
 test('finish lists each decision and start again restores the first complete receipt', () => {
   let session = createHomeReviewSession()
   session = decideHomeReview(session, 'accepted').session
-  session = completeHomeReviewStream(session).session
+  session = completeHomeReviewStream(beginHomeReviewReason(session)).session
   session = beginHomeReviewEdit(session)
   session = decideHomeReview(session, 'edited', { category: 'Meals', note: 'Handouts for a meal event.' }).session
-  session = completeHomeReviewStream(session).session
+  session = completeHomeReviewStream(beginHomeReviewReason(session)).session
   session = decideHomeReview(session, 'dismissed').session
   const lines = homeReviewDecisionLines(session)
   assert.deepEqual(lines.map((line) => line.decision?.kind), ['accepted', 'edited', 'dismissed'])
@@ -106,11 +114,11 @@ test('finish lists each decision and start again restores the first complete rec
 
 test('leaving mid-stream shows the full suggestion and does not keep streaming', () => {
   let session = decideHomeReview(createHomeReviewSession(), 'accepted').session
-  session = applyHomeReviewChunk(session, 'Printed handouts')
+  session = applyHomeReviewChunk(beginHomeReviewReason(session), 'Printed handouts')
   assert.equal(session.phase, 'streaming')
   session = settleHomeReviewStream(session)
   const suggestion = homeReviewSuggestion(session)
   assert.equal(session.phase, 'needs-person')
-  assert.equal(session.streamed, suggestionText(suggestion))
+  assert.equal(session.streamed, suggestion.summary)
   assert.equal(settleHomeReviewStream(session), session)
 })

@@ -1,10 +1,12 @@
 .card {
+  position: relative;
   display: grid;
-  align-content: start;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
   min-width: 0;
   min-height: 100%;
-  padding: var(--space-5);
+  height: 100%;
+  padding: var(--space-4);
   border-radius: var(--radius-2);
   background: var(--color-canvas);
   color: var(--color-ink-primary);
@@ -19,76 +21,223 @@
   outline-offset: var(--space-1);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+}
+
 .sample,
-.receipt,
+.receiptDate,
+.receiptLine,
+.receiptLineMarked,
+.usedLabel,
 .confidence,
-.stream,
-.summaryList {
+.reason,
+.reading,
+.progressState,
+.finishedDecision {
   margin: 0;
   color: var(--color-ink-secondary);
   font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
 }
 
-.sample {
+.sample,
+.receiptDate,
+.usedLabel,
+.progressState {
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
 }
 
-.heading {
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+}
+
+.receipt {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  transform-origin: top left;
+}
+
+.receiptHead {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-3);
   margin: 0;
 }
 
-.merchant,
-.amount,
-.category,
+.receiptMerchant,
+.receiptTotal,
 .needsPerson,
-.summaryTitle {
+.finishedTitle,
+.progressMerchant {
   margin: 0;
   color: var(--color-ink-primary);
   font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
 }
 
-.receipt {
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-}
-
-.stream {
-  min-height: 3lh;
+.receiptAmount {
+  display: none;
   color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-mono);
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.actions > * {
-  width: 100%;
-}
-
-.edit,
-.summary,
-.summaryList {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.summaryList {
+.receiptLines,
+.progress,
+.finishedList {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.summary .actions {
+.receiptLines {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.receiptLine,
+.receiptLineMarked,
+.receiptTotal,
+.figure {
+  font-family: var(--font-mono);
+}
+
+.receiptLineMarked,
+.usedLabel {
+  color: var(--color-accent-text);
+}
+
+.receiptTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.figure {
+  text-align: right;
+}
+
+.suggestion,
+.edit,
+.finished,
+.finishedList,
+.finishedItem {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.suggestion,
+.edit {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.edit {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.reason {
+  align-self: start;
+  min-height: 3lh;
+  color: var(--color-ink-primary);
+}
+
+.category {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-heading) / var(--leading-heading) var(--font-body);
+  letter-spacing: var(--tracking-heading);
+}
+
+.needsPerson {
+  color: var(--color-ink-primary);
+}
+
+.reading {
+  color: var(--color-ink-muted);
+}
+
+.actions,
+.editActions,
+.finishedActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-self: end;
+}
+
+.editActions,
+.finishedActions {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.finishedActions {
+  grid-template-columns: minmax(0, 12rem);
+  justify-content: start;
+}
+
+.actions > *,
+.editActions > *,
+.finishedActions > * {
+  width: 100%;
+}
+
+.undoSlot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--space-12);
+  min-height: var(--space-12);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.progressItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  transform-origin: top left;
+}
+
+.progressItem[data-current] {
+  background: var(--color-surface-raised);
+}
+
+.progressMerchant {
+  min-width: 0;
+}
+
+.progressShort {
+  display: none;
 }
 
 .field {
@@ -111,13 +260,44 @@
   font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
 }
 
+.field textarea {
+  min-height: 0;
+  height: 100%;
+  resize: none;
+}
+
 .field select:focus-visible,
 .field textarea:focus-visible {
   outline: 2px solid var(--color-ink-primary);
   outline-offset: var(--space-1);
 }
 
-.live {
+.finished {
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.finishedList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: stretch;
+}
+
+.finishedItem {
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.flight {
+  position: fixed;
+  z-index: var(--layer-outline);
+  margin: 0;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+.live,
+.srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -126,20 +306,152 @@
 }
 
 /* raw: viewport breakpoints cannot read tokens */
-@media (min-width: 801px) {
-  .actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* raw: viewport breakpoints cannot read tokens */
 @media (max-width: 800px) {
   .card {
-    padding: var(--space-4);
+    height: auto;
+    min-height: 0;
+    padding: var(--space-2);
     gap: var(--space-2);
   }
 
-  .stream {
-    min-height: 2lh;
+  .header,
+  .undoSlot {
+    min-height: var(--space-12);
+  }
+
+  .stage,
+  .finishedList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .receipt {
+    min-height: 0;
+    padding: var(--space-1) var(--space-2);
+    gap: var(--space-1);
+    grid-template-rows: none;
+  }
+
+  .receiptTotal {
+    margin-top: 0;
+  }
+
+  .receiptDate,
+  .receiptTotal,
+  .progressState {
+    display: none;
+  }
+
+  .receiptAmount {
+    display: inline;
+  }
+
+  .finished .receiptAmount {
+    display: inline;
+  }
+
+  .receiptLine,
+  .receiptLineMarked,
+  .receiptTotal,
+  .usedLabel {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .suggestion,
+  .edit,
+  .finishedItem {
+    gap: var(--space-1);
+    height: auto;
+    grid-template-rows: none;
+  }
+
+  .category {
+    font-size: var(--text-subheading);
+    line-height: var(--leading-subheading);
+    letter-spacing: 0;
+  }
+
+  .reason,
+  .confidence,
+  .needsPerson {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .reason {
+    text-wrap: pretty;
+  }
+
+  .reason {
+    min-height: 0;
+  }
+
+  .progress {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .progressItem {
+    display: block;
+    padding: 0;
+    background: transparent;
+  }
+
+  .progressItem[data-current] {
+    background: transparent;
+    color: var(--color-ink-primary);
+  }
+
+  .finished .receipt {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .finished .receiptLines,
+  .finished .usedLabel {
+    display: none;
+  }
+
+  .finishedList {
+    gap: var(--space-1);
+  }
+
+  .finishedItem {
+    gap: var(--space-1);
+  }
+
+  .finished {
+    gap: var(--space-2);
+  }
+
+  .progressMerchant,
+  .progressShort {
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+  }
+
+  .progressItem[data-current] .progressShort {
+    color: var(--color-ink-primary);
+  }
+
+  .card {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+
+  .progressFull {
+    display: none;
+  }
+
+  .progressShort {
+    display: inline;
+  }
+
+  .finished .receiptDate,
+  .finished .receiptTotal,
+  .finished .receiptLines {
+    display: none;
   }
 }
