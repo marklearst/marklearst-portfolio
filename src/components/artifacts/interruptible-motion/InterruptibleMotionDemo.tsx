@@ -74,7 +74,6 @@ export default function InterruptibleMotionDemo({
   const [reduced, setReduced] = useState(false)
   const [tokenMs, setTokenMs] = useState(280)
   const [caught, setCaught] = useState(false)
-  const [ghosts, setGhosts] = useState<{ transition: number; spring: number } | null>(null)
   const [report, setReport] = useState('Press Reverse it halfway.')
 
   const transitionRef = useRef<HTMLDivElement>(null)
@@ -86,8 +85,6 @@ export default function InterruptibleMotionDemo({
   const transitionPathRef = useRef<SVGPolylineElement>(null)
   const springPathRef = useRef<SVGPolylineElement>(null)
   const marksRef = useRef<SVGGElement>(null)
-  const transitionLabelRef = useRef<SVGTextElement>(null)
-  const springLabelRef = useRef<SVGTextElement>(null)
 
   const openRef = useRef(false)
   const pausedRef = useRef(false)
@@ -140,8 +137,8 @@ export default function InterruptibleMotionDemo({
     const sheet = springSheetRef.current
     const stage = stageRef.current
     if (!sheet || !stage) return travelRef.current
-    const peek = spacePx('--space-12') * 2 + spacePx('--space-5')
-    const extra = spacePx('--space-12')
+    const peek = spacePx('--space-8')
+    const extra = spacePx('--space-12') * 2
     const next = Math.max(sheet.offsetHeight - peek - extra, 1)
     travelRef.current = next
     return next
@@ -190,7 +187,6 @@ export default function InterruptibleMotionDemo({
     marks.current = []
     frozenEnd.current = 0
     recording.current = true
-    setGhosts(null)
   }
 
   function markInterruption() {
@@ -198,10 +194,6 @@ export default function InterruptibleMotionDemo({
     if (Math.abs(before.transition) < 8 && Math.abs(before.spring) < 8) return
     marks.current = [...marks.current, performance.now()].slice(-12)
     pendingReport.current = before
-    setGhosts({
-      transition: readTranslateY(transitionRef.current),
-      spring: springY(),
-    })
     requestAnimationFrame(() => {
       const start = pendingReport.current
       if (!start) return
@@ -298,13 +290,6 @@ export default function InterruptibleMotionDemo({
       samples.current.map((sample) => `${x(sample.t).toFixed(1)},${y(pick(sample)).toFixed(1)}`).join(' ')
     transitionPath.setAttribute('points', line((sample) => sample.transition))
     springPath.setAttribute('points', line((sample) => sample.spring))
-    const last = samples.current.at(-1)
-    if (last && transitionLabelRef.current && springLabelRef.current) {
-      transitionLabelRef.current.setAttribute('x', String(Math.max(4, x(last.t) - 72)))
-      transitionLabelRef.current.setAttribute('y', String(Math.max(12, y(last.transition) - 6)))
-      springLabelRef.current.setAttribute('x', String(Math.max(4, x(last.t) - 48)))
-      springLabelRef.current.setAttribute('y', String(Math.min(height - 4, y(last.spring) + 14)))
-    }
     markGroup.replaceChildren(
       ...marks.current.map((time) => {
         const node = document.createElementNS('http://www.w3.org/2000/svg', 'line')
@@ -418,7 +403,6 @@ export default function InterruptibleMotionDemo({
         if (bothAtRest() && samples.current.length > 2) {
           recording.current = false
           frozenEnd.current = now
-          setGhosts(null)
         }
       }
       history.current = [...history.current, { t: now, transition: transitionY, spring: currentSpring }].slice(-8)
@@ -537,7 +521,6 @@ export default function InterruptibleMotionDemo({
     setOpen(false)
     openRef.current = false
     setCaught(false)
-    setGhosts(null)
     const next = tokenDuration(speed)
     setDuration(next)
     durationRef.current = next
@@ -623,7 +606,7 @@ export default function InterruptibleMotionDemo({
     <section className={styles.demo} aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
         <h2 id={`${id}-title`} className={styles.title}>Two sheets, one press</h2>
-        <p className={styles.lede}>Press Reverse it halfway. Then grab the spring sheet while it moves.</p>
+        <p className={styles.lede}>Press Reverse it halfway.</p>
       </header>
 
       {reduced && (
@@ -635,7 +618,6 @@ export default function InterruptibleMotionDemo({
           <figcaption className={styles.caption}>CSS transition</figcaption>
           <div className={styles.stage} ref={transitionStageRef} data-sheet-stage='transition'>
             {receiptList}
-            {ghosts && <div className={styles.ghost} style={{ transform: `translateY(${ghosts.transition}px)` }} />}
             <div
               ref={transitionRef}
               className={styles.transitionSheet}
@@ -651,10 +633,9 @@ export default function InterruptibleMotionDemo({
         </figure>
 
         <figure className={styles.panel}>
-          <figcaption className={styles.caption}>Spring. Grab it while it moves.</figcaption>
+          <figcaption className={styles.caption}>Spring</figcaption>
           <div className={styles.stage} ref={stageRef} data-sheet-stage='spring'>
             {receiptList}
-            {ghosts && <div className={styles.ghost} style={{ transform: `translateY(${ghosts.spring}px)` }} />}
             <div
               ref={springSheetRef}
               className={styles.springSheet}
@@ -699,9 +680,14 @@ export default function InterruptibleMotionDemo({
         </Button>
         <Button variant='ghost' onClick={() => reset()}>Reset</Button>
       </div>
+      <p className={styles.lede}>Grab the spring sheet while it moves.</p>
 
       <div className={styles.graphBlock}>
         <p className={styles.caption} id={`${id}-graph`}>Sheet position over time</p>
+        <p className={styles.key}>
+          <span className={styles.keyTransition}>Transition</span>
+          <span className={styles.keySpring}>Spring</span>
+        </p>
         <svg
           ref={graphRef}
           className={styles.graph}
@@ -712,8 +698,6 @@ export default function InterruptibleMotionDemo({
           <polyline ref={transitionPathRef} className={styles.transitionLine} fill='none' />
           <polyline ref={springPathRef} className={styles.springLine} fill='none' />
           <g ref={marksRef} />
-          <text ref={transitionLabelRef} className={styles.lineLabel}>Transition</text>
-          <text ref={springLabelRef} className={styles.lineLabel}>Spring</text>
         </svg>
         <LiveStatus>
           <span id={`${id}-graph-text`}>{report}</span>
