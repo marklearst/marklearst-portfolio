@@ -1,0 +1,559 @@
+/* Shared booking screen styles. One file for all three brands. Zero brand selectors.
+   The brand surface fills the screen edge to edge. Wordmark, heading scale, and field
+   treatment (boxed, underlined, or filled) all come from the brand's token values. */
+
+.screen {
+  color-scheme: var(--demo-color-scheme);
+  display: grid;
+  gap: var(--demo-space-section);
+  align-content: start;
+  min-width: 0;
+  padding: var(--demo-space-card);
+  background: var(--demo-surface-card);
+  color: var(--demo-ink-primary);
+  font-family: var(--demo-font-body);
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.brandHead {
+  display: grid;
+  gap: var(--demo-space-field);
+}
+
+.wordmarkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-space-field) var(--demo-space-section);
+  padding-bottom: var(--demo-space-field);
+  border-bottom: var(--demo-wordmark-rule) solid var(--demo-wordmark-rule-color);
+  transition: border-color var(--duration-hover) var(--ease-out);
+}
+
+.wordmarkLockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--demo-ink-primary);
+  font-family: var(--demo-wordmark-font);
+  font-size: var(--demo-wordmark-size);
+}
+
+.markFerry {
+  display: var(--demo-mark-ferry);
+  flex-shrink: 0;
+  width: 1.5em;
+  height: 1.1em;
+  color: var(--demo-accent-fill);
+}
+
+.markLeaf {
+  display: var(--demo-mark-leaf);
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--demo-accent-fill);
+}
+
+.markSignal {
+  display: var(--demo-mark-signal);
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 2px; /* raw: mark geometry scales with the wordmark, not the spacing scale */
+  height: 0.8em;
+}
+
+.markSignal span {
+  width: 0.16em;
+  background: var(--demo-accent-fill);
+}
+
+.markSignal span:nth-child(1) { height: 40%; }
+.markSignal span:nth-child(2) { height: 70%; }
+.markSignal span:nth-child(3) { height: 100%; }
+
+.wordmark {
+  margin: 0;
+  color: var(--demo-ink-primary);
+  font-family: var(--demo-wordmark-font);
+  font-size: var(--demo-wordmark-size);
+  font-weight: var(--demo-wordmark-weight);
+  font-style: var(--demo-wordmark-style);
+  letter-spacing: var(--demo-wordmark-tracking);
+  line-height: var(--leading-subheading);
+  text-transform: var(--demo-wordmark-transform);
+}
+
+.wordmarkRest {
+  display: var(--demo-wordmark-second-line);
+  font-size: var(--demo-wordmark-second-scale);
+  font-style: normal;
+  letter-spacing: var(--demo-wordmark-second-tracking);
+}
+
+.brandKind {
+  margin: 0;
+  color: var(--demo-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.screen .bookingTitle {
+  margin: var(--demo-space-field) 0 0;
+  color: var(--demo-ink-primary);
+  font-family: var(--demo-font-heading);
+  font-size: var(--demo-font-heading-size);
+  font-weight: var(--demo-font-heading-weight);
+  letter-spacing: var(--demo-font-heading-tracking);
+  line-height: var(--leading-subheading);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--demo-ink-secondary);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--demo-space-field);
+  margin: 0;
+  color: var(--demo-ink-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-caption);
+}
+
+.form {
+  display: grid;
+  gap: var(--demo-space-section);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--demo-space-section);
+  align-items: start;
+}
+
+.field {
+  display: grid;
+  gap: var(--demo-space-field);
+  min-width: 0;
+}
+
+.label {
+  color: var(--demo-ink-primary);
+  font-size: var(--text-ui);
+  font-weight: var(--demo-font-label-weight);
+  line-height: var(--leading-ui);
+}
+
+.pickerWrap {
+  position: relative;
+  display: grid;
+  gap: var(--demo-space-field);
+}
+
+/* One field treatment for the time picker, the name field, and the stepper buttons. */
+.timeTrigger,
+.textInput,
+.stepperBtn {
+  border-style: solid;
+  border-color: var(--demo-field-border);
+  border-width: var(--demo-field-side-width) var(--demo-field-side-width) var(--demo-field-bottom-width);
+  border-radius: var(--demo-field-radius);
+  background: var(--demo-field-fill);
+  color: var(--demo-ink-primary);
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.timeTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-space-field);
+  width: 100%;
+  min-height: var(--demo-control-min-height);
+  padding: var(--demo-space-field) var(--demo-field-pad-x);
+  font-family: inherit;
+  font-size: var(--text-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeTrigger:hover:not(:disabled),
+.stepperBtn:hover:not(:disabled) {
+  background: var(--demo-field-hover);
+}
+
+.timeTrigger:focus-visible,
+.stepperBtn:focus-visible,
+.textInput:focus-visible {
+  outline: 2px solid var(--demo-accent-ring);
+  outline-offset: 2px;
+}
+
+.timeTrigger:disabled,
+.textInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.timeValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.timeDetail {
+  color: var(--demo-field-detail);
+  font-size: var(--text-caption);
+}
+
+.chevron {
+  flex-shrink: 0;
+  font-size: var(--text-caption);
+}
+
+.timeList {
+  position: absolute;
+  z-index: var(--layer-header);
+  top: calc(100% + var(--demo-space-field));
+  left: 0;
+  width: max(100%, 20rem);
+  max-width: calc(100vw - 4.5rem);
+  display: grid;
+  gap: var(--demo-space-field);
+  margin: 0;
+  padding: var(--demo-space-field);
+  border: var(--demo-border-width) solid var(--demo-border-strong);
+  border-radius: var(--demo-radius-control);
+  background: var(--demo-surface-card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* raw: shadow alpha is not a token */
+  list-style: none;
+}
+
+.timeOption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-space-field);
+  width: 100%;
+  min-height: var(--demo-control-min-height);
+  padding: var(--demo-space-field) var(--demo-space-control-x);
+  border: var(--demo-border-width) solid transparent;
+  border-radius: var(--demo-radius-control);
+  background: transparent;
+  color: var(--demo-ink-primary);
+  font-family: inherit;
+  font-size: var(--text-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.timeOption:hover {
+  background: var(--demo-surface-subtle-hover);
+}
+
+.timeOption[aria-selected='true'] {
+  border-color: var(--demo-accent-fill);
+  background: var(--demo-accent-fill);
+  color: var(--demo-accent-ink);
+}
+
+.timeOption[aria-selected='true'] .timeDetail {
+  color: var(--demo-accent-ink);
+}
+
+.timeOption:focus-visible {
+  outline: 2px solid var(--demo-accent-ring);
+  outline-offset: 2px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--demo-space-field);
+}
+
+.stepperBtn {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--demo-control-min-height);
+  min-height: var(--demo-control-min-height);
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--text-subheading);
+  font-weight: var(--demo-font-button-weight);
+  line-height: var(--leading-ui);
+  cursor: pointer;
+}
+
+.stepperBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stepperValue {
+  min-width: 4.25rem;
+  color: var(--demo-ink-primary);
+  font-size: var(--text-ui);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--demo-font-label-weight);
+  text-align: center;
+}
+
+.textInput {
+  width: 100%;
+  min-height: var(--demo-control-min-height);
+  padding: 0 var(--demo-field-pad-x);
+  font-family: inherit;
+  font-size: var(--text-ui);
+}
+
+.textInput::placeholder {
+  color: var(--demo-field-placeholder);
+  opacity: 1;
+}
+
+.textInput[aria-invalid='true'] {
+  border-color: var(--demo-field-error-border);
+  /* A filled field has no border, so the error also draws an underline. */
+  border-bottom-width: max(2px, var(--demo-field-bottom-width));
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--demo-ink-error);
+  font-size: var(--text-caption);
+  font-weight: var(--demo-font-label-weight);
+  line-height: var(--leading-caption);
+}
+
+.extraRow {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding-right: var(--demo-space-field);
+  align-items: center;
+  gap: var(--demo-space-field);
+  min-height: var(--demo-control-min-height);
+  color: var(--demo-ink-primary);
+  font-size: var(--text-ui);
+  cursor: pointer;
+}
+
+.extraInput {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--demo-accent-fill);
+  cursor: pointer;
+}
+
+.extraInput:focus-visible {
+  outline: 2px solid var(--demo-accent-ring);
+  outline-offset: 2px;
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--demo-space-section);
+}
+
+.totalBlock {
+  display: flex;
+  align-items: baseline;
+  gap: var(--demo-space-field);
+}
+
+.totalLabel {
+  color: var(--demo-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.totalAmount {
+  color: var(--demo-ink-primary);
+  font-size: var(--text-subheading);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--demo-font-heading-weight);
+  line-height: var(--leading-subheading);
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--demo-control-min-height);
+  padding: 0 var(--demo-space-card);
+  border: var(--demo-border-width) solid var(--demo-accent-fill);
+  border-radius: var(--demo-radius-button);
+  background: var(--demo-accent-fill);
+  color: var(--demo-accent-ink);
+  font-family: inherit;
+  font-size: var(--text-ui);
+  font-weight: var(--demo-font-button-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--demo-accent-fill-hover);
+  border-color: var(--demo-accent-fill-hover);
+}
+
+.submitBtn:active:not(:disabled) {
+  background: var(--demo-accent-fill-active);
+  border-color: var(--demo-accent-fill-active);
+}
+
+.submitBtn:focus-visible {
+  outline: 2px solid var(--demo-accent-ring);
+  outline-offset: 2px;
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--demo-control-min-height);
+  padding: 0 var(--demo-space-control-x);
+  border: var(--demo-border-width) solid var(--demo-border-strong);
+  border-radius: var(--demo-radius-button);
+  background: transparent;
+  color: var(--demo-ink-primary);
+  font-family: inherit;
+  font-size: var(--text-ui);
+  font-weight: var(--demo-font-button-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.secondaryBtn:hover {
+  background: var(--demo-surface-subtle-hover);
+}
+
+.secondaryBtn:focus-visible {
+  outline: 2px solid var(--demo-accent-ring);
+  outline-offset: 2px;
+}
+
+.statusBox {
+  display: grid;
+  gap: var(--demo-space-field);
+  padding: var(--demo-space-control-x);
+  border-left: 3px solid var(--demo-border-strong);
+  background: var(--demo-surface-subtle);
+  color: var(--demo-ink-primary);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.statusTitle {
+  margin: 0;
+  color: var(--demo-ink-primary);
+  font-weight: var(--demo-font-label-weight);
+}
+
+.statusError {
+  color: var(--demo-ink-error);
+}
+
+.statusSuccess {
+  color: var(--demo-ink-success);
+}
+
+.statusNote {
+  margin: 0;
+  color: var(--demo-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--demo-space-field);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--demo-space-field);
+  color: var(--demo-ink-secondary);
+  font-size: var(--text-ui);
+}
+
+.summaryRow strong {
+  color: var(--demo-ink-primary);
+  font-weight: var(--demo-font-label-weight);
+}
+
+/* Phones: the time picker takes the full row so its label stays on one or two lines. */
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 400px) {
+  .fieldRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--demo-space-field);
+  }
+
+  .stepperValue {
+    min-width: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .wordmarkRow,
+  .timeTrigger,
+  .timeOption,
+  .stepperBtn,
+  .textInput,
+  .submitBtn,
+  .secondaryBtn {
+    transition: none;
+  }
+}
+
+/* Status messages take the full row so they are not squeezed beside the party size. */
+.screen:is([data-state='loading'], [data-state='empty'], [data-state='error']) .fieldRow {
+  grid-template-columns: minmax(0, 1fr);
+}

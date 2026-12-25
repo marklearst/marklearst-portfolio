@@ -1,0 +1,34 @@
+---
+title: Same parts, three brands
+slug: same-parts-three-brands
+summary: One booking screen, three invented businesses. Only the token values change, and the contrast rules stay on.
+tags:
+  - design-systems
+  - tokens
+  - accessibility
+  - react
+published_at: 2026-12-25
+pinned: false
+---
+
+<InteractiveArticle demo={<SamePartsThreeBrands />}>
+
+Type part of a name, open the time picker, or press Reserve, then switch brands. Your text, focus, open menu, and loading state stay where they are.
+
+### What stays the same
+
+One React tree and one CSS module run all three screens. The structure, labels, keyboard order, and states stay the same across businesses. A brand switch only changes the CSS custom properties on the screen. The screen stays on the page, so an open menu stays open and a reservation still being sent finishes normally.
+
+### What a brand may change
+
+A brand owns its surfaces, inks, accent fill, wordmark, heading scale, field treatment, corner shape, and spacing. Those values live in its token file.
+
+### What a brand may not change
+
+A brand cannot break contrast, shrink a touch target, hide a focus ring, or drop an accessible name. Every control stays at least 44px tall. When you pick a brand color, the demo measures white and dark ink against it. If white drops below 4.5:1, the label switches to dark ink. If neither ink reaches 4.5:1, the demo rejects the color and keeps the last safe one. If the color drops below 3:1 against the surface, the focus ring switches to primary ink.
+
+### Where tokens stop
+
+Tokens can change surface, type, shape, and density on one layout. They cannot turn this booking form into a two-step checkout or a seat map. When two brands need different flows or a different order of information, they need separate layouts built from the same components.
+
+</InteractiveArticle>

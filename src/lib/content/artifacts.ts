@@ -11,6 +11,7 @@ import A11yCompanionV2ContrastHonestyContent from '@/content/artifacts/a11y-comp
 import A11yCompanionV3EvidenceContent from '@/content/artifacts/a11y-companion-v3-evidence.mdx'
 import AiReviewQueueContent from '@/content/artifacts/ai-review-queue.mdx'
 import InterruptibleMotionContent from '@/content/artifacts/interruptible-motion.mdx'
+import SamePartsThreeBrandsContent from '@/content/artifacts/same-parts-three-brands.mdx'
 
 export type ArtifactFrontmatter = {
   title: string
@@ -63,6 +64,10 @@ const ARTIFACT_ENTRIES: Array<{
   {
     fileName: 'interruptible-motion.mdx',
     Content: InterruptibleMotionContent,
+  },
+  {
+    fileName: 'same-parts-three-brands.mdx',
+    Content: SamePartsThreeBrandsContent,
   },
 ]
 

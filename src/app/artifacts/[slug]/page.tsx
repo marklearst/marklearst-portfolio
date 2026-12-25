@@ -13,6 +13,8 @@ import { stripFrontmatter } from '@/lib/content/strip-frontmatter'
 import { artifactMdxComponents } from '@/components/mdx/ArtifactMdxComponents'
 import { ReviewQueueBoot } from '@/components/artifacts/review-queue/ReviewQueueBoot'
 import { parseReviewQueueSearch } from '@/lib/review-queue-demo'
+import { SamePartsThreeBrandsBoot } from '@/components/artifacts/same-parts-three-brands/SamePartsThreeBrandsBoot'
+import { parseBrandThemeSearch } from '@/lib/brand-themes/demo'
 import styles from '@/components/artifacts/ArtifactLayout.module.css'
 
 type ArtifactPageProps = {
@@ -48,6 +50,9 @@ export default async function ArtifactPage({ params, searchParams }: ArtifactPag
   if (!slug) notFound()
   const reviewSettings = slug === 'ai-review-queue'
     ? parseReviewQueueSearch(await searchParams)
+    : null
+  const brandSettings = slug === 'same-parts-three-brands'
+    ? parseBrandThemeSearch(await searchParams)
     : null
   const artifacts = await getArtifacts()
   const artifact = artifacts.find(item => item.slug === slug)
@@ -94,7 +99,13 @@ export default async function ArtifactPage({ params, searchParams }: ArtifactPag
           </header>
           {headings.length > 1 && <ChapterNav label='In this article' chapters={headings} />}
           <div className={styles.content}>
-            {reviewSettings ? <ReviewQueueBoot initial={reviewSettings}>{content}</ReviewQueueBoot> : content}
+            {reviewSettings ? (
+              <ReviewQueueBoot initial={reviewSettings}>{content}</ReviewQueueBoot>
+            ) : brandSettings ? (
+              <SamePartsThreeBrandsBoot initial={brandSettings}>{content}</SamePartsThreeBrandsBoot>
+            ) : (
+              content
+            )}
           </div>
           <footer className={styles.articleEnd} data-reading-end>
             {relatedProject && <><p>Related work</p><Link href={relatedProject.href}>{relatedProject.title} <span aria-hidden='true'><ArrowRightIcon /></span></Link></>}
