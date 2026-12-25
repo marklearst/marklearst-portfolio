@@ -1,6 +1,6 @@
 import type { Stranded } from '@/lib/inspector/engine'
 import type { BrandReport } from '@/lib/inspector/rebrand'
-import type { CheckSummary, Inspection, ResolvedChain } from '@/lib/inspector/types'
+import type { CheckSummary, Inspection, ResolvedChain, TokenChange } from '@/lib/inspector/types'
 import type { InspectorRuntime } from './inspector-runtime'
 
 import { THEME_KEY, themePreference, resolveTheme, type Theme, type ThemePreference } from '../../lib/theme-preference.mjs'
@@ -55,6 +55,8 @@ export interface InspectorState {
   picked: boolean
   /** The side of the screen the floating dock sits on. It crosses over when it would cover what has focus. */
   side: 'right' | 'left'
+  /** Token edits from this inspect session. Empty when nothing has been changed. */
+  changes: readonly TokenChange[]
 }
 
 /** Facts from the build that the dock shows before the engine has loaded. */
@@ -69,6 +71,8 @@ export interface InspectorConfig {
     /** The highest hue the control offers. */
     max: number
   }
+  /** The commit this deploy was built from, when the host provides one. */
+  commit: string | null
 }
 
 export interface InspectorSurfaces {
@@ -121,6 +125,7 @@ export class InspectorController {
       check: config.check, broken: false, brokenChain: null, severed: null, severedChain: null,
       theme: 'dark', themePreference: 'system', motion: 'default', floating: false, brand: config.brand.built,
       brandPreview: null, stranded: null, keyboard: false, touch: false, picked: false, side: 'right',
+      changes: [],
     }
   }
 
@@ -245,7 +250,7 @@ export class InspectorController {
   private onPendingClick = (event: MouseEvent) => {
     if (this.runtime || !this.state.inspecting) return
     const target = event.target
-    if (target instanceof Element && target.closest('#page-content') && !target.closest('[data-inspector-ui]')) {
+    if (target instanceof Element && (target.closest('#page-content') || target.closest('header')) && !target.closest('[data-inspector-ui]')) {
       event.preventDefault()
       event.stopPropagation()
     }
@@ -267,7 +272,7 @@ export class InspectorController {
       const active = document.activeElement
       const kept = active instanceof HTMLElement
         && active.matches('a[href], button, input, select, textarea, summary')
-        && active.closest('#page-content') && !active.closest('[data-inspector-ui]') ? active : null
+        && (active.closest('#page-content') || active.closest('header')) && !active.closest('[data-inspector-ui]') ? active : null
       delete document.documentElement.dataset.inspecting
       this.set({ inspecting: false, loadStatus: 'idle', picked: false })
       this.announce('Inspect off.')
@@ -415,4 +420,12 @@ export class InspectorController {
   grab = (event: PointerEvent, dock: HTMLElement) => this.runtime?.grab(event, dock)
   stopHandoff = (dock: HTMLElement) => this.runtime?.stopHandoff(dock)
   playHandoff = (dock: HTMLElement) => this.runtime?.playHandoff(dock)
+
+  setTypeSize = (role: string, base: string) => this.runtime?.setTypeSize(role, base)
+  setDimension = (path: string, px: number) => this.runtime?.setDimension(path, px)
+  resetChange = (id: string) => this.runtime?.resetChange(id)
+  resetChanges = () => this.runtime?.resetChanges()
+  copyChanges = () => this.runtime?.copyChanges()
+  settleEdit = (path: string) => this.runtime?.settleEdit(path)
+  commit = () => this.config.commit
 }

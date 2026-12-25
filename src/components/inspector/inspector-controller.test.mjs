@@ -7,6 +7,7 @@ const config = {
   check: { command: 'primitree check', tokens: 142, layers: 3, contexts: 6, findings: [], exit: 0 },
   hoverDuration: { default: '360ms', reduced: '0ms', slow: '720ms' },
   brand: { built: { hue: 23, hex: '#DB1834' }, max: 359 },
+  commit: null,
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve))
 function deferred() {
@@ -69,6 +70,11 @@ class Runtime {
   }
   setBroken(value) { this.resumeBroken(value) }
   setBrand(hue) { calls.push(['hue', hue]) }
+  setTypeSize(role, base) { calls.push(['type', role, base]) }
+  setDimension(path, px) { calls.push(['dimension', path, px]) }
+  resetChange(id) { calls.push(['reset-change', id]) }
+  resetChanges() { calls.push(['reset-changes']) }
+  copyChanges() { calls.push(['copy-changes']) }
   showUsers(path) { calls.push(['users', path]) }
   clearUsers() { calls.push(['clear-users']) }
   traceTokens(path) { calls.push(['trace', path]); return path }

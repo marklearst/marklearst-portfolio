@@ -1,11 +1,11 @@
 {
-  "total": 881,
+  "total": 859,
   "totals": {
-    "spacing": 543,
+    "spacing": 523,
     "font": 131,
-    "radius": 42,
     "font-size": 41,
     "line-height": 41,
+    "radius": 40,
     "font-weight": 27,
     "breakpoint": 25,
     "letter-spacing": 13,
@@ -51,8 +51,7 @@
     "src/components/case-study/CaseStudyLayout.module.css": {
       "breakpoint": 1,
       "font": 8,
-      "radius": 1,
-      "spacing": 33
+      "spacing": 21
     },
     "src/components/content/code-theme.ts": {
       "font-size": 2,
@@ -142,9 +141,7 @@
     "src/components/navigation/RelatedNavigation.module.css": {
       "breakpoint": 1,
       "font": 2,
-      "radius": 1,
-      "shadow": 2,
-      "spacing": 8
+      "shadow": 2
     },
     "src/components/privacy/PrivacyPage.module.css": {
       "breakpoint": 1,

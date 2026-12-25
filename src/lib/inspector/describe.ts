@@ -1,7 +1,9 @@
+import { sourceLocation } from './source-location'
+
 // CSS Modules name a class `Hero-module__hash__name` in development and
-// `hash_name` in a production build. Only the first carries the file's name.
+// `Name_local__hash` in a production build. The generated map holds both.
 const DEV_CLASS = /^(.+)-module__[\w-]+__(.+)$/
-const BUILT_CLASS = /^[\w-]{6}_([A-Za-z][\w-]*)$/
+const BUILT_CLASS = /^[\w-]+_([A-Za-z][\w-]*)__[\w-]{5}$/
 
 /** Tags whose name already says what the element is. */
 const NAMED: Record<string, string> = {
@@ -59,19 +61,28 @@ function moduleClass(element: Element): { module: string | null; local: string }
   return null
 }
 
+function componentOf(element: Element): string | null {
+  if (element.hasAttribute('data-variant') && element.hasAttribute('data-size') && element.getAttribute('data-inspect')?.includes('button')) {
+    return 'Button'
+  }
+  return null
+}
+
 /** A plain name for an element, and the stylesheet rule that styles it when the class says so. */
-export function describe(element: Element): { label: string; source: string | null } {
+export function describe(element: Element): { label: string; source: string | null; location: ReturnType<typeof sourceLocation>; component: string | null } {
   const tag = element.localName
   const owner = moduleClass(element)
-  const source = owner ? `${owner.module ? `${owner.module}.module.css ` : ''}.${owner.local}` : null
+  const location = sourceLocation(element)
+  const source = location?.label ?? (owner ? `${owner.module ? `${owner.module}.module.css ` : ''}.${owner.local}` : null)
+  const component = componentOf(element)
   const explicit = element.getAttribute('data-inspect')
-  if (explicit) return { label: explicit, source }
+  if (explicit) return { label: explicit, source, location, component }
   if (tag === 'section' || tag === 'article') {
     const ids = element.getAttribute('aria-labelledby')?.split(/\s+/) ?? []
     const label = element.getAttribute('aria-label') || ids.map(id => element.ownerDocument.getElementById(id)?.textContent?.trim()).filter(Boolean).join(' ')
-    if (label) return { label, source }
+    if (label) return { label, source, location, component }
   }
-  if (/^h[1-6]$/.test(tag)) return { label: `Heading ${tag[1]}`, source }
-  if (NAMED[tag]) return { label: NAMED[tag], source }
-  return { label: owner ? sentence(owner.local) : (GENERIC[tag] ?? sentence(tag)), source }
+  if (/^h[1-6]$/.test(tag)) return { label: `Heading ${tag[1]}`, source, location, component }
+  if (NAMED[tag]) return { label: NAMED[tag], source, location, component }
+  return { label: owner ? sentence(owner.local) : (GENERIC[tag] ?? sentence(tag)), source, location, component }
 }

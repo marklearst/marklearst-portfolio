@@ -61,12 +61,35 @@ export interface PropertyReport {
   expression: string | null
   /** The computed value of a property no token reaches. */
   raw: string | null
+  /** The size on screen, for a type row whose token sits inside clamp(). */
+  computed?: string | null
   contrast: Contrast | null
+}
+
+export interface SourceLocation {
+  /** What the dock prints: `CaseStudyLayout.module.css .title`. */
+  label: string
+  file: string
+  line: number
 }
 
 export interface Inspection {
   label: string
   /** The stylesheet and class that style the element, when known. */
   source: string | null
+  /** The file and line behind `source`, when the match is unique. */
+  location: SourceLocation | null
+  /** The shared component behind the element, when it is one Inspect can name. */
+  component: string | null
   properties: readonly PropertyReport[]
+}
+
+/** One visitor edit, kept only for the current inspect session. */
+export interface TokenChange {
+  id: string
+  kind: 'type' | 'radius' | 'space' | 'accent'
+  /** The token the control edits: a type role, a base radius or space, or the accent fill. */
+  path: string
+  original: string
+  current: string
 }

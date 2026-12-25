@@ -9,6 +9,7 @@ import { loadInspectorDetails } from './load-inspector-details'
 import type { InspectorConfig, InspectorState, InspectorStore, InspectorSurfaces } from './inspector-controller'
 
 const SCOPE = '#page-content'
+const HEADER = 'header'
 const UI = '[data-inspector-ui]'
 /** Controls a browser focuses on its own. */
 const CONTROLS = 'a[href], button, input, select, textarea, summary'
@@ -68,6 +69,8 @@ export class InspectorRuntime {
   private wantedHue = 0
   private brandFrame = 0
   private pendingBrand = false
+  private dimensionFrame = 0
+  private wantedDimension: { path: string; px: number } | null = null
   private detach: (() => void) | undefined
 
   readonly brand: InspectorConfig['brand']
@@ -134,6 +137,7 @@ export class InspectorRuntime {
       clearTimeout(this.hoverTimer)
       cancelAnimationFrame(this.frame)
       cancelAnimationFrame(this.brandFrame)
+      cancelAnimationFrame(this.dimensionFrame)
       clearTimeout(this.pointerTimer)
       this.glide?.stop()
       surfaces.overlay.replaceChildren()
@@ -189,6 +193,7 @@ export class InspectorRuntime {
     if (this.state.loadStatus !== 'idle') return
     this.setTabStops(true)
     this.announce(inspectOnAnnouncement(inspectInput(this.state.keyboard, this.state.touch)))
+    this.publishChanges()
   }
 
   // Engine
@@ -197,7 +202,7 @@ export class InspectorRuntime {
     return document.querySelector<HTMLElement>(SCOPE)
   }
 
-  private excluded = (element: Element) => Boolean(element.closest(UI))
+  private excluded = (element: Element) => Boolean(element.closest(`${UI}, [data-inspector-toggle]`))
 
   private load(): Promise<Engine> {
     this.loading ??= import('@/lib/inspector/engine').then(({ createEngine }) => {
@@ -294,7 +299,8 @@ export class InspectorRuntime {
       this.focusKey = null
       this.updateFloating()
       this.syncBroken()
-      this.announce('Inspect off.')
+      const restored = this.restoreInspectEdits()
+      this.announce(restored ? 'Inspect off. Token edits restored.' : 'Inspect off.')
       const started = this.returnFocus
       this.returnFocus = null
       // Wait for the docks to settle: until then the one in the page is still inert and can't take focus.
@@ -327,7 +333,8 @@ export class InspectorRuntime {
   }
 
   private inScope(element: Element | null): element is Element {
-    return Boolean(element && this.scope()?.contains(element) && !this.excluded(element))
+    if (!element || this.excluded(element)) return false
+    return Boolean(this.scope()?.contains(element) || element.closest(HEADER))
   }
 
   /** The element worth inspecting under a pointer or focus: the nearest one that isn't a bare text wrapper. */
@@ -395,15 +402,15 @@ export class InspectorRuntime {
   }
 
   private setTabStops(on: boolean) {
-    const scope = this.scope()
-    if (!scope) return
+    const roots = [this.scope(), document.querySelector<HTMLElement>(HEADER)].filter((node): node is HTMLElement => Boolean(node))
+    if (!roots.length) return
     for (const element of document.querySelectorAll('[data-inspect-tab]')) {
       element.removeAttribute('tabindex')
       element.removeAttribute('data-inspect-tab')
     }
     if (!on) return
     // Every candidate is measured before any is changed, so the browser lays the page out once.
-    const stops = [...scope.querySelectorAll<HTMLElement | SVGElement>(TAB_STOPS)].filter((element) => this.worthAStop(element))
+    const stops = roots.flatMap((root) => [...root.querySelectorAll<HTMLElement | SVGElement>(TAB_STOPS)]).filter((element) => this.worthAStop(element))
     for (const element of stops) {
       element.setAttribute('tabindex', '0')
       element.setAttribute('data-inspect-tab', '')
@@ -624,7 +631,7 @@ export class InspectorRuntime {
   showUsers = (path: string, options: { announce?: boolean } = {}) => {
     this.wanted = path
     const engine = this.engine
-    const scope = this.scope()
+    const scope = this.scope() ?? document.body
     if (!engine) {
       void this.load().then(() => {
         if (this.wanted === path) this.showUsers(path, options)
@@ -636,7 +643,10 @@ export class InspectorRuntime {
     if (!scope || !this.ghosts) return
     // Finding a token's elements means probing the page. A token that is already lit has been found.
     if (this.state.lit?.path !== path || !this.litUsers.length) {
-      this.litUsers = engine.usersOf(path, this.selection(), scope)
+      const pageUsers = engine.usersOf(path, this.selection(), scope)
+      const header = document.querySelector(HEADER)
+      const headerUsers = header ? engine.usersOf(path, this.selection(), header) : []
+      this.litUsers = [...new Set([...headerUsers, ...pageUsers])]
       this.placeGhosts({ stagger: true })
     }
     const count = this.litUsers.length
@@ -802,6 +812,7 @@ export class InspectorRuntime {
         ? `Rule broken. Build stopped, exit 1. ${finding.ruleId} on ${finding.path}. No color changed. What that token paints now hangs loose.`
         : 'Rule restored. Build passed, exit 0.',
     )
+    this.publishChanges()
   }
 
   toggleBroken = () => this.setBroken(!this.state.broken)
@@ -845,6 +856,7 @@ export class InspectorRuntime {
       const brand = engine.setBrand(this.wantedHue)
       this.set({ brand, brandPreview: this.readBrandPreview(engine) })
       this.strand(engine)
+      this.publishChanges()
       if (this.state.inspecting && this.target) this.select(this.target, { force: true, refresh: true })
     })
   }
@@ -898,6 +910,7 @@ export class InspectorRuntime {
       severedChain: severed ? engine.chain(severed, this.selection()) : null,
     })
     this.strand(engine)
+    this.publishChanges()
     if (this.state.inspecting && this.target) this.select(this.target, { force: true, refresh: true })
     else this.syncBroken()
     if (lit) this.showUsers(lit.path)
@@ -1084,6 +1097,115 @@ export class InspectorRuntime {
     }
     // Transform only: the dock travels, and nothing on the page is laid out again while it does.
     this.engine.animateDock(dock, { transform: [`translate(${first.left - last.left}px, ${first.top - last.top}px)`, 'translate(0, 0)'] }, '--component-dock-motion')
+  }
+
+  private publishChanges() {
+    const engine = this.engine
+    if (!engine) {
+      if (this.state.changes.length) this.set({ changes: [] })
+      return
+    }
+    this.set({ changes: engine.changes(this.state.brand.hue, this.brand.built.hue) })
+  }
+
+  private restoreInspectEdits() {
+    const engine = this.engine
+    if (!engine) return false
+    const had = engine.changes(this.state.brand.hue, this.brand.built.hue).some((change) => change.kind !== 'accent')
+    if (had) engine.restoreInspectEdits()
+    this.publishChanges()
+    return had
+  }
+
+  private afterEdit(path: string, announce: boolean) {
+    const target = this.target
+    const top = target?.getBoundingClientRect().top
+    this.publishChanges()
+    if (this.state.inspecting && target) this.select(target, { force: true, refresh: true })
+    if (target && top !== undefined) {
+      const next = target.getBoundingClientRect().top
+      if (next !== top) window.scrollBy(0, next - top)
+      this.place(this.box, target, 6, { label: this.state.selection?.label ?? this.engine?.label(target) })
+    }
+    if (this.state.lit) {
+      this.litUsers = []
+      this.showUsers(this.state.lit.path)
+    } else if (announce) {
+      this.showUsers(path)
+    }
+    if (announce) {
+      const count = this.litUsers.length
+      this.announce(`${count} ${count === 1 ? 'element' : 'elements'} on this page ${count === 1 ? 'uses' : 'use'} ${path}.`)
+    }
+  }
+
+  settleEdit = (path: string) => {
+    this.showUsers(path)
+    const count = this.litUsers.length
+    this.announce(`${count} ${count === 1 ? 'element' : 'elements'} on this page ${count === 1 ? 'uses' : 'use'} ${path}.`)
+  }
+
+  setTypeSize = (role: string, base: string) => {
+    this.engine?.setTypeSize(role, base)
+    this.afterEdit(role, false)
+    const raw = this.target ? getComputedStyle(this.target).fontSize : ''
+    const px = Number.parseFloat(raw)
+    const size = Number.isFinite(px) ? `${Number(px.toFixed(2))}px` : raw
+    const roleName = role.split('.')[2] ?? 'type'
+    const label = roleName === 'ui' ? 'UI size' : `${roleName[0].toUpperCase()}${roleName.slice(1)} size`
+    this.announce(`${label}, ${base}${size ? `, ${size}` : ''}.`)
+  }
+
+  setDimension = (path: string, px: number) => {
+    this.wantedDimension = { path, px }
+    this.dimensionFrame ||= requestAnimationFrame(() => {
+      this.dimensionFrame = 0
+      const next = this.wantedDimension
+      if (!next) return
+      this.engine?.setDimension(next.path, next.px)
+      this.afterEdit(next.path, false)
+    })
+  }
+
+  resetChange = (id: string) => {
+    if (id === 'accent') {
+      this.resetBrand()
+      this.publishChanges()
+      return
+    }
+    this.engine?.resetChange(id)
+    const path = id.slice(id.indexOf(':') + 1)
+    this.afterEdit(path, true)
+  }
+
+  resetChanges = () => {
+    const engine = this.engine
+    engine?.resetChanges()
+    if (engine) {
+      const brand = engine.setBrand(this.brand.built.hue)
+      this.set({
+        brand,
+        brandPreview: this.readBrandPreview(engine),
+        stranded: null,
+      })
+      this.strand(engine)
+    } else {
+      this.set({ brand: this.brand.built })
+    }
+    this.publishChanges()
+    if (this.state.inspecting && this.target) this.select(this.target, { force: true, refresh: true })
+    this.announce('All token edits restored.')
+  }
+
+  copyChanges = async () => {
+    const text = this.engine?.copyChanges(this.state.brand.hue, this.brand.built.hue) ?? '[]\n'
+    try {
+      await navigator.clipboard.writeText(text)
+      this.announce('Copied the token changes.')
+    } catch {
+      this.announce('The changes could not be copied.')
+    }
+    return text
   }
 }
 
