@@ -40,76 +40,11 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
 <CaseStudySection title="The data layer for glucose products">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      <strong>GlucoseIQ</strong> is a TypeScript toolkit I designed and built
-      for glucose products. You hand it CGM readings and get back a typed
-      report with metrics, chart-ready series, and SVG. Five packages cover the
-      path from raw readings to pixels: the analytics core, React hooks and
-      components, design tokens, synthetic test data, and a CLI. The docs at
-      glucoseiq.dev run the library during the build to draw their own
-      homepage report.
+      GlucoseIQ is a TypeScript toolkit I designed and built for glucose
+      products. You hand it readings from a continuous glucose monitor and get
+      back a typed report with metrics, chart-ready series, and SVG.
     </CaseStudyParagraph>
 
-    <EvidenceGallery
-      label="GlucoseIQ report on glucoseiq.dev"
-      items={[
-        {
-          src: '/images/glucoseiq-report-trace.jpg',
-          width: 1280,
-          height: 720,
-          title: '24-hour trace',
-          alt: 'glucoseiq.dev report card showing a latest reading of 99 mg/dL, steady and in range, above a 24-hour glucose trace inside the 70 to 180 mg/dL target band.',
-          caption: 'The homepage report comes from @glucoseiq/core, run during the docs build on a seeded 14-day synthetic fixture.',
-          sourceUrl: 'https://glucoseiq.dev/',
-        },
-        {
-          src: '/images/glucoseiq-report-metrics.jpg',
-          width: 1280,
-          height: 720,
-          title: 'GMI, range, and profile',
-          alt: 'glucoseiq.dev report panels: a GMI estimate of 6.2 percent, Time in Range of 97.8 percent across five zones, and a 14-day percentile daily profile.',
-          caption: 'GMI, five-zone Time in Range, and the daily percentile profile, computed from 4,032 synthetic readings and labeled as synthetic.',
-          sourceUrl: 'https://glucoseiq.dev/',
-        },
-      ]}
-    />
-
-    <CaseStudyParagraph>
-      A continuous glucose monitor produces a reading every five minutes.
-      Summarizing that stream takes metrics from the clinical literature, and
-      most diabetes software ends up reimplementing them, usually with some of
-      these problems:
-    </CaseStudyParagraph>
-
-    <CaseStudyMutedList className="space-y-3">
-      <li>
-        Time in Range, AGP percentile bands, and variability metrics rewritten per project
-      </li>
-      <li>
-        Unit handling that silently mixes mg/dL and mmol/L in the same calculation
-      </li>
-      <li>
-        Analytics welded to a chart library, so the numbers can't be used anywhere else
-      </li>
-      <li>
-        Vendor exports from Dexcom, Libre, and Nightscout each parsed by hand
-      </li>
-      <li>
-        No way to test the pipeline without real patient data
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyParagraph>
-      GlucoseIQ grew out of <strong>Diabetic Utils</strong>. The headless core
-      computes and returns data, and the other packages sit on top of it.
-      Nothing in the core renders to a screen or makes a network call. The
-      app keeps credentials, consent, transport, and storage, and GlucoseIQ
-      normalizes the supported payloads and analyzes them.
-    </CaseStudyParagraph>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="Usable readings can still be incomplete">
-  <div className="space-y-6">
     <CaseStudyParagraph>
       A week of patchy readings can still produce a Time in Range number, even
       when there isn't enough data to meet the consensus minimum of 14 days
@@ -120,10 +55,21 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
     <GlucoseDemo />
 
     <CaseStudyMutedText>
-      Report blocks are nullable, so the caller has to handle a percentage that
-      might not exist. Callers check for usable readings first and sufficient
-      coverage second.
+      The demo runs on synthetic data. Switch the sample to see a complete
+      record, missing readings, and an empty set.
     </CaseStudyMutedText>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="Usable readings can still be incomplete">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      <code>valid</code> only means at least one usable reading survived
+      filtering. Whether that's enough data is a separate question, so it gets
+      its own field. Report blocks are nullable, so the caller has to handle a
+      percentage that might not exist. That's more work for whoever calls the
+      library.
+    </CaseStudyParagraph>
 
     <CaseStudyParagraph>
       I'm not a clinician. The library has to be clear about its limits,
@@ -132,134 +78,27 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="One glucose model, from tokens to components">
+<CaseStudySection title="What stays out of the core">
   <div className="space-y-6">
-    <CaseStudyMutedText>
-      <code>@glucoseiq/tokens</code> turns the international consensus ranges
-      into five named zones, from <code>veryLow</code> below 54 mg/dL to{' '}
-      <code>veryHigh</code> above 250. It exports the ordered zones and their
-      thresholds, so a legend, a scale, and a control all come from the same
-      model. Every zone has a color in both themes, <code>cssVariables()</code>{' '}
-      returns declarations without a selector so the app decides where the
-      theme lives, and <code>TREND_GLYPHS</code> covers the eight trend states
-      the connectors produce. The package has no runtime dependencies and
-      needs no React, CSS framework, or browser.
-    </CaseStudyMutedText>
+    <CaseStudyParagraph>
+      GlucoseIQ grew out of <a href="/work/diabetic-utils">Diabetic Utils</a>.
+      The headless core computes and returns data. Nothing in it renders to a
+      screen or makes a network call. The app keeps credentials, consent,
+      transport, and storage.
+    </CaseStudyParagraph>
 
-    <EvidenceGallery
-      label="GlucoseIQ tokens and React docs"
-      items={[
-        {
-          src: '/images/glucoseiq-tokens-zones.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Design tokens',
-          alt: 'GlucoseIQ Design Tokens docs page with a table of the five glucose zones and their mg/dL boundaries, and a note that the classifier takes mg/dL only.',
-          caption: 'The five zones and their consensus boundaries in the tokens docs. The classifier takes mg/dL only and throws a RangeError on non-positive or non-finite values.',
-          sourceUrl: 'https://glucoseiq.dev/docs/tokens',
-        },
-        {
-          src: '/images/glucoseiq-react-api.jpg',
-          width: 1280,
-          height: 720,
-          title: 'React adapter',
-          alt: 'GlucoseIQ React Adapter docs page with a Choose the smallest API that fits table listing useGlucoseAnalysis, useAGPProfile, and useGlucoseIQScore.',
-          caption: 'The React docs start from one rule: choose the smallest API that fits.',
-          sourceUrl: 'https://glucoseiq.dev/docs/react',
-        },
-      ]}
-    />
-
-    <CaseStudyMutedText>
-      <code>@glucoseiq/react</code> follows the same rule as its docs: choose
-      the smallest API that fits. Five memoized hooks return typed data for a
-      custom chart in D3, Visx, or Canvas, and three SVG components,{' '}
-      <code>AgpChart</code>, <code>TirBar</code>, and <code>TrendTile</code>,
-      render a finished one. <code>useGlucoseLive</code> derives the latest
-      reading, its trend, and how stale it is, while the app still owns
-      fetching new readings. The docs ask for a text summary beside every
-      chart, so values and trends never depend on color or shape alone.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      The zone thresholds are the fixed consensus defaults. Personalized,
-      pregnancy-specific, or research ranges go through the configurable
-      analytics in the core.
-    </CaseStudyMutedText>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="The host owns the presentation">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      Renderers return SVG strings for AGP charts, Time in Range bars, and trend
-      tiles. The host decides how to embed, sanitize, or deliver that string, so
-      the same call works in a React app, a server-rendered report, or a PDF
-      pipeline.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      Vendor formats normalize into one reading shape, and results can go out
-      in formats other health systems already read:
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Connectors for Dexcom, Libre, and Nightscout, with declared capabilities per source
-      </li>
-      <li>
-        FHIR and Open mHealth output for systems that speak those standards
-      </li>
-      <li>
-        Mixed-unit-aware APIs normalize declared mg/dL and mmol/L before calculating
-      </li>
-      <li>
-        CSV parsing against an explicit contract for unfamiliar exports
-      </li>
-      <li>
-        A CLI that analyzes a mapped CSV file and can write the AGP chart as SVG, with no application code
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      A separate package ships fixed-seed synthetic CGM data and scenario
-      fixtures, so tests, demos, and documentation run on realistic glucose
-      traces without touching anyone's real readings. The same seed always
-      returns the same readings.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      The docs site is built with Fumadocs and organized by task: start here,
-      learn the engine, use the ecosystem, ship and operate, and the API
-      reference. CI type-checks and runs its code samples, so if a snippet
-      stops compiling, the build fails and the examples stay in step with the
-      API.
-    </CaseStudyMutedText>
+    <CaseStudyParagraph>
+      React hooks and components, design tokens, synthetic test data, and a
+      CLI are separate packages on top of it. Vendor formats from Dexcom,
+      Libre, and Nightscout normalize into one reading shape. The docs at
+      glucoseiq.dev run the library during the build to draw their own
+      homepage report on synthetic data.
+    </CaseStudyParagraph>
   </div>
 </CaseStudySection>
 
 <CaseStudySection title="Release checks and remaining API work">
   <div className="space-y-6">
-    <CaseStudyMutedText>
-      The core has no runtime or peer dependencies, and the release checks keep
-      it that way:
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Vitest thresholds at 100% for lines, functions, branches, and statements
-      </li>
-      <li>
-        A gzip budget on the reachable core ESM that fails the build when it's exceeded
-      </li>
-      <li>
-        Packed-package consumer tests, so what publishes is what gets tested
-      </li>
-      <li>
-        Releases wait on build, lint, type checking, coverage, size, consumer tests, and the docs build
-      </li>
-    </CaseStudyMutedList>
-
     <CaseStudyParagraph>
       GlucoseIQ is for informational, educational, and software development use.
       It isn't medical advice, and it isn't a medical device. The library
@@ -267,39 +106,20 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
       page all say so.
     </CaseStudyParagraph>
 
-    <CaseStudyMutedText>
-      The API labels anything the project defined itself:
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-4">
-      <li>
-        <strong><code>glucoseIQScore</code> is non-diagnostic</strong>. It's a
-        project-defined score derived from GRI, and it isn't a published measure
-      </li>
-      <li>
-        <strong><code>buildAGPProfile</code> returns AGP-style bands</strong>,
-        a percentile series. It doesn't produce a complete standardized AGP
-        report
-      </li>
-      <li>
-        <strong><code>valid</code> is not <code>sufficient</code></strong>,
-        so data adequacy has its own field and isn't folded into a boolean
-      </li>
-      <li>
-        <strong>Embedding policy stays with the host</strong>, because a library
-        that returns an SVG string can't know where it'll be placed
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyParagraph className="mt-8">
+    <CaseStudyParagraph>
       Packages publish under the <code>1.0.0-next</code> tag. The analytics are
       settled and covered by tests, and what's left before 1.0 is the public API
       surface.
     </CaseStudyParagraph>
 
-    <CaseStudyDetails summary="API example, package reference, and input contracts">
-    <CaseStudySubheading>Validity and sufficiency</CaseStudySubheading>
+    <CaseStudyMutedText>
+      Package roles, metric modules, and input contracts are in the{' '}
+      <a href="https://glucoseiq.dev/docs">documentation</a>
+      {' '}and on{' '}
+      <a href="https://www.npmjs.com/package/@glucoseiq/core">npm</a>.
+    </CaseStudyMutedText>
 
+    <CaseStudyDetails summary="API example, metrics, and input contracts">
     <CodeBlock
       language="typescript"
       analyticsLabel="glucoseiq_analyze"
@@ -330,68 +150,20 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
       ].join('\n')}
     />
 
-    <CaseStudySubheading>Metric modules</CaseStudySubheading>
-
     <CaseStudyMutedText>
       Seventeen metric modules, each named for the published measure it
-      implements:
+      implements, cover AGP percentile profiles, Time in Range, variability,
+      risk and control indices, meal response, and active sensor percentage.
+      FHIR and Open mHealth output is there for systems that speak those
+      standards.
     </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        AGP percentile profiles, Time in Range, and time-above and time-below episodes
-      </li>
-      <li>
-        Variability: MAGE, CONGA, MODD, ADRR, J-Index, M-value, GVI and PGS
-      </li>
-      <li>
-        Risk and control indices: GRI, GRADE, IGC, BGI, AUC
-      </li>
-      <li>
-        Meal response, curve shape, and active sensor percentage
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudySubheading>Five packages</CaseStudySubheading>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        <code>@glucoseiq/core</code> for analytics, connectors, interop, and SVG renderers
-      </li>
-      <li>
-        <code>@glucoseiq/react</code> for memoized hooks and SVG components, React 18 or newer
-      </li>
-      <li>
-        <code>@glucoseiq/tokens</code> for the five-zone glucose palette, thresholds, CSS variables, and trend glyphs
-      </li>
-      <li>
-        <code>@glucoseiq/testing</code> for fixed-seed synthetic data and scenario fixtures
-      </li>
-      <li>
-        <code>@glucoseiq/cli</code> for analyzing mapped CSV without writing any application code
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudySubheading>Input contracts</CaseStudySubheading>
 
     <CaseStudyMutedText>
-      The CSV parser has an explicit contract for unfamiliar exports:
+      The CSV parser has an explicit contract for unfamiliar exports. A custom
+      delimiter must be exactly one UTF-16 code unit. Missing required headers
+      throw, and individually invalid rows are skipped. Renderer dimensions
+      must be finite positive numbers, and text values are escaped.
     </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        A custom delimiter must be exactly one UTF-16 code unit, and double quote, NUL, carriage return, and line feed are rejected
-      </li>
-      <li>
-        Blank or BOM-only input returns an empty result, and so does a valid header-only file
-      </li>
-      <li>
-        Missing required headers throw, and individually invalid rows are skipped
-      </li>
-      <li>
-        Renderer dimensions must be finite positive numbers, and text values are escaped
-      </li>
-    </CaseStudyMutedList>
     </CaseStudyDetails>
   </div>
 </CaseStudySection>

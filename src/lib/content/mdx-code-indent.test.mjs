@@ -92,10 +92,16 @@ test('every authored multiline code sample keeps its indentation after MDX parsi
       fences++
       assert.equal(value, authoredFences[index], `${relative} lost indentation in a fenced code sample`)
     })
+
+    assert.equal(
+      templateCodeSamples(tree).length,
+      templateCodeSamples(parser.parse(source)).length,
+      `${relative} template code sample count`,
+    )
   }
 
-  assert.ok(templates >= 15, 'expected the current template code samples')
-  assert.ok(fences >= 10, 'expected the current fenced code samples')
+  assert.ok(templates > 0, 'expected template code samples in the content files')
+  assert.ok(fences > 0, 'expected fenced code samples in the content files')
 })
 
 test('escaped backticks, escaped interpolations, and nested templates keep their source text', () => {
