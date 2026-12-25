@@ -7,7 +7,7 @@ import Footer from '@/components/shell/Footer'
 export const metadata: Metadata = {
   title: 'Privacy | Mark Learst',
   description:
-    'Privacy details for marklearst.com, including anonymous analytics and opt-out controls.',
+    'Privacy details for marklearst.com, including anonymous analytics, the job matcher, and opt-out controls.',
 }
 
 export default function PrivacyPage() {
@@ -41,6 +41,26 @@ export default function PrivacyPage() {
             </section>
 
             <section>
+              <h2>Job matcher</h2>
+              <p>
+                The <Link href='/match'>job matcher</Link> reads a job
+                description you paste or a file you choose. Files are read in
+                your browser. I do not store the job text, and I do not send it
+                to analytics.
+              </p>
+              <p>
+                If you choose to use the model, the text is sent to Vercel AI
+                Gateway and then to NVIDIA for the free Nemotron endpoint. NVIDIA
+                may keep prompts and outputs on that free endpoint. You can
+                match without AI, and then the text stays on this site.
+              </p>
+              <p>
+                The matcher keeps a short-lived request count in server memory
+                to slow abuse. That count is not the job text.
+              </p>
+            </section>
+
+            <section>
               <h2>Why I collect it</h2>
               <p>
                 I use the data to improve the site and see which projects and
@@ -53,7 +73,9 @@ export default function PrivacyPage() {
               <p>
                 Appearance follows your system unless you choose Light or Dark
                 in the footer. That choice is saved only in your browser.
-                Choosing System removes the saved override.
+                Choosing System removes the saved override. The job matcher
+                keeps the last result in this tab so Back can restore it. That
+                saved result does not include the job text.
               </p>
               <p className={styles.control}>
                 <strong>Opt out anytime:</strong> use the

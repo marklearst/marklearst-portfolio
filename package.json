@@ -20,7 +20,7 @@
     "lint": "eslint",
     "tokens:build": "node scripts/tokens/build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
+    "test": "node --experimental-strip-types --import ./scripts/register-ts.mjs --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm tokens:check && pnpm tokens:raw",
     "tokens:check": "node scripts/tokens/build.mjs --check && primitree check",
     "tokens:raw": "node scripts/check-raw-values.mjs",
@@ -29,6 +29,8 @@
     "tokens:accent": "node scripts/tokens/accent.mjs"
   },
   "dependencies": {
+    "@ag-ui/core": "1.0.8",
+    "@ag-ui/encoder": "1.0.8",
     "@figma-vars/hooks": "^4.0.0",
     "@glucoseiq/core": "1.0.0-next.0",
     "@glucoseiq/testing": "1.0.0-next.0",
@@ -40,15 +42,19 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/og": "^1.0.3",
     "@vercel/speed-insights": "^2.1.0",
+    "ai": "7.1.20",
     "gray-matter": "^4.0.3",
+    "mammoth": "1.13.1",
     "motion": "14.14.0",
     "next": "16.4.6",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-icons": "5.7.0",
     "react-syntax-highlighter": "^16.1.2",
     "remark-gfm": "^4.0.1",
-    "wawoff2": "2.0.1"
+    "wawoff2": "2.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@primitree/cli": "1.0.0-next.1",

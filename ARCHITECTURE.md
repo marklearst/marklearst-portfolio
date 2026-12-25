@@ -25,12 +25,14 @@ src/
     analytics/          Small client tracking and privacy controls
     brand/              Braced wordmark
     transitions/        Route feedback and input modality
-    ui/                 Content-independent primitives: Button, Segmented, Slider, Slot, icons, disclosure summary
+    ui/                 Content-independent primitives: Button, Segmented, Slider, Slot, icons, disclosure summary, text area, file field, live status
+    match/              Job matcher: form, file reading, A2UI surface
     dev/                Development-only Figma variable inspection
   content/              Authored MDX
   data/                 Serializable project catalog and source data
   hooks/                Hooks shared across multiple features
   lib/                  Content loading, calculations, and service functions, plus the spring that scripted motion rides
+    match/              Job matcher: extraction, evidence scoring, A2UI catalog, AG-UI stream
     inspector/          The inspector's engine: Primitree graph, stylesheet index, cascade probe, the color rule
   styles/               Global defaults, fonts, view transitions
     generated/          Primitree's CSS and the adapter theme; never edit by hand
