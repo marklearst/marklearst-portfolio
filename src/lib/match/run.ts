@@ -54,7 +54,11 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
     excluded: extraction.excluded,
     score,
     message: score
-      ? `${score.percent}% of the scored requirements are backed by published work on this site.`
+      ? `${score.percent}% of the scored requirements are backed by published work on this site.${
+          extraction.omitted > 0
+            ? ` The model returned more requirements than this page scores, so ${extraction.omitted} ${extraction.omitted === 1 ? 'was' : 'were'} left out.`
+            : ''
+        }`
       : 'No scored requirements were found.',
   }
 }

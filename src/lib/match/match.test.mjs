@@ -422,6 +422,64 @@ Free lunch on Thursdays
   assert.ok(extracted.requirements.every((item) => !/Free lunch/i.test(item.text)))
 })
 
+const PARAGRAPH_REGRESSION =
+  'We are hiring a frontend engineer. You must have strong React and TypeScript skills and you will build a component library in Storybook. You need to know design tokens and Figma. You must write unit tests. Bonus points for Kubernetes administration.'
+
+function manyRequirementJob() {
+  const lines = ['Northline Studio design role', '', 'CORE RESPONSIBILITIES']
+  for (let index = 1; index <= 14; index += 1) lines.push(`- Must have shipped interface work ${index} in React`)
+  lines.push('', 'TECH STACK')
+  for (const tool of ['React', 'TypeScript', 'Storybook', 'Tailwind CSS', 'Vitest', 'Playwright']) lines.push(`- ${tool}`)
+  lines.push('', 'PREFERRED SKILLS AND BACKGROUND')
+  for (const item of [
+    'Accessibility reviews',
+    'AI review UX',
+    'Data tables',
+    'Figma Variables',
+    'Design tokens',
+    'Keyboard navigation',
+    'WCAG 2.2 checks',
+    'Swift development',
+    'Payroll administration',
+  ]) {
+    lines.push(`- ${item}`)
+  }
+  return lines.join('\n')
+}
+
+test('a posting with 29 requirements keeps every line', () => {
+  const extracted = extractRequirementsDeterministic(manyRequirementJob())
+  assert.ok(extracted.requirements.length >= 29)
+  assert.ok(extracted.requirements.some((item) => /Accessibility reviews/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /AI review UX/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /Data tables/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /Payroll administration/i.test(item.text)))
+})
+
+test('bullets that begin with Must have or Required stay requirements', () => {
+  const extracted = extractRequirementsDeterministic(`Required
+- Must have built distributed systems in Go and Kubernetes
+- Required: keyboard skills for documentation
+- React and TypeScript
+`)
+  assert.ok(extracted.requirements.some((item) => /Go and Kubernetes/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /keyboard skills for documentation/i.test(item.text)))
+  assert.ok(extracted.requirements.every((item) => !/^required:?$/i.test(item.text)))
+})
+
+test('the invented paragraph splits into requirements and keeps Kubernetes preferred', () => {
+  const extracted = extractRequirementsDeterministic(PARAGRAPH_REGRESSION)
+  assert.ok(extracted.requirements.length >= 4)
+  assert.ok(extracted.requirements.some((item) => /React and TypeScript/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /Storybook/i.test(item.text)))
+  const kubernetes = extracted.requirements.find((item) => /Kubernetes/i.test(item.text))
+  assert.ok(kubernetes)
+  assert.equal(kubernetes.kind, 'preferred')
+  const result = runDeterministicMatch(PARAGRAPH_REGRESSION)
+  const scored = result.requirements.find((item) => /Kubernetes/i.test(item.text))
+  assert.equal(scored?.status, 'missing')
+})
+
 test('a created surface without components is still loading', () => {
   const surface = applyA2uiMessages([
     { version: '1.0', createSurface: { surfaceId: 'job-match', catalogId: 'https://marklearst.com/catalogs/match/v1/catalog.json' } },

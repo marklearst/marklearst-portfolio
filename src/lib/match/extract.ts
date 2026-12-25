@@ -1,18 +1,77 @@
 import { MATCH_LIMITS } from './config'
 import type { ExcludedItem, ExtractedRequirement, RequirementKind } from './types'
 import { extractNamedSkills, isPitchText } from './skills'
-import { SKILL_HINTS, exclusionReason, looksLikeJobText, splitCandidateLines } from './text'
+import { SKILL_HINTS, exclusionReason, looksLikeJobText } from './text'
 
 const PREFERRED = /\b(nice to have|preferred|bonus|plus|optional)\b/i
 const REQUIRED = /\b(required|must|need to|you have|minimum)\b/i
 const REASSURANCE =
   /\b((it'?s|it is) (okay|ok|fine) (if you )?(not to|don'?t|do not) have|you (don'?t|do not) need (to have )?all|not (expected|required) to have (all|every)|don'?t worry if)\b/i
 
+const REQUIRED_HEADINGS = new Set([
+  'required',
+  'requirements',
+  'qualifications',
+  'minimum qualifications',
+  'basic qualifications',
+  'must have',
+  'responsibilities',
+  'core responsibilities',
+  'key responsibilities',
+  "what you'll do",
+  'what you will do',
+  'you will',
+  'the role',
+  'tech stack',
+  'technologies',
+  'tools',
+  'skills and tools',
+])
+
+const PREFERRED_HEADINGS = new Set([
+  'nice to have',
+  'preferred',
+  'preferred skills',
+  'preferred skills and background',
+  'preferred qualifications',
+  'bonus',
+  'pluses',
+])
+
+const SKIP_HEADINGS = new Set([
+  'also listed',
+  'sample job',
+  'about',
+  'about us',
+  'about the company',
+  'about the role',
+  'the opportunity',
+  'what to expect',
+  'mission',
+  'our mission',
+  'benefits',
+  'perks',
+  'what we offer',
+  'interview',
+  'hiring process',
+  'process',
+  'how to apply',
+  'who we are',
+  'the company',
+  'compensation',
+  'pay',
+  'salary',
+  'legal',
+  'equal opportunity',
+  'eeo',
+])
+
 export interface Extraction {
   isJobDescription: boolean
   requirements: ExtractedRequirement[]
   excluded: ExcludedItem[]
   incomplete: boolean
+  omitted: number
 }
 
 type Section = RequirementKind | 'skip' | 'open'
@@ -24,42 +83,40 @@ function kindFor(line: string, section: RequirementKind): RequirementKind {
 }
 
 function headingText(line: string): string {
-  return line.replace(/[:：]\s*$/, '').replace(/\s+/g, ' ').trim()
+  return line.replace(/[:：]\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 
-function headingKind(line: string): Section | null {
+function isSentence(line: string): boolean {
+  return /[.!?]$/.test(line.trim())
+}
+
+function headingKind(line: string, bullet: boolean): Section | null {
+  if (bullet || isSentence(line)) return null
   const heading = headingText(line)
   if (heading.length < 3 || heading.length >= 64) return null
-  if (/^(nice to have|preferred(\s+skills)?(\s+and\s+background)?|preferred qualifications|bonus|pluses)\b/i.test(heading)) {
-    return 'preferred'
-  }
-  if (
-    /^(required|requirements|qualifications|minimum qualifications|basic qualifications|must have|responsibilities|core responsibilities|key responsibilities|what you.?ll do|what you will do|you will|the role|tech stack|technologies|tools|skills and tools)\b/i.test(
-      heading,
-    )
-  ) {
-    return 'required'
-  }
-  if (/^(also listed|sample job)\b/i.test(heading)) return 'skip'
-  if (
-    heading.length <= 32 &&
-    /^(about|about us|about the company|about the role|the opportunity|what to expect|mission|our mission|benefits|perks|what we offer|interview|hiring process|process|how to apply|who we are|the company|compensation|pay|salary|legal|equal opportunity|eeo)\b/i.test(
-      heading,
-    )
-  ) {
-    return 'skip'
-  }
+  if (PREFERRED_HEADINGS.has(heading)) return 'preferred'
+  if (REQUIRED_HEADINGS.has(heading)) return 'required'
+  if (SKIP_HEADINGS.has(heading)) return 'skip'
   return null
 }
 
+function labeledRequirement(line: string): { text: string; kind: RequirementKind } | null {
+  const match = line.match(/^(required|must have|nice to have|preferred|bonus(?: points)?)\s*[:：\-–]\s*(.+)$/i)
+  if (!match) return null
+  const label = match[1].toLowerCase()
+  const text = match[2].trim()
+  if (text.length < 3) return null
+  const kind: RequirementKind = /nice|preferred|bonus/.test(label) ? 'preferred' : 'required'
+  return { text, kind }
+}
+
 function looksLikeHeading(line: string, bullet: boolean): boolean {
-  if (bullet) return false
-  const heading = headingText(line)
-  if (heading.length < 3 || heading.length > 64) return false
-  if (/[.!?]$/.test(line) && !/[:：]\s*$/.test(line)) return false
-  if (/[:：]\s*$/.test(line)) return true
+  if (bullet || isSentence(line)) return false
+  const heading = line.replace(/[:：]\s*$/, '').trim()
+  if (heading.length < 3 || heading.length > 48) return false
+  if (/[:：]\s*$/.test(line)) return heading.split(/\s+/).length <= 6
   const letters = heading.replace(/[^A-Za-z]/g, '')
-  return letters.length >= 4 && letters === letters.toUpperCase()
+  return letters.length >= 4 && letters === letters.toUpperCase() && heading.split(/\s+/).length <= 6
 }
 
 function shouldSkipLine(line: string): boolean {
@@ -74,15 +131,21 @@ function namesSkill(line: string): boolean {
   return extractNamedSkills(line).length > 0 || SKILL_HINTS.test(line)
 }
 
+function splitSentences(text: string): string[] {
+  return text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
 function sourceLines(text: string): string[] {
   const lines = text.split(/\n+/).map((line) => line.trim()).filter(Boolean)
   if (lines.length > 2) return lines
   const flat = text.replace(/\s+/g, ' ').trim()
-  if (flat.length < 160) return lines
-  return flat
-    .split(/(?<=[.!?])\s+(?=[A-Z])/)
-    .map((line) => line.trim())
-    .filter(Boolean)
+  if (flat.length < 80 || !/[.!?]\s+[A-Z]/.test(flat)) return lines
+  return splitSentences(flat)
 }
 
 function nextContentNamesSkill(lines: string[], start: number): boolean {
@@ -91,23 +154,37 @@ function nextContentNamesSkill(lines: string[], start: number): boolean {
     const bullet = /^\s*([-*•]|\d+[.)])\s+/.test(raw)
     const line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
     if (!line) continue
-    if (headingKind(line) || looksLikeHeading(line, bullet)) return false
+    if (headingKind(line, bullet) || looksLikeHeading(line, bullet)) return false
     if (namesSkill(line)) return true
   }
   return false
 }
 
+function pushRequirement(
+  requirements: ExtractedRequirement[],
+  seen: Set<string>,
+  text: string,
+  kind: RequirementKind,
+) {
+  const clipped = text.length > 280 ? text.slice(0, 280) : text
+  const key = clipped.toLowerCase()
+  if (seen.has(key)) return
+  seen.add(key)
+  requirements.push({ text: clipped, kind })
+}
+
 export function extractRequirementsDeterministic(text: string): Extraction {
   if (!looksLikeJobText(text)) {
-    return { isJobDescription: false, requirements: [], excluded: [], incomplete: false }
+    return { isJobDescription: false, requirements: [], excluded: [], incomplete: false, omitted: 0 }
   }
 
   const requirements: ExtractedRequirement[] = []
   const excluded: ExcludedItem[] = []
   const lines = sourceLines(text)
   const hasScoreHeading = lines.some((raw) => {
+    const bullet = /^\s*([-*•]|\d+[.)])\s+/.test(raw)
     const line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
-    const heading = headingKind(line)
+    const heading = headingKind(line, bullet)
     return heading === 'required' || heading === 'preferred'
   })
   let section: Section = hasScoreHeading ? 'skip' : 'open'
@@ -117,19 +194,28 @@ export function extractRequirementsDeterministic(text: string): Extraction {
   for (let index = 0; index < lines.length; index += 1) {
     const raw = lines[index]
     const bullet = /^\s*([-*•]|\d+[.)])\s+/.test(raw)
-    let line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
+    const line = raw.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
     if (!line) continue
-    const heading = headingKind(line)
+
+    const labeled = labeledRequirement(line)
+    if (labeled) {
+      if (shouldSkipLine(labeled.text)) continue
+      const excludedReason = exclusionReason(labeled.text)
+      if (excludedReason) {
+        excluded.push({ text: labeled.text, reason: excludedReason })
+        continue
+      }
+      pushRequirement(requirements, seen, labeled.text, labeled.kind)
+      continue
+    }
+
+    const heading = headingKind(line, bullet)
     if (heading) {
       section = heading
       continue
     }
     if (looksLikeHeading(line, bullet)) {
-      if (nextContentNamesSkill(lines, index + 1)) {
-        section = PREFERRED.test(line) ? 'preferred' : 'required'
-      } else {
-        section = 'skip'
-      }
+      section = nextContentNamesSkill(lines, index + 1) ? (PREFERRED.test(line) ? 'preferred' : 'required') : 'skip'
       continue
     }
     if (section === 'skip') {
@@ -139,41 +225,30 @@ export function extractRequirementsDeterministic(text: string): Extraction {
       continue
     }
     if (shouldSkipLine(line)) continue
-    if (line.length < 8) continue
-    if (line.length > 280) line = line.slice(0, 280)
+    if (line.length < 3) continue
 
     const excludedReason = exclusionReason(line)
     if (excludedReason) {
       excluded.push({ text: line, reason: excludedReason })
       continue
     }
-    if (section === 'open' && !bullet && line.length < 48 && !namesSkill(line) && !REQUIRED.test(line) && !PREFERRED.test(line)) {
-      continue
-    }
     if (section === 'open' && !bullet && !namesSkill(line) && !REQUIRED.test(line) && !PREFERRED.test(line)) continue
 
-    const key = line.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
     const kindSection: RequirementKind = section === 'preferred' ? 'preferred' : 'required'
-    requirements.push({ text: line, kind: kindFor(line, kindSection) })
-    if (requirements.length >= MATCH_LIMITS.maxRequirements) break
+    pushRequirement(requirements, seen, line, kindFor(line, kindSection))
   }
 
   if (requirements.length === 0) {
-    for (const line of splitCandidateLines(text)) {
-      if (shouldSkipLine(line) || headingKind(line)) continue
-      if (line.length < 24 && !namesSkill(line)) continue
-      const excludedReason = exclusionReason(line)
+    for (const line of sourceLines(text)) {
+      const cleaned = line.replace(/^[\s>*\-•]+/, '').replace(/^\d+[.)]\s+/, '').trim()
+      if (!cleaned || shouldSkipLine(cleaned) || headingKind(cleaned, false)) continue
+      if (cleaned.length < 12 && !namesSkill(cleaned)) continue
+      const excludedReason = exclusionReason(cleaned)
       if (excludedReason) {
-        excluded.push({ text: line, reason: excludedReason })
+        excluded.push({ text: cleaned, reason: excludedReason })
         continue
       }
-      const key = line.toLowerCase()
-      if (seen.has(key)) continue
-      seen.add(key)
-      requirements.push({ text: line, kind: 'required' })
-      if (requirements.length >= MATCH_LIMITS.maxRequirements) break
+      pushRequirement(requirements, seen, cleaned, kindFor(cleaned, 'required'))
     }
   }
 
@@ -188,6 +263,7 @@ export function extractRequirementsDeterministic(text: string): Extraction {
     requirements,
     excluded,
     incomplete,
+    omitted: 0,
   }
 }
 
@@ -199,6 +275,7 @@ export function sanitizeExtractedRequirements(input: unknown): Extraction | null
 
   const requirements: ExtractedRequirement[] = []
   const excluded: ExcludedItem[] = []
+  let omitted = 0
 
   for (const item of record.requirements) {
     if (!item || typeof item !== 'object') continue
@@ -206,15 +283,18 @@ export function sanitizeExtractedRequirements(input: unknown): Extraction | null
     if (typeof row.text !== 'string') continue
     const text = row.text.replace(/\s+/g, ' ').trim()
     if (text.length < 3 || text.length > 280) continue
-    if (shouldSkipLine(text) || headingKind(text) === 'skip') continue
+    if (shouldSkipLine(text) || headingKind(text, false) === 'skip') continue
     const reason = exclusionReason(text)
     if (reason) {
       excluded.push({ text, reason })
       continue
     }
+    if (requirements.length >= MATCH_LIMITS.maxModelRequirements) {
+      omitted += 1
+      continue
+    }
     const kind: RequirementKind = row.kind === 'preferred' ? 'preferred' : 'required'
     requirements.push({ text, kind })
-    if (requirements.length >= MATCH_LIMITS.maxRequirements) break
   }
 
   if (Array.isArray(record.excluded)) {
@@ -239,5 +319,6 @@ export function sanitizeExtractedRequirements(input: unknown): Extraction | null
     requirements,
     excluded,
     incomplete: false,
+    omitted,
   }
 }
