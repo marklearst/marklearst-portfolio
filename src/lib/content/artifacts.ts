@@ -9,6 +9,7 @@ import VariableDesignStandardSemverContent from '@/content/artifacts/variable-de
 import AgenticWorkflowsContent from '@/content/artifacts/agentic-workflows-claude-cursor.mdx'
 import A11yCompanionV2ContrastHonestyContent from '@/content/artifacts/a11y-companion-v2-contrast-honesty.mdx'
 import A11yCompanionV3EvidenceContent from '@/content/artifacts/a11y-companion-v3-evidence.mdx'
+import AiReviewQueueContent from '@/content/artifacts/ai-review-queue.mdx'
 
 export type ArtifactFrontmatter = {
   title: string
@@ -53,6 +54,10 @@ const ARTIFACT_ENTRIES: Array<{
   {
     fileName: 'variable-design-standard-semver.mdx',
     Content: VariableDesignStandardSemverContent,
+  },
+  {
+    fileName: 'ai-review-queue.mdx',
+    Content: AiReviewQueueContent,
   },
 ]
 
