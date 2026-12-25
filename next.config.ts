@@ -1,10 +1,17 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { NextConfig } from 'next'
 import createMDX from '@next/mdx'
+
+const root = path.dirname(fileURLToPath(import.meta.url))
 
 const withMDX = createMDX({
   extension: /\.mdx?$/,
   options: {
-    remarkPlugins: [['remark-gfm', {}]],
+    remarkPlugins: [
+      ['remark-gfm', {}],
+      path.join(root, 'src/lib/content/remark-restore-mdx-template-indent.mjs'),
+    ],
   },
 })
 

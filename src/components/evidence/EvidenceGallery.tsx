@@ -157,7 +157,7 @@ export default function EvidenceGallery({ items, label = 'Project evidence' }: {
         </div>
       )}
       <div className={styles.stageFrame}>
-        <button ref={opener} type='button' className={styles.stage} aria-label={`Enlarge ${current.title}`} aria-haspopup='dialog' onPointerEnter={prepareViewer} onFocus={prepareViewer} onClick={openDialog}>
+        <button ref={opener} type='button' className={styles.stage} aria-label={`Inspect image, ${current.title}`} aria-haspopup='dialog' onPointerEnter={prepareViewer} onFocus={prepareViewer} onClick={openDialog}>
           <EvidenceImages imageRef={thumbnail} current={current} previous={isOpen ? undefined : previous} sizes={stageSizes} onAnimationEnd={() => finishAnimation(selection.version)} />
           <span className={styles.enlarge}><MaximizeIcon /> Inspect image</span>
         </button>

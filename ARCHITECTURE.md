@@ -144,7 +144,7 @@ A case-study route supplies a slug to `CaseStudyPage`. The loader resolves MDX/f
 
 Content loaders return icon names as data. `CaseStudyContent` resolves those names to UI components. Data modules do not construct presentation elements.
 
-The MDX maps share prose and code handling. Authored `CaseStudy*` element names remain supported at that mapping boundary, while reusable typography lives in `content/Prose`.
+The MDX maps share prose and code handling. Authored `CaseStudy*` element names remain supported at that mapping boundary, while reusable typography lives in `content/Prose`. MDX strips one indent level from multiline template literals in JSX attributes, so `remark-restore-mdx-template-indent` puts the authored spacing back before those strings reach `CodeBlock`.
 
 To add a case study:
 

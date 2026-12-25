@@ -16,7 +16,7 @@ const SHOWCASES = [
   {
     project: getProjectBySlug('primitree'),
     discipline: 'Design tokens and developer tooling',
-    summary: 'I built Primitree to check which layers own values and which must reference them. It governs this site, from the accent you can change to the motion you can reduce.',
+    summary: <>I built Primitree to check which layers own values and which must reference them. It governs this site, from the accent you can change on <Link href='/system'>the system page</Link> to the motion you can reduce.</>,
     note: 'Creator and maintainer · TypeScript and design tokens',
   },
   {
@@ -48,7 +48,6 @@ export default function FeaturedWork() {
         </div>
         <WorkBrowser items={SHOWCASES.map(({ project, discipline, summary, note }) => ({
           id: project.slug,
-          label: project.cardTitle,
           discipline,
           title: <ProjectTitle slug={project.slug}>{project.cardTitle}</ProjectTitle>,
           panel: (

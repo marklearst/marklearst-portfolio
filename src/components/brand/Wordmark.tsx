@@ -117,7 +117,7 @@ export default function Wordmark() {
   }, [])
 
   return (
-    <Link ref={link} href='/' className={styles.link} aria-label='marklearst, home'
+    <Link ref={link} href='/' className={styles.link} aria-label='{marklearst} {ml}, home'
       data-folded={folded || undefined}
       onClick={() => {
         if (pathname !== '/') trackNavigationClick({ action: 'logo_click', from: pathname, to: '/' })

@@ -230,6 +230,11 @@
   text-wrap: pretty;
 }
 
+.projectSummary a {
+  color: var(--color-ink-primary);
+  text-decoration: underline;
+}
+
 .projectFoot {
   display: flex;
   justify-content: space-between;
