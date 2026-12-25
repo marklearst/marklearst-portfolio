@@ -234,7 +234,7 @@
 .scan::-moz-range-thumb { width: var(--thumb); height: 100%; border: 0; background: transparent; cursor: ew-resize; pointer-events: auto; }
 .scan:focus-visible { outline: none; }
 .stage:has(.scan:focus-visible) .grip { outline: 2px solid var(--color-ink-primary); outline-offset: var(--space-1); }
-:global(html[data-inspecting]) .scan, :global(html[data-inspecting]) .seam, :global(html[data-inspecting]) .xray { visibility: hidden; }
+:global(html[data-inspecting]) .scan { visibility: hidden; pointer-events: none; }
 :global(html[data-inspecting]) .flip { visibility: hidden; }
 .legend, .actions, .flip, .actions a, .readout { display: flex; align-items: center; }
 .legend {

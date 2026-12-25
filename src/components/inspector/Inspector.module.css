@@ -1315,3 +1315,32 @@
     overflow-y: visible;
   }
 }
+
+.componentTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+}
+
+.componentTab {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  cursor: pointer;
+}
+
+.componentTab[data-active] {
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: -2px;
+}
+
+.componentTab:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}

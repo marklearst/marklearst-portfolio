@@ -1,7 +1,7 @@
 {
-  "total": 811,
+  "total": 799,
   "totals": {
-    "spacing": 517,
+    "spacing": 505,
     "font": 129,
     "font-size": 41,
     "line-height": 41,
@@ -48,7 +48,7 @@
     "src/components/case-study/CaseStudyLayout.module.css": {
       "breakpoint": 1,
       "font": 8,
-      "spacing": 21
+      "spacing": 9
     },
     "src/components/content/code-theme.ts": {
       "font-size": 2,
