@@ -310,7 +310,7 @@
   font: 400 var(--text-caption) / var(--leading-caption) var(--font-body);
 }
 
-.content table {
+.content table:not([data-demo-table]) {
   display: block;
   width: 100%;
   overflow-x: auto;
@@ -318,14 +318,15 @@
   border-collapse: collapse;
 }
 
-.content th, .content td {
+.content table:not([data-demo-table]) th,
+.content table:not([data-demo-table]) td {
   min-width: 140px;
   padding: 12px 16px 12px 0;
   border-bottom: 1px solid var(--color-border-subtle);
   text-align: left;
 }
 
-.content th {
+.content table:not([data-demo-table]) th {
   color: var(--color-ink-primary);
   font-weight: 500;
 }

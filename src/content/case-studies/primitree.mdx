@@ -3,7 +3,7 @@ slug: primitree
 title: Primitree
 category: DEVELOPER TOOLS
 categoryColor: cyan
-description: "A design token pipeline that checks architecture rules and generates CSS, Tailwind, and TypeScript."
+description: "A token pipeline that checks layer rules in the build. This portfolio's tokens go through it."
 role: "Creator & Maintainer"
 timeline: "2025 to present"
 technologies:
@@ -25,8 +25,8 @@ links:
     href: https://github.com/marklearst/primitree
     icon: github
 impact:
-  - metric: "6 packages"
-    description: "CLI, token graph, DTCG emitters, React hooks, and an MCP server"
+  - metric: "Layer rules"
+    description: "Meaning tokens reference base. A literal fails the build."
   - metric: "DTCG 2025.10"
     description: "Output follows the spec, with a documented boolean extension"
   - metric: "1.0.0-next.1"
@@ -34,70 +34,62 @@ impact:
 gradient: from-cyan-500/20 via-emerald-500/10 to-transparent
 ---
 
-<CaseStudySection title="The system, running on this page">
+<CaseStudySection title="When the next edit breaks a token rule">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      This is the portfolio’s own token graph, resolved by Primitree. Follow a
-      reference from a raw value to its role in a component, then change the
-      accent to see the page follow it. Break a rule to see the reference it loses.
+      A token graph only holds if the next change still obeys it. A meaning
+      token can store a hex, look right on the page, and break the next theme.
+      I built Primitree so the layer rules live in config, and the build fails
+      when a token breaks them.
+    </CaseStudyParagraph>
+
+    <CaseStudyParagraph>
+      This portfolio is one of those builds. The graph below is the site's own
+      tokens, resolved by Primitree. Pick a detail, follow the references from
+      a raw value to a component role, then change the accent hue. Break a
+      rule to see the meaning token lose its link to base.
     </CaseStudyParagraph>
     <SiteTokenGraph />
-    <CaseStudyMutedText><a href="/system">Explore the full system page</a>, or use Inspect in the navigation to trace a value on the page itself.</CaseStudyMutedText>
+    <CaseStudyMutedText>
+      The same graph is on <a href="/system">the system page</a>. Inspect in
+      the navigation traces a value on the page itself.
+    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="When a semantic token holds a literal color">
+<CaseStudySection title="A literal in the meaning layer stops the build">
   <div className="space-y-6">
-    <CaseStudyMutedText>
-      Each token source declares its layers. A layer names the roots it owns,
-      whether it holds literals or references, and which other layers it can
-      point at.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      If a semantic layer requires references and one of its tokens holds a
-      literal color, the build fails and names the token path.
-    </CaseStudyMutedText>
-
+    <CaseStudyParagraph>
+      This demo plays two recorded CLI runs. The config stays the same.
+      Only <code>semantic.action</code> changes. Switch between Literal color
+      and Base reference. A literal fails with PT1003 and writes no files. A
+      reference to <code>color.cyan</code> keeps the alias in the generated CSS.
+    </CaseStudyParagraph>
     <PrimitreeGuardrailDemo />
+    <CaseStudyMutedText>
+      I kept aliases as references in the output. The CSS still points
+      <code>--semantic-action</code> at <code>--color-cyan</code>, so the chain
+      the rule protects stays in the file an app imports.
+    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="From Figma Variables to build rules">
+<CaseStudySection title="Renames, generated files, and the config">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      A token system runs on rules about which layers hold raw values, which
-      must use references, who owns each token, and which aliases a change
-      touches. I built <strong>Primitree</strong> so those rules live in
-      configuration a build can check, and keep holding as the system changes.
+      Figma-export diffs match variables on their stable Figma IDs. A string
+      diff reports a rename as a deletion and an addition. Matching on the ID
+      keeps the rename in the report, and marks it breaking because consumers
+      may still use the old path.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
-      It grew out of <strong>@figma-vars/hooks</strong>, which handled reading
-      Figma Variables into React. Primitree adds the architecture checks,
-      change reports, and generated output, split across six packages.
+      A configured build writes a manifest next to its output. The next build
+      refuses a listed file whose hash changed, and leaves any path the
+      manifest doesn't list. A hand edit to a generated file stops the build.
     </CaseStudyParagraph>
 
-    <EvidenceGallery
-      label="Primitree Playground"
-      items={[
-        {
-          src: '/images/primitree-playground-tokens.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Resolved tokens',
-          alt: "Primitree Playground showing sample token colors, light and dark context controls, and a summary of 12 tokens and 12 generated files.",
-          caption: 'The built-in variables sample resolves in the browser. Switch contexts to inspect the tokens and generated output.',
-          sourceUrl: 'https://primitree.com/playground',
-        },
-      ]}
-    />
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="Configuration and change checks">
-  <div className="space-y-6">
-    <CaseStudyDetails summary="Configuration for four output formats">
+    <CaseStudyDetails summary="Layer rules from this site's config">
     <CodeBlock
       language="typescript"
       analyticsLabel="primitree_layer_config"
@@ -105,27 +97,31 @@ gradient: from-cyan-500/20 via-emerald-500/10 to-transparent
         "export default defineConfig({",
         "  schemaVersion: 1,",
         "  sources: {",
-        "    brand: {",
+        "    site: {",
         "      type: 'dtcg',",
-        "      file: './tokens.json',",
+        "      file: './src/tokens/generated/site.tokens.json',",
         "      architecture: {",
         "        layers: [",
-        "          // holds raw values",
-        "          { id: 'base', roots: ['color'], values: 'literal' },",
-        "          // must point at base, never hold a value",
+        "          {",
+        "            id: 'base',",
+        "            roots: ['color', 'font', 'space', 'radius', 'layer', 'duration', 'easing', 'spring'],",
+        "            values: 'literal',",
+        "          },",
         "          {",
         "            id: 'meaning',",
         "            roots: ['semantic'],",
         "            values: 'reference',",
         "            references: ['base'],",
         "          },",
+        "          {",
+        "            id: 'component',",
+        "            roots: ['component'],",
+        "            values: 'reference',",
+        "            references: ['meaning'],",
+        "          },",
         "        ],",
         "      },",
-        "      ownership: { default: ['design-systems'] },",
-        "      outputs: {",
-        "        directory: './generated',",
-        "        formats: ['dtcg', 'css', 'typescript', 'tailwind'],",
-        "      },",
+        "      ownership: { default: ['marklearst'] },",
         "    },",
         "  },",
         "})",
@@ -134,157 +130,45 @@ gradient: from-cyan-500/20 via-emerald-500/10 to-transparent
     </CaseStudyDetails>
 
     <CaseStudyMutedText>
-      Figma-export diffs match tokens on their stable Figma IDs. Matching on
-      names would turn every rename into an unrelated deletion and addition.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      For a configured DTCG source, the diff reports changed tokens, affected
-      aliases, and policy findings.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Renames, moves, removals, and type changes are classified as breaking
-      </li>
-      <li>
-        <code>--fail-on-breaking</code> exits with code 2 so CI can block on it
-      </li>
-      <li>
-        Output as Markdown for review, or JSON for tooling
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      Running with <code>--check</code> reports missing, changed, and unexpected
-      files without writing anything, and exits 1 on any difference. That's how
-      CI confirms the committed tokens still match what the source produces.
+      Commands, flags, and the generated file list are in the{' '}
+      <a href="https://primitree.com/docs/getting-started">getting started guide</a>
+      {' '}and the <a href="https://primitree.com/docs/cli">CLI docs</a>.
     </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="Generated files need an ownership record">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      Each configured DTCG build writes a manifest next to its output. The next
-      build reads that manifest and won't overwrite a listed file whose hash
-      has changed, or touch any path the manifest doesn't list. If someone
-      hand-edits a generated file, the build stops with an error.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      Builds also stage their output before replacing anything, and keep
-      recovery information if a run is interrupted.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      Output follows DTCG 2025.10. Aliases stay as token references (they
-      aren't flattened to values), and Figma modes map to Resolver contexts. Anything
-      Figma-specific that the spec has no place for goes into a namespaced
-      extension.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      Figma IDs, scopes, and code syntax live under
-      <code>$extensions['com.primitree']</code>. Booleans use a documented
-      extension, since DTCG has no boolean type.
-    </CaseStudyMutedText>
-
-    <CaseStudyDetails summary="Output formats and file-safety checks">
-    <CaseStudySubheading>Generated formats</CaseStudySubheading>
-
-    <CaseStudyMutedText>The configured pipeline produces four output formats:</CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        DTCG 2025.10 token files plus a resolver document for contexts
-      </li>
-      <li>
-        CSS custom properties, with contexts as selector axes
-      </li>
-      <li>
-        Tailwind theme output
-      </li>
-      <li>
-        Typed TypeScript token exports
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudySubheading>Transactional writes</CaseStudySubheading>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Output staged before it replaces anything installed
-      </li>
-      <li>
-        An interrupted run leaves its backup and cleanup sidecars in place, reports every retained path, and stops before writing over them
-      </li>
-      <li>
-        The output directory must sit under the config directory and cannot contain the source file
-      </li>
-      <li>
-        File identity is recorded before a read and compared after, so a path swapped mid-read gets rejected
-      </li>
-      <li>
-        The output directory and its ancestors are rechecked during a scan, which stops if one changes underneath
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudySubheading>Input limits</CaseStudySubheading>
-
-    <CaseStudyMutedText>
-      There are caps on file sizes, token file counts, directory entries,
-      nesting depth, path length in UTF-8 bytes, and path component counts
-      after symlink resolution. Symbolic links and special files are rejected.
-    </CaseStudyMutedText>
-    </CaseStudyDetails>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="Six packages, still a prerelease">
+<CaseStudySection title="Still a prerelease">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      Primitree is on npm as <code>1.0.0-next.1</code>, a release candidate.
-      I'm still settling the API before 1.0.
+      Primitree is on npm as <code>1.0.0-next.1</code>, a prerelease. I'm still
+      settling the API before 1.0. It needs Node.js 24 or newer.
+    </CaseStudyParagraph>
+
+    <CaseStudyParagraph>
+      It grew out of <a href="/work/figmavars-hooks">FigmaVars Hooks</a>, which
+      read Figma Variables into React, and out of the{' '}
+      <a href="/work/variable-design-standard">Variable Design Standard</a>.
+      I keep the spec and the tool separate so each can be reviewed on its own.
     </CaseStudyParagraph>
 
     <CaseStudyMutedText>
-      A Figma plugin exports local variables for teams without Enterprise API
-      access, so you don't need a particular Figma plan to start.
+      Figma's Variables REST API needs an Enterprise seat. The{' '}
+      <a href="https://primitree.com/docs/figma-plugin">export plugin</a>{' '}
+      writes a local <code>variables.json</code> from the open file. It reads
+      local variables only.
     </CaseStudyMutedText>
 
     <CaseStudyMutedText>
-      All six packages are prereleases over a shared core, built with Turborepo
-      on Node 24 and pnpm 11:
+      DTCG 2025.10 has no boolean type, so booleans use a documented extension.
+      This site still adds a <code>prefers-reduced-motion</code> fallback,
+      because Primitree writes contexts under data attributes.{' '}
+      <code>primitree check</code> reads one DTCG document, so the site build
+      writes the default context for that check.
     </CaseStudyMutedText>
 
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        <code>primitree</code> for the unscoped CLI entry point
-      </li>
-      <li>
-        <code>@primitree/core</code> for normalization, the token graph, diffing, and API access
-      </li>
-      <li>
-        <code>@primitree/dtcg</code> for conversion and the CSS, Tailwind, and TypeScript emitters
-      </li>
-      <li>
-        <code>@primitree/cli</code> for check, build, inspect, diff, and scaffolding
-      </li>
-      <li>
-        <code>@primitree/hooks</code> for reading built tokens in React, or the live API with SWR
-      </li>
-      <li>
-        <code>@primitree/mcp</code> for serving the graph to MCP clients
-      </li>
-    </CaseStudyMutedList>
-
     <CaseStudyMutedText>
-      The MCP server exposes the token graph through{' '}
-      <code>list_collections</code>, <code>get_token</code>,{' '}
-      <code>resolve_context</code>, <code>search_tokens</code>, and{' '}
-      <code>diff_tokens</code>, so an agent can query tokens, resolve contexts,
-      and diff changes.
+      Package roles, React hooks, and the MCP tools are in the{' '}
+      <a href="https://primitree.com/docs">documentation</a>.
     </CaseStudyMutedText>
   </div>
 </CaseStudySection>

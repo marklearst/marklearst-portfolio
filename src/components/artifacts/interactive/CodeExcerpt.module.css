@@ -1,0 +1,14 @@
+.excerpt {
+  margin-block: var(--space-6);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.body {
+  min-width: 0;
+  padding-bottom: var(--space-4);
+}
+
+.body :global(figure),
+.body :global(div) {
+  max-width: 100%;
+}

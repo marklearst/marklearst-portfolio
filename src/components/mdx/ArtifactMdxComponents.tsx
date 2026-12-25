@@ -1,6 +1,9 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import type { MDXComponents } from 'mdx/types'
 import Image from 'next/image'
+import { CodeExcerpt } from '@/components/artifacts/interactive/CodeExcerpt'
+import { InteractiveArticle } from '@/components/artifacts/interactive/InteractiveArticle'
+import ReviewQueueDemo from '@/components/artifacts/review-queue/ReviewQueueDemo'
 import { ProseList } from '@/components/content/Prose'
 import { proseMdxComponents } from './ProseMdxComponents'
 
@@ -29,4 +32,7 @@ export const artifactMdxComponents = {
   ),
   h2: ArtifactHeading,
   h3: ArtifactSubheading,
+  InteractiveArticle,
+  ReviewQueueDemo,
+  CodeExcerpt,
 } satisfies MDXComponents
