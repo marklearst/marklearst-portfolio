@@ -28,7 +28,6 @@
 .caption,
 .receipt,
 .source,
-.liveCode p,
 .panel p {
   margin: 0;
   color: var(--color-ink-secondary);
@@ -45,11 +44,74 @@
 .toolbar,
 .bulk,
 .actions,
-.panelMeta {
+.panelMeta,
+.sourceHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+
+.controls,
+.sourceBlock,
+.sourcePanel {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sourceToggle {
+  display: none;
+}
+
+.sourcePanel {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--color-canvas);
+}
+
+.sourceTitle,
+.running {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.sourceTitle {
+  color: var(--color-ink-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.sourceCode {
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sourceLine {
+  display: block;
+}
+
+.sourceLine[data-marked] {
+  background: var(--color-surface-raised);
+}
+
+.sourceCode:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
 }
 
 .failSwitch,
@@ -72,8 +134,7 @@
 
 .field input,
 .field select,
-.field textarea,
-.liveCode input {
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
@@ -99,7 +160,6 @@
 
 .tableWrap {
   min-width: 0;
-  overflow-x: auto;
 }
 
 .table {
@@ -141,6 +201,16 @@
   display: block;
   color: var(--color-ink-primary);
   font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.receipt,
+.stream,
+.source,
+.decision,
+.panel p,
+.lede {
+  overflow-wrap: anywhere;
 }
 
 .receipt {
@@ -174,8 +244,7 @@
 .panel,
 .empty,
 .error,
-.edit,
-.liveCode {
+.edit {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
@@ -201,13 +270,6 @@
   color: var(--color-ink-primary);
 }
 
-.liveCode summary {
-  min-height: 44px;
-  color: var(--color-ink-primary);
-  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
-  cursor: pointer;
-}
-
 .live {
   position: absolute;
   width: 1px;
@@ -224,8 +286,9 @@
   clip: rect(0 0 0 0);
 }
 
+.table td:nth-child(3),
 .table td:nth-child(4) {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mobileTools,
@@ -237,6 +300,22 @@
 @media (max-width: 720px) {
   .demo {
     padding: var(--space-4);
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sourceToggle {
+    display: inline-flex;
+  }
+
+  .sourcePanel {
+    display: none;
+  }
+
+  .sourcePanel[data-open] {
+    display: grid;
   }
 
   .mobileTools {

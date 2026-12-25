@@ -30,11 +30,13 @@ function articleExcerpts(mdx) {
 test('every shown review-queue excerpt is still in the source', () => {
   const shown = articleExcerpts(ARTICLE)
   for (const name of REVIEW_QUEUE_EXCERPTS) {
-    if (DEMO.includes(`excerpt:${name}-start`) || LIB.includes(`excerpt:${name}-start`)) {
-      shown.push(excerptRegion(DEMO.includes(`excerpt:${name}-start`) ? DEMO : LIB, name))
-    }
+    assert.ok(
+      DEMO.includes(`excerpt:${name}-start`) || LIB.includes(`excerpt:${name}-start`),
+      `missing excerpt markers for ${name}`,
+    )
+    shown.push(excerptRegion(DEMO.includes(`excerpt:${name}-start`) ? DEMO : LIB, name))
   }
-  assert.ok(shown.length > 0, 'the article or the demo should show at least one excerpt')
+  assert.ok(shown.length > 0, 'the demo should show at least one excerpt')
   const haystack = compact(SOURCES)
   for (const excerpt of shown) {
     const needle = compact(excerpt)
@@ -49,8 +51,16 @@ test('every shown review-queue excerpt is still in the source', () => {
 test('the streaming excerpt uses streamSuggestionChunks, matching the running demo', () => {
   assert.match(DEMO, /streamSuggestionChunks\(/)
   const shown = articleExcerpts(ARTICLE).join('\n')
-  const generated = DEMO.includes('excerpt:chunk-start') ? excerptRegion(DEMO, 'chunk') : ''
+  const generated = excerptRegion(DEMO, 'chunk')
   const text = `${shown}\n${generated}`
   assert.match(text, /streamSuggestionChunks/)
   assert.doesNotMatch(text, /for \(const chunk of chunks\)/)
+})
+
+test('the article reads excerpts from the source files at build time', () => {
+  const wrapper = fs.readFileSync(path.join(ROOT, 'src/components/artifacts/review-queue/ReviewQueue.tsx'), 'utf8')
+  assert.match(wrapper, /readFileSync/)
+  assert.match(wrapper, /ReviewQueueDemo\.tsx/)
+  assert.match(wrapper, /review-queue\.ts/)
+  assert.doesNotMatch(ARTICLE, /<CodeExcerpt/)
 })

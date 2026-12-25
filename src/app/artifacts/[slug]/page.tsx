@@ -11,9 +11,14 @@ import { articleMetadata } from '@/lib/social-metadata'
 import { getAdjacentContent } from '@/lib/content/adjacent-content'
 import { stripFrontmatter } from '@/lib/content/strip-frontmatter'
 import { artifactMdxComponents } from '@/components/mdx/ArtifactMdxComponents'
+import { ReviewQueueBoot } from '@/components/artifacts/review-queue/ReviewQueueBoot'
+import { parseReviewQueueSearch } from '@/lib/review-queue-demo'
 import styles from '@/components/artifacts/ArtifactLayout.module.css'
 
-type ArtifactPageProps = { params: Promise<{ slug?: string }> }
+type ArtifactPageProps = {
+  params: Promise<{ slug?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(date)
@@ -38,9 +43,12 @@ export async function generateMetadata({ params }: ArtifactPageProps): Promise<M
   return articleMetadata(`/artifacts/${slug}`, artifact.title, artifact.summary, artifact.publishedAt)
 }
 
-export default async function ArtifactPage({ params }: ArtifactPageProps) {
+export default async function ArtifactPage({ params, searchParams }: ArtifactPageProps) {
   const { slug } = await params
   if (!slug) notFound()
+  const reviewSettings = slug === 'ai-review-queue'
+    ? parseReviewQueueSearch(await searchParams)
+    : null
   const artifacts = await getArtifacts()
   const artifact = artifacts.find(item => item.slug === slug)
   if (!artifact) notFound()
@@ -85,7 +93,9 @@ export default async function ArtifactPage({ params }: ArtifactPageProps) {
             <ul className={styles.tags} aria-label='Topics'>{artifact.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
           </header>
           {headings.length > 1 && <ChapterNav label='In this article' chapters={headings} />}
-          <div className={styles.content}>{content}</div>
+          <div className={styles.content}>
+            {reviewSettings ? <ReviewQueueBoot initial={reviewSettings}>{content}</ReviewQueueBoot> : content}
+          </div>
           <footer className={styles.articleEnd} data-reading-end>
             {relatedProject && <><p>Related work</p><Link href={relatedProject.href}>{relatedProject.title} <span aria-hidden='true'><ArrowRightIcon /></span></Link></>}
             <div className={styles.share}>{shareLinks.map((link) => <a key={link.label} href={link.href} target='_blank' rel='noopener noreferrer'>{link.label}</a>)}</div>

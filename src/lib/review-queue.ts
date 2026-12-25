@@ -171,10 +171,12 @@ export function clampChunkSize(value: number): number {
   return Math.min(MAX_CHUNK_SIZE, Math.max(MIN_CHUNK_SIZE, Math.round(value)))
 }
 
+// excerpt:speed-start
 export function streamDelayMs(speed: Speed, reducedMotion: boolean): number {
   if (reducedMotion) return 0
   return STREAM_DELAY_MS[speed]
 }
+// excerpt:speed-end
 
 export function waitForStream(ms: number, signal: AbortSignal): Promise<void> {
   if (ms <= 0) return Promise.resolve()
@@ -228,6 +230,7 @@ export async function streamSuggestionChunks(
   }
 }
 
+// excerpt:confidence-start
 export function confidenceFor(base: number, mode: ConfidenceMode): number {
   if (mode === 'high') return Math.max(base, 0.9)
   if (mode === 'low') return Math.min(base, 0.54)
@@ -237,6 +240,7 @@ export function confidenceFor(base: number, mode: ConfidenceMode): number {
 export function needsPerson(confidence: number): boolean {
   return confidence < NEEDS_PERSON_BELOW
 }
+// excerpt:confidence-end
 
 export function suggestionFor(item: SampleItem, mode: ConfidenceMode): Suggestion {
   const base = MIXED_SUGGESTIONS[item.id]
