@@ -2,6 +2,7 @@ import type { Engine } from '@/lib/inspector/engine'
 import { durationMs, easing, numberToken } from '@/lib/motion-tokens'
 import { createSpring, type Spring } from '@/lib/spring'
 import type { ContextSelection, Inspection } from '@/lib/inspector/types'
+import { inspectInput, inspectOnAnnouncement, inspectPrompt } from '@/lib/inspector/inspect-copy'
 import { loadFloatingInspector } from './load-floating-inspector'
 import { loadInspectorDetails } from './load-inspector-details'
 
@@ -184,13 +185,10 @@ export class InspectorRuntime {
       this.syncBroken()
       return
     }
-    this.set({ selection: null, pinned: false, lit: null })
+    this.set({ selection: null, pinned: false, lit: null, picked: false })
     if (this.state.loadStatus !== 'idle') return
     this.setTabStops(true)
-    requestAnimationFrame(() => {
-      const first = this.firstInView()
-      if (this.state.inspecting && first) this.select(first, { animate: true })
-    })
+    this.announce(inspectOnAnnouncement(inspectInput(this.state.keyboard, this.state.touch)))
   }
 
   // Engine
@@ -260,7 +258,7 @@ export class InspectorRuntime {
       this.returnFocus = options.returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
       document.documentElement.dataset.inspecting = ''
       this.clearGhosts()
-      this.set({ inspecting: true, loadStatus: 'loading', pinned: false, lit: null })
+      this.set({ inspecting: true, loadStatus: 'loading', pinned: false, lit: null, picked: false, selection: null })
       this.announce('Loading inspector. Escape cancels.')
       try {
         await Promise.all([this.load(), this.loadPanel()])
@@ -279,10 +277,7 @@ export class InspectorRuntime {
       await painted()
       if (activation !== this.activation) return
       this.setTabStops(true)
-      const preview = this.scope()?.querySelector('[data-inspect-preview]')
-      const first = preview && this.inView(preview) ? preview : this.firstInView()
-      if (first) this.select(first, { animate: true })
-      this.announce('Inspect on. Point to an element or tab to it to read its token chain. Enter opens all properties. Escape stops inspecting.')
+      this.announce(inspectOnAnnouncement(inspectInput(this.state.keyboard, this.state.touch)))
     } else {
       // A link or button on the page keeps focus through this. Content that only took focus for inspecting can't.
       const active = document.activeElement
@@ -295,7 +290,7 @@ export class InspectorRuntime {
       this.hide(this.box)
       this.hide(this.hoverBox)
       this.clearGhosts()
-      this.set({ inspecting: false, loadStatus: 'idle', pinned: false, selection: null, lit: null, side: 'right' })
+      this.set({ inspecting: false, loadStatus: 'idle', pinned: false, selection: null, lit: null, picked: false, side: 'right' })
       this.focusKey = null
       this.updateFloating()
       this.syncBroken()
@@ -319,7 +314,7 @@ export class InspectorRuntime {
 
   unpin = () => {
     this.set({ pinned: false })
-    this.announce('Selection unpinned. Point at anything to explore.')
+    this.announce(`Selection unpinned. ${inspectPrompt(inspectInput(this.state.keyboard, this.state.touch))}`)
   }
 
   /** Holds the dock on the element it shows, or lets it follow the pointer again. */
@@ -348,23 +343,9 @@ export class InspectorRuntime {
     return element === this.scope() ? null : element
   }
 
-  private inView(element: Element) {
-    const rect = element.getBoundingClientRect()
-    return rect.width > 0 && rect.top >= this.headerBottom() && rect.bottom <= window.innerHeight
-  }
-
   private onScreen(element: Element) {
     const rect = element.getBoundingClientRect()
     return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight
-  }
-
-  private firstInView() {
-    const scope = this.scope()
-    if (!scope) return null
-    for (const element of scope.querySelectorAll(TAB_STOPS)) {
-      if (this.inScope(element) && this.inView(element)) return element
-    }
-    return null
   }
 
   private headerBottom() {
@@ -382,10 +363,12 @@ export class InspectorRuntime {
     this.hide(this.hoverBox)
     if (!changed) {
       if (options.pin !== undefined && options.pin !== this.state.pinned) this.set({ pinned: options.pin })
+      if (!this.state.picked) this.set({ picked: true })
       return
     }
     if (!options.refresh) this.clearGhosts()
     this.lastSelect = now
+    if (!this.state.picked) this.set({ picked: true })
     // The outline answers in this frame. Reading the element's tokens takes longer, so it follows in the next one.
     this.place(this.box, element, 6, { label: engine.label(element), glide: options.animate !== false && !options.announce })
     if (options.pin !== undefined && options.pin !== this.state.pinned) this.set({ pinned: options.pin })
@@ -438,10 +421,11 @@ export class InspectorRuntime {
     return rect.width > 1 && rect.height > 1
   }
 
-  private onPointerDown = () => {
+  private onPointerDown = (event: PointerEvent) => {
     clearTimeout(this.pointerTimer)
     this.pointerSelecting = true
-    if (this.state.keyboard) this.set({ keyboard: false })
+    const touch = event.pointerType === 'touch'
+    if (this.state.keyboard || this.state.touch !== touch) this.set({ keyboard: false, touch })
   }
 
   // A touch sends its mouse events and its click well after the finger lifts. The flag holds through all of them.

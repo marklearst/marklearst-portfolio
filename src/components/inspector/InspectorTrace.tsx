@@ -3,6 +3,8 @@
 import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import TokenPath from '@/components/tokens/TokenPath'
 import { CloseIcon } from '@/components/ui/Icon'
+import { inspectWhy } from '@/lib/inspector/inspect-copy'
+import { placeTraceCard } from '@/lib/inspector/trace-place'
 import type { Inspection } from '@/lib/inspector/types'
 import { useInspector, useInspectorController } from './InspectorProvider'
 import styles from './InspectorTrace.module.css'
@@ -26,6 +28,7 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
   const selectionId = useInspector(state => state.selectionId)
   const animate = useInspector(state => state.animate)
   const pinned = useInspector(state => state.pinned)
+  const check = useInspector(state => state.check)
   const host = useRef<HTMLElement>(null)
   const measured = useRef<HTMLSpanElement>(null)
   const id = useId()
@@ -46,21 +49,24 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
         const style = getComputedStyle(target)
         measured.current.textContent = trace?.property.id === 'padding' ? style.paddingTop : style.fontSize
       }
+      const gap = Number.parseFloat(getComputedStyle(node).getPropertyValue('--space-4'))
+      const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+      const place = placeTraceCard({
+        target: { x: r.left, y: r.top, width: r.width, height: r.height },
+        card: { width: node.offsetWidth, height: node.offsetHeight },
+        view: { width: innerWidth, height: innerHeight },
+        header,
+        gap,
+        narrow: mq.matches,
+      })
+      node.toggleAttribute('data-above', place.above)
       if (mq.matches) {
-        node.toggleAttribute('data-above', r.top + Math.min(r.height, innerHeight) / 2 > innerHeight / 2)
         node.style.removeProperty('left')
         node.style.removeProperty('top')
         return
       }
-      const w = node.offsetWidth, h = node.offsetHeight
-      const gap = Number.parseFloat(getComputedStyle(node).getPropertyValue('--space-4'))
-      const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
-      const spaceRight = innerWidth - r.right, spaceLeft = r.left
-      const beside = Math.max(spaceRight, spaceLeft) >= w + 2 * gap
-      const x = beside ? (spaceRight >= spaceLeft ? r.right + gap : r.left - w - gap) : r.left
-      const y = beside ? r.top : (r.bottom + h + gap <= innerHeight ? r.bottom + gap : r.top - h - gap)
-      node.style.left = Math.max(gap, Math.min(x, innerWidth - w - gap)) + 'px'
-      node.style.top = Math.max(header + gap, Math.min(y, innerHeight - h - gap)) + 'px'
+      node.style.left = `${place.left}px`
+      node.style.top = `${place.top}px`
     }
     position()
     const observer = new ResizeObserver(position)
@@ -84,7 +90,7 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
 
   if (!selection || !target) return null
   return (
-    <aside ref={host} className={styles.reader} data-inspector-ui='' data-inspector-dock='trace' aria-label='Design token trace'>
+    <aside ref={host} className={styles.reader} data-inspector-ui='' data-inspector-dock='trace' aria-label='How this element is styled'>
       <header className={styles.top}>
         <div>
           <h2>{selection.label}</h2>
@@ -106,7 +112,8 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
             <code>{trace.chain.value.text}</code>
           </li>
         </ol>
-      ) : <p className={styles.empty}>{raw ? <>Raw value <code>{raw.raw}</code></> : 'No direct token reference.'}</p>}
+      ) : <p className={styles.empty}>{raw ? <>Raw value <code>{raw.raw}</code></> : 'No named value paints this directly.'}</p>}
+      <p className={styles.why}>{inspectWhy(check)}</p>
       <button type='button' data-trace-details='' className={styles.more} onClick={expand}>All properties <span aria-hidden='true'>→</span></button>
     </aside>
   )

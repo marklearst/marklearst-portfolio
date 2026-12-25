@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/Slider'
 import TokenPath from '@/components/tokens/TokenPath'
 import type { PropertyReport, ResolvedChain } from '@/lib/inspector/types'
 import { durationMs } from '@/lib/motion-tokens'
+import { inspectInput, inspectPrompt } from '@/lib/inspector/inspect-copy'
 import { useInspector, useInspectorController } from './InspectorProvider'
 import { Color, RowHint, TokenChain as BaseTokenChain } from './InspectorTokenChain'
 import styles from './Inspector.module.css'
@@ -80,8 +81,13 @@ function Selection() {
   const animate = useInspector((state) => state.animate)
   const theme = useInspector((state) => state.theme)
   const motion = useInspector((state) => state.motion)
+  const picked = useInspector((state) => state.picked)
+  const keyboard = useInspector((state) => state.keyboard)
+  const touch = useInspector((state) => state.touch)
 
-  if (!selection) return <p className={styles.hint}>Reading the token graph.</p>
+  if (!selection) {
+    return <p className={styles.hint}>{picked ? 'Reading the token graph.' : inspectPrompt(inspectInput(keyboard, touch))}</p>
+  }
 
   const broken = selection.properties.some((property) => property.chains.some((chain) => chain.steps.some((step) => step.finding)))
   const starts = startsOf(selection.properties.map(rowsIn))

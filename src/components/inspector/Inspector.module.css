@@ -942,23 +942,6 @@
 /* The toggle in the header */
 
 /* The toggle sits in the header's bar after the links. Its icon says it is an action, not a place. */
-.toggleWrap { position: relative; display: inline-flex; }
-.toggleHint {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  padding: var(--space-3) var(--space-4);
-  width: min(27ch, 80vw);
-  background: var(--color-surface-raised);
-  color: var(--color-ink-primary);
-  border-radius: var(--radius-3);
-  font: var(--font-weight-regular) var(--text-ui)/var(--leading-ui) var(--font-body);
-}
-.toggleWrap[data-hint]:has(:focus-visible) .toggleHint { display: block; }
-@media (hover: hover) and (pointer: fine) {
-  .toggleWrap[data-hint]:hover .toggleHint { display: block; }
-}
 .traceBack {
   align-self: flex-start;
   margin: var(--space-2) var(--space-5) 0;
@@ -1166,21 +1149,15 @@
   }
 }
 
-/* raw: breakpoints can't read custom properties */
-@media (max-width: 655px) {
+/* raw: breakpoints can't read custom properties. At 360 the icon leaves so the word Inspect still fits. */
+@media (max-width: 389px) {
 
-  .toggleLabel {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .toggle svg {
+    display: none;
   }
 
-  .toggle {
-    width: 44px;
-    padding-inline: 0;
+  .toggle.toggle {
+    padding-inline: var(--space-3);
   }
 }
 
