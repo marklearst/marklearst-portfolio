@@ -3,12 +3,12 @@
   "surface": {
     "$type": "color",
     "canvas": {
-      "$value": "#101216",
-      "$description": "Outer booking frame surface"
+      "$value": "#171A20",
+      "$description": "Booking screen surface, the same as the card surface"
     },
     "card": {
       "$value": "#171A20",
-      "$description": "Inner form surface"
+      "$description": "Booking screen surface"
     },
     "field": {
       "$value": "#111419",
@@ -98,7 +98,7 @@
     },
     "headingSize": {
       "$type": "dimension",
-      "$value": "1.25rem",
+      "$value": "1.0625rem",
       "$description": "Booking title size"
     },
     "headingWeight": {
@@ -148,11 +148,11 @@
       "$description": "Outer frame padding"
     },
     "card": {
-      "$value": "1rem",
-      "$description": "Inner card padding"
+      "$value": "1.125rem",
+      "$description": "Booking screen padding"
     },
     "section": {
-      "$value": "0.875rem",
+      "$value": "0.75rem",
       "$description": "Gap between form sections"
     },
     "field": {
@@ -169,6 +169,130 @@
       "$type": "dimension",
       "$value": "44px",
       "$description": "Fixed minimum target size across every brand"
+    }
+  },
+  "wordmark": {
+    "font": {
+      "$type": "fontFamily",
+      "$value": "var(--font-sans)",
+      "$description": "Wordmark typeface"
+    },
+    "size": {
+      "$type": "dimension",
+      "$value": "1.625rem",
+      "$description": "Wordmark size"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": 700,
+      "$description": "Wordmark weight"
+    },
+    "tracking": {
+      "$type": "dimension",
+      "$value": "-0.03em",
+      "$description": "Wordmark letter spacing"
+    },
+    "transform": {
+      "$type": "string",
+      "$value": "uppercase",
+      "$description": "Wordmark letter case"
+    },
+    "style": {
+      "$type": "string",
+      "$value": "normal",
+      "$description": "Wordmark font style"
+    },
+    "secondLine": {
+      "$type": "string",
+      "$value": "inline",
+      "$description": "inline keeps the second word on the same line, block drops it below"
+    },
+    "secondScale": {
+      "$type": "dimension",
+      "$value": "1em",
+      "$description": "Second word size relative to the wordmark"
+    },
+    "secondTracking": {
+      "$type": "dimension",
+      "$value": "-0.03em",
+      "$description": "Second word letter spacing"
+    },
+    "markFerry": {
+      "$type": "string",
+      "$value": "none",
+      "$description": "Ferry mark visibility"
+    },
+    "markLeaf": {
+      "$type": "string",
+      "$value": "none",
+      "$description": "Leaf mark visibility"
+    },
+    "markSignal": {
+      "$type": "string",
+      "$value": "inline-flex",
+      "$description": "Signal mark visibility"
+    },
+    "rule": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Rule under the wordmark row"
+    },
+    "ruleColor": {
+      "$type": "color",
+      "$value": "#F0A500",
+      "$description": "Rule under the wordmark row"
+    }
+  },
+  "field": {
+    "fill": {
+      "$type": "color",
+      "$value": "#5C677C",
+      "$description": "Field fill, at least 3:1 against the surface"
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "#667185",
+      "$description": "Field fill on hover"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#5C677C",
+      "$description": "Field border, the same as the fill"
+    },
+    "placeholder": {
+      "$type": "color",
+      "$value": "#F3F5F8",
+      "$description": "Placeholder text"
+    },
+    "sideWidth": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Field border on the top, left, and right"
+    },
+    "bottomWidth": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Field border on the bottom"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Field corner radius"
+    },
+    "padX": {
+      "$type": "dimension",
+      "$value": "0.75rem",
+      "$description": "Horizontal padding inside a field"
+    },
+    "detail": {
+      "$type": "color",
+      "$value": "#F3F5F8",
+      "$description": "Secondary detail text inside a field, such as the deck or seats left"
+    },
+    "errorBorder": {
+      "$type": "color",
+      "$value": "#FFD6D6",
+      "$description": "Field edge when the name is missing, at least 3:1 against the surface and the field fill"
     }
   }
 }

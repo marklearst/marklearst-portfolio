@@ -63,7 +63,7 @@ export default function SamePartsThreeBrandsDemo({
     boot.color ?? BRAND_TOKENS[boot.brand].accent.fill.$value,
   )
 
-  // Persistent form state across brand switches (one component tree, never remounted)
+  // Form state lives here, so it stays put when the brand changes.
   const [selectedSlotId, setSelectedSlotId] = useState<string>('slot-1')
   const [timeOpen, setTimeOpen] = useState<boolean>(false)
   const [partySize, setPartySize] = useState<number>(2)
@@ -250,13 +250,23 @@ export default function SamePartsThreeBrandsDemo({
     }, delay)
   }
 
+  // Escape closes the open time list from anywhere, including after a brand switch moved focus.
+  useEffect(() => {
+    if (!timeOpen) return
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setTimeOpen(false)
+      timeTriggerRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [timeOpen])
+
   function handleTimeKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (!timeOpen) return
     const index = copy.slots.findIndex((s) => s.id === selectedSlotId)
     if (event.key === 'Escape') {
       event.preventDefault()
-      setTimeOpen(false)
-      timeTriggerRef.current?.focus()
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
       const next = copy.slots[(index + 1) % copy.slots.length]
@@ -295,6 +305,13 @@ export default function SamePartsThreeBrandsDemo({
   const activeFileName =
     codeTab === 'tokens' ? `src/lib/brand-themes/tokens/${brand}.tokens.json` : 'src/components/artifacts/same-parts-three-brands/BookingScreen.module.css'
 
+  const [wordmarkFirst, ...wordmarkRestParts] = copy.name.split(' ')
+  const wordmarkRest = wordmarkRestParts.join(' ')
+  const shortNames: Record<BrandId, string> = { sparside: 'Ferry', briarpan: 'Nursery', nightband: 'Radio' }
+  const activePreset = accentOverride
+    ? (COLOR_SWATCHES.find((swatch) => swatch.hex === accentOverride)?.hex ?? '')
+    : 'default'
+
   return (
     <section className={styles.demo} aria-labelledby={`${id}-title`} data-inspect='Same parts, three brands demo'>
       <div className={styles.header}>
@@ -303,159 +320,68 @@ export default function SamePartsThreeBrandsDemo({
             One booking screen, three invented brands
           </h2>
           <p className={styles.lede}>
-            Type a name, open the time picker, or press Reserve, then switch brands. Nothing remounts.
+            Type a name, open the time picker, or press Reserve, then switch brands.
           </p>
         </div>
-        <Button variant='secondary' size='sm' onClick={handleReset}>
-          Reset
-        </Button>
       </div>
 
-      <div className={styles.controlsBar}>
-        <div className={styles.controlGroup}>
-          <span className={styles.controlLabel} id={`${id}-brand-label`}>
-            Brand (invented)
-          </span>
-          <div
-            role='radiogroup'
-            aria-labelledby={`${id}-brand-label`}
-            className={styles.brandGroup}
-            onKeyDown={(e) => {
-              const idx = BRAND_IDS.indexOf(brand)
-              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault()
-                handleBrandChange(BRAND_IDS[(idx + 1) % BRAND_IDS.length])
-              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault()
-                handleBrandChange(BRAND_IDS[(idx - 1 + BRAND_IDS.length) % BRAND_IDS.length])
-              }
-            }}
-          >
-            {BRAND_IDS.map((brandId) => (
-              <button
-                key={brandId}
-                type='button'
-                role='radio'
-                aria-checked={brand === brandId}
-                className={styles.brandBtn}
-                onClick={() => handleBrandChange(brandId)}
-              >
-                <span
-                  className={styles.swatchDot}
-                  style={{ backgroundColor: BRAND_TOKENS[brandId].accent.fill.$value }}
-                  aria-hidden='true'
-                />
-                <span>{BRAND_COPY[brandId].name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.controlGroup}>
-          <span className={styles.controlLabel} id={`${id}-state-label`}>
-            State
-          </span>
-          <div className={styles.stateButtons} role='group' aria-labelledby={`${id}-state-label`}>
-            {BOOKING_STATES.map((stateKey) => (
-              <button
-                key={stateKey}
-                type='button'
-                className={styles.stateBtn}
-                aria-pressed={bookingState === stateKey}
-                onClick={() => handleStateChange(stateKey)}
-              >
-                {BOOKING_STATE_LABELS[stateKey]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.controlGroup}>
-          <label className={styles.controlLabel} htmlFor={hexInputId}>
-            Brand color
-          </label>
-          <div className={styles.colorRow}>
-            <div className={styles.colorInputWrap}>
-              <input
-                id={colorPickerId}
-                type='color'
-                className={styles.colorPicker}
-                aria-label='Pick a brand color'
-                value={accent.fill}
-                onChange={(e) => applyRequestedColor(e.target.value)}
-              />
-              <input
-                id={hexInputId}
-                type='text'
-                className={styles.hexInput}
-                value={hexDraft}
-                onChange={(e) => handleHexInputChange(e.target.value)}
-                spellCheck={false}
-                inputMode='text'
-                aria-label='Brand color hex value'
-              />
-            </div>
-            <button
-              type='button'
-              className={styles.swatchBtn}
-              onClick={() => {
-                setAccentOverride(null)
-                setLastSafeAccent(null)
-                setHexDraft(BRAND_TOKENS[brand].accent.fill.$value)
-                announce(`Restored ${copy.name} default color.`)
-              }}
-            >
-              <span
-                className={styles.swatchDot}
-                style={{ backgroundColor: BRAND_TOKENS[brand].accent.fill.$value }}
-                aria-hidden='true'
-              />
-              Brand default
-            </button>
-            {COLOR_SWATCHES.map((swatch) => (
-              <button
-                key={swatch.hex}
-                type='button'
-                className={styles.swatchBtn}
-                onClick={() => applyRequestedColor(swatch.hex)}
-              >
-                <span
-                  className={styles.swatchDot}
-                  style={{ backgroundColor: swatch.hex }}
-                  aria-hidden='true'
-                />
-                {swatch.label}
-              </button>
-            ))}
-          </div>
-          <div className={styles.contrastReport} data-rejected={accent.rejected ? 'true' : undefined}>
-            <p className={styles.contrastLine}>{accent.message}</p>
-            <p className={styles.contrastLine}>{accent.ringMessage}</p>
-          </div>
-        </div>
+      {/* The brand switch sits directly on the booking screen, so both stay in view together. */}
+      <div className={styles.switchBar}>
+        <span className={styles.controlLabel} id={`${id}-brand-label`}>
+          Brand <span className={styles.labelNote}>(invented)</span>
+        </span>
+        <Segmented
+          aria-labelledby={`${id}-brand-label`}
+          value={brand}
+          onValueChange={(next) => handleBrandChange(next as BrandId)}
+          className={styles.brandSwitch}
+        >
+          {BRAND_IDS.map((brandId) => (
+            <SegmentedOption key={brandId} value={brandId} aria-label={BRAND_COPY[brandId].name}>
+              <span className={styles.fullName} aria-hidden='true'>{BRAND_COPY[brandId].name}</span>
+              <span className={styles.shortName} aria-hidden='true'>{shortNames[brandId]}</span>
+            </SegmentedOption>
+          ))}
+        </Segmented>
       </div>
 
       {/* The single shared booking component tree. Only CSS custom properties change per brand. */}
       <div
-        className={bookingStyles.frame}
+        className={bookingStyles.screen}
         style={vars as CSSProperties}
         data-brand={brand}
         data-state={bookingState}
         data-inspect='Shared booking screen'
       >
-        <div className={bookingStyles.card}>
-          <header className={bookingStyles.cardHeader}>
-            <div className={bookingStyles.brandRow}>
-              <p className={bookingStyles.brandName}>{copy.name}</p>
-              <p className={bookingStyles.brandKind}>{copy.kind}</p>
+        <header className={bookingStyles.brandHead}>
+          <div className={bookingStyles.wordmarkRow}>
+            <div className={bookingStyles.wordmarkLockup}>
+              <svg className={bookingStyles.markFerry} viewBox='0 0 24 18' aria-hidden='true' focusable='false'>
+                <path d='M2 9h20l-3.5 6h-13z' fill='currentColor' />
+                <path d='M12 1v7M12 2l6 5h-6z' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' />
+              </svg>
+              <svg className={bookingStyles.markLeaf} viewBox='0 0 20 20' aria-hidden='true' focusable='false'>
+                <path d='M17 3C9 3 3 8 3 15v2c0-6 4-10 10-11-5 2-8 6-8 11 7 0 12-5 12-14z' fill='currentColor' />
+              </svg>
+              <span className={bookingStyles.markSignal} aria-hidden='true'>
+                <span />
+                <span />
+                <span />
+              </span>
+              <p className={bookingStyles.wordmark}>
+                {wordmarkFirst} <span className={bookingStyles.wordmarkRest}>{wordmarkRest}</span>
+              </p>
             </div>
-            <h3 className={bookingStyles.bookingTitle}>{copy.bookingTitle}</h3>
-            <p className={bookingStyles.subtitle}>{copy.subtitle}</p>
-            <div className={bookingStyles.metaRow}>
-              <span>{copy.location}</span>
-              <span>${copy.basePrice} per {copy.guestSingular}</span>
-            </div>
-          </header>
+            <p className={bookingStyles.brandKind}>{copy.kind}</p>
+          </div>
+          <h3 className={bookingStyles.bookingTitle}>{copy.bookingTitle}</h3>
+          <p className={bookingStyles.subtitle}>{copy.subtitle}</p>
+          <p className={bookingStyles.metaRow}>
+            <span>{copy.location}</span>
+            <span aria-hidden='true'>·</span>
+            <span>${copy.basePrice} per {copy.guestSingular}</span>
+          </p>
+        </header>
 
           {bookingState === 'reserved' ? (
             <div className={bookingStyles.statusBox}>
@@ -548,10 +474,11 @@ export default function SamePartsThreeBrandsDemo({
                         disabled={isFormBusy}
                         onClick={() => setTimeOpen((open) => !open)}
                       >
-                        <span>
-                          {activeSlot.time} · <span className={bookingStyles.timeDetail}>{activeSlot.detail}</span>
+                        <span className={bookingStyles.timeValue}>
+                          <span>{activeSlot.time}</span>
+                          <span className={bookingStyles.timeDetail}>{activeSlot.detail}</span>
                         </span>
-                        <span aria-hidden='true'>{timeOpen ? '▲' : '▼'}</span>
+                        <span className={bookingStyles.chevron} aria-hidden='true'>{timeOpen ? '▲' : '▼'}</span>
                       </button>
 
                       {timeOpen && (
@@ -670,6 +597,91 @@ export default function SamePartsThreeBrandsDemo({
               </div>
             </form>
           )}
+      </div>
+
+      <div className={styles.secondary}>
+        <div className={styles.secondaryHead}>
+          <div className={styles.controlGroup}>
+            <span className={styles.controlLabel} id={`${id}-state-label`}>
+              State
+            </span>
+            <Segmented
+              aria-labelledby={`${id}-state-label`}
+              value={bookingState}
+              onValueChange={(next) => handleStateChange(next as BookingState)}
+              className={styles.wrapSeg}
+            >
+              {BOOKING_STATES.map((stateKey) => (
+                <SegmentedOption key={stateKey} value={stateKey}>
+                  {BOOKING_STATE_LABELS[stateKey]}
+                </SegmentedOption>
+              ))}
+            </Segmented>
+          </div>
+          <Button variant='secondary' size='sm' onClick={handleReset} className={styles.resetBtn}>
+            Reset
+          </Button>
+        </div>
+
+        <div className={styles.controlGroup}>
+          <label className={styles.controlLabel} htmlFor={hexInputId}>
+            Brand color
+          </label>
+          <div className={styles.colorRow}>
+            <div className={styles.colorInputWrap}>
+              <input
+                id={colorPickerId}
+                type='color'
+                className={styles.colorPicker}
+                aria-label='Pick a brand color'
+                value={accent.fill}
+                onChange={(e) => applyRequestedColor(e.target.value)}
+              />
+              <input
+                id={hexInputId}
+                type='text'
+                className={styles.hexInput}
+                value={hexDraft}
+                onChange={(e) => handleHexInputChange(e.target.value)}
+                spellCheck={false}
+                inputMode='text'
+                aria-label='Brand color hex value'
+              />
+            </div>
+            <Segmented
+              aria-label='Brand color presets'
+              value={activePreset}
+              onValueChange={(next) => {
+                if (next === 'default') {
+                  setAccentOverride(null)
+                  setLastSafeAccent(null)
+                  setHexDraft(BRAND_TOKENS[brand].accent.fill.$value)
+                  announce(`Restored ${copy.name} default color.`)
+                } else {
+                  applyRequestedColor(next)
+                }
+              }}
+              className={styles.wrapSeg}
+            >
+              <SegmentedOption value='default'>Brand default</SegmentedOption>
+              {COLOR_SWATCHES.map((swatch) => (
+                <SegmentedOption key={swatch.hex} value={swatch.hex}>
+                  <span className={styles.presetLabel}>
+                    <span
+                      className={styles.swatchDot}
+                      style={{ backgroundColor: swatch.hex }}
+                      aria-hidden='true'
+                    />
+                    {swatch.label}
+                  </span>
+                </SegmentedOption>
+              ))}
+            </Segmented>
+          </div>
+          <div className={styles.contrastReport} data-rejected={accent.rejected ? 'true' : undefined}>
+            <p className={styles.contrastLine}>{accent.message}</p>
+            <p className={styles.contrastLine}>{accent.ringMessage}</p>
+          </div>
         </div>
       </div>
 

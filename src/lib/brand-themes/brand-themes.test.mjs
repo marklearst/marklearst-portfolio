@@ -152,6 +152,34 @@ describe('brand-themes WCAG 2.2 AA contrast audit across all three brands', () =
 
       // Target size invariant
       assert.equal(t.control.minHeight.$value, '44px')
+
+      // Field treatment: the field must be identifiable against the screen surface.
+      // A bordered or underlined field needs its border at 3:1. A filled field with no
+      // border needs its fill at 3:1. Text and placeholder inside the field need 4.5:1.
+      const surface = t.surface.card.$value
+      const f = t.field
+      const hasBorder = [f.sideWidth.$value, f.bottomWidth.$value].some((w) => parseFloat(w) > 0)
+      if (hasBorder) {
+        const borderRatio = contrastRatio(f.border.$value, surface)
+        assert.ok(borderRatio >= NON_TEXT_CONTRAST_FLOOR, brandId + ': field border ' + f.border.$value + ' on surface is ' + borderRatio.toFixed(2) + ':1')
+        const innerRatio = contrastRatio(f.border.$value, f.fill.$value)
+        assert.ok(innerRatio >= NON_TEXT_CONTRAST_FLOOR, brandId + ': field border against field fill is ' + innerRatio.toFixed(2) + ':1')
+      } else {
+        const fillRatio = contrastRatio(f.fill.$value, surface)
+        assert.ok(fillRatio >= NON_TEXT_CONTRAST_FLOOR, brandId + ': borderless field fill ' + f.fill.$value + ' on surface is ' + fillRatio.toFixed(2) + ':1')
+      }
+      for (const [name, bg] of [['fill', f.fill.$value], ['hover', f.hover.$value]]) {
+        for (const [inkName, ink] of [['primary', t.ink.primary.$value], ['placeholder', f.placeholder.$value], ['detail', f.detail.$value]]) {
+          const ratio = contrastRatio(ink, bg)
+          assert.ok(ratio >= TEXT_CONTRAST_FLOOR, brandId + ': ' + inkName + ' on field ' + name + ' is ' + ratio.toFixed(2) + ':1')
+        }
+      }
+      const errorEdge = contrastRatio(t.field.errorBorder.$value, surface)
+      assert.ok(errorEdge >= NON_TEXT_CONTRAST_FLOOR, brandId + ': error border on surface is ' + errorEdge.toFixed(2) + ':1')
+      if (!hasBorder) {
+        const errorOnFill = contrastRatio(t.field.errorBorder.$value, f.fill.$value)
+        assert.ok(errorOnFill >= NON_TEXT_CONTRAST_FLOOR, brandId + ': error underline on filled field is ' + errorOnFill.toFixed(2) + ':1')
+      }
     })
   }
 })

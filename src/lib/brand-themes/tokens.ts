@@ -108,7 +108,7 @@ export const BRAND_TOKENS: Record<BrandId, BrandTokenDocument> = {
 export const COLOR_SWATCHES = [
   { label: 'Bright yellow', hex: '#F5D547' },
   { label: 'Deep plum', hex: '#5B2373' },
-  { label: 'Unsafe mid-gray', hex: '#7A7A7A' },
+  { label: 'Mid gray', hex: '#7A7A7A' },
 ] as const
 
 export function buildDemoStyle(
@@ -167,6 +167,30 @@ export function buildDemoStyle(
     '--demo-space-field': t.space.field.$value,
     '--demo-space-control-x': t.space.controlX.$value,
     '--demo-control-min-height': t.control.minHeight.$value,
+    '--demo-wordmark-font': t.wordmark.font.$value,
+    '--demo-wordmark-size': t.wordmark.size.$value,
+    '--demo-wordmark-weight': String(t.wordmark.weight.$value),
+    '--demo-wordmark-tracking': t.wordmark.tracking.$value,
+    '--demo-wordmark-transform': t.wordmark.transform.$value,
+    '--demo-wordmark-style': t.wordmark.style.$value,
+    '--demo-wordmark-second-line': t.wordmark.secondLine.$value,
+    '--demo-wordmark-second-scale': t.wordmark.secondScale.$value,
+    '--demo-wordmark-second-tracking': t.wordmark.secondTracking.$value,
+    '--demo-mark-ferry': t.wordmark.markFerry.$value,
+    '--demo-mark-leaf': t.wordmark.markLeaf.$value,
+    '--demo-mark-signal': t.wordmark.markSignal.$value,
+    '--demo-wordmark-rule': t.wordmark.rule.$value,
+    '--demo-wordmark-rule-color': t.wordmark.ruleColor.$value,
+    '--demo-field-fill': t.field.fill.$value,
+    '--demo-field-hover': t.field.hover.$value,
+    '--demo-field-border': t.field.border.$value,
+    '--demo-field-placeholder': t.field.placeholder.$value,
+    '--demo-field-detail': t.field.detail.$value,
+    '--demo-field-error-border': t.field.errorBorder.$value,
+    '--demo-field-side-width': t.field.sideWidth.$value,
+    '--demo-field-bottom-width': t.field.bottomWidth.$value,
+    '--demo-field-radius': t.field.radius.$value,
+    '--demo-field-pad-x': t.field.padX.$value,
   }
 
   return { vars, accent }
