@@ -265,3 +265,307 @@
 .rule code {
   padding: 0 var(--space-1);
 }
+
+/* GlucoseIQ: metrics and distribution beside the last-24-hour trace. */
+.glucoseResult { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+
+.glucoseMetrics,
+.glucoseChart,
+.specimenStage {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-3);
+  background: var(--color-surface);
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+}
+
+.metricGrid > div { display: grid; gap: var(--space-1); min-width: 0; }
+.metricPrimary { grid-column: 1 / -1; }
+
+.metricGrid dt {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.metricGrid dt abbr { text-decoration: none; }
+
+.metricGrid dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-ui)/var(--leading-ui) var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.metricPrimary dd {
+  font-size: var(--text-subheading);
+  line-height: var(--leading-subheading);
+}
+
+.metricGrid dd span {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.distribution { display: grid; gap: var(--space-2); }
+
+.rangeBar {
+  display: flex;
+  height: var(--space-2);
+  overflow: clip;
+  border-radius: var(--radius-1);
+  background: var(--color-surface-raised);
+}
+
+.rangeBar span { display: block; height: 100%; }
+
+.rangeLegend {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.rangeLegend > div { display: flex; justify-content: space-between; gap: var(--space-3); }
+
+.rangeLegend dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink-secondary);
+}
+
+.rangeLegend i {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+}
+
+.rangeLegend dd {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.glucoseChart { margin: 0; }
+
+.chartLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.glucoseChart svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.glucoseChart svg text {
+  fill: var(--color-ink-muted);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* raw: SVG user units scale with the chart, so token lengths would not match the axis labels */
+/* raw: SVG user units, as above */
+.glucoseChart svg text { font-size: 12px; }
+/* raw: SVG user units, as above */
+.glucoseChart svg .chartAnnotation { font-size: 14px; }
+
+.targetZone { fill: var(--component-glucose-inRange); fill-opacity: .08; }
+.gridLine { stroke: var(--component-glucose-grid); }
+.glucoseChart svg .chartAnnotation { fill: var(--color-ink-secondary); font-family: var(--font-body); }
+
+.traceLine {
+  fill: none;
+  stroke: var(--component-glucose-trace);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sufficiency {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-3);
+  background: var(--color-surface);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.sufficiencyIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  color: var(--color-accent-success);
+  font-weight: var(--font-weight-medium);
+}
+
+.sufficiency[data-incomplete] .sufficiencyIcon { color: var(--semantic-color-status-warn); }
+.sufficiency[data-empty] .sufficiencyIcon { color: var(--color-ink-muted); }
+
+.sufficiencyText { display: grid; gap: var(--space-1); min-width: 0; color: var(--color-ink-secondary); }
+.sufficiencyText strong { color: var(--color-ink-primary); font-weight: var(--font-weight-medium); }
+
+.coverage {
+  display: grid;
+  justify-items: end;
+  margin-left: auto;
+  color: var(--color-ink-primary);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.coverage span { color: var(--color-ink-muted); font-weight: var(--font-weight-regular); white-space: nowrap; }
+
+/* Hailstorm: variant and state pickers, the specimen, and measured checks. */
+.hailstormControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* Four options each, two by two, so neither group leaves a lone button on a second row. */
+.hailstormControls .choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hailstormControls .choices button { padding-inline: var(--space-3); }
+
+.stateChoices { background: var(--color-surface); }
+
+.specimenStage { justify-items: start; }
+
+.specimenCanvas {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: calc(var(--space-16) + var(--space-10));
+  padding: var(--space-5);
+  border-radius: var(--radius-2);
+  background: var(--hs-surface);
+}
+
+/* Hailstorm Button geometry from button.tsx: h-8, px-4, text-xs, font-semibold, rounded-sm. */
+.hailstormButton {
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-8);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--radius-1);
+  background: var(--hs-bg);
+  color: var(--hs-fg);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale var(--duration-feedback) var(--ease-out);
+}
+
+.hailstormButton[data-underline] { text-decoration: underline; }
+.hailstormButton:not(:disabled):active { scale: .97; }
+.hailstormButton:disabled { cursor: not-allowed; }
+
+/* focus:ring-2 in the fork's classes. The previewed Focus state draws the same ring. */
+.hailstormButton[data-ring] { outline: 2px solid var(--hs-ring);
+  outline-offset: 0; }
+
+.hailstormButton:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: 4px;
+}
+
+.specimenHint {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.variantClasses {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--leading-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.checks li { display: grid; gap: var(--space-1); }
+
+.checkName { color: var(--color-ink-muted); }
+.checkName code,
+.checkValue code { font-family: var(--font-mono); color: var(--color-ink-secondary); }
+
+.checkValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-ink-secondary);
+}
+
+.checkValue strong { color: var(--color-ink-primary); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+
+.checkVerdict { color: var(--color-accent-success); font-weight: var(--font-weight-medium); }
+.checkVerdict[data-fail] { color: var(--color-accent-danger); }
+.checkVerdict[data-exempt] { color: var(--color-ink-muted); font-weight: var(--font-weight-regular); }
+
+/* raw: container queries cannot read tokens */
+@container (max-width: 560px) {
+  .glucoseResult { grid-template-columns: minmax(0, 1fr); }
+  .sufficiency { flex-wrap: wrap; }
+  .coverage { justify-items: start; margin-left: calc(var(--space-5) + var(--space-3)); text-align: left; }
+}
+
+:global([data-motion='reduced']) .hailstormButton:not(:disabled):active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .hailstormButton:not(:disabled):active { scale: none; }
+}
+
+/* Three samples stay on one row on phones instead of dropping the last one alone. */
+/* raw: container queries cannot read tokens */
+@container (max-width: 560px) {
+  .panel[data-glucose-scenario] .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .panel[data-glucose-scenario] .choices button { padding-inline: var(--space-2); }
+}
+
+/* Two 2x2 groups side by side get too narrow for "Secondary" on phones, so they stack. */
+/* raw: container queries cannot read tokens */
+@container (max-width: 560px) {
+  .hailstormControls { grid-template-columns: minmax(0, 1fr); }
+}
