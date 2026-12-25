@@ -27,6 +27,7 @@ export interface ReleaseInput {
  * release speed. Past an end, that end wins unless the throw is heading back.
  */
 export function releaseTarget({ position, velocity }: ReleaseInput): SheetEnd {
+  // excerpt:release-target-start
   if (position <= CLOSED && velocity <= SLOW_SPEED) return CLOSED
   if (position >= OPEN && velocity >= -SLOW_SPEED) return OPEN
 
@@ -36,6 +37,7 @@ export function releaseTarget({ position, velocity }: ReleaseInput): SheetEnd {
 
   const heading = position + velocity * THROW_LOOKAHEAD
   return heading >= 0.5 ? OPEN : CLOSED
+  // excerpt:release-target-end
 }
 
 /** Follows the pointer 1:1 inside the ends, and resists past them. */
@@ -49,24 +51,46 @@ function rubber(delta: number, limit: number) {
   return (1 - 1 / (delta / limit + 1)) * limit
 }
 
+/** A drag held still this long before release counts as slow. Input timing, not motion. */
+export const HOLD_STILL_MS = 100
+
 /** Pointer samples to pixels per second, using the last few moves. */
-export function pointerVelocity(samples: readonly { time: number; y: number }[]): number {
+export function pointerVelocity(
+  samples: readonly { time: number; y: number }[],
+  releasedAt = samples.at(-1)?.time ?? 0,
+): number {
   if (samples.length < 2) return 0
-  const first = samples[0]
   const last = samples[samples.length - 1]
+  if (releasedAt - last.time >= HOLD_STILL_MS) return 0
+  const first = samples[0]
   const elapsed = last.time - first.time
   if (elapsed <= 0) return 0
   return ((last.y - first.y) / elapsed) * 1000
 }
 
-export function interruptionLine(transitionSpeed: number, springSpeed: number): string {
-  const transition = Math.abs(transitionSpeed) < 8
-    ? 'speed fell to 0'
-    : `speed was ${Math.round(Math.abs(transitionSpeed))} px/s`
-  const spring = Math.abs(springSpeed) < 8
-    ? 'speed fell to 0'
-    : `kept ${Math.round(Math.abs(springSpeed))} px/s`
-  return `Transition: ${transition}. Spring: ${spring}.`
+export function directionWord(speedY: number): 'up' | 'down' | 'still' {
+  if (Math.abs(speedY) < 8) return 'still'
+  return speedY < 0 ? 'up' : 'down'
+}
+
+function speedPhrase(speedY: number) {
+  const direction = directionWord(speedY)
+  if (direction === 'still') return 'still'
+  return `${Math.round(Math.abs(speedY))} px/s ${direction}`
+}
+
+export function interruptionLine(
+  before: { transition: number; spring: number },
+  after: { transition: number; spring: number },
+): string {
+  const springTurned = Math.sign(before.spring) !== 0
+    && Math.sign(after.spring) !== 0
+    && Math.sign(after.spring) !== Math.sign(before.spring)
+  const springSlowed = Math.abs(after.spring) + 20 < Math.abs(before.spring)
+  let springAfter = speedPhrase(after.spring)
+  if (springTurned) springAfter = 'slowed and turned'
+  else if (springSlowed) springAfter = 'slowed'
+  return `Transition: ${speedPhrase(before.transition)}, then ${speedPhrase(after.transition)} one frame later. Spring: ${speedPhrase(before.spring)}, then ${springAfter}.`
 }
 
 export function excerptRegion(source: string, name: string): string {

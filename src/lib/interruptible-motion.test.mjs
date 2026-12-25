@@ -45,10 +45,30 @@ test('pointer velocity uses the last samples, in pixels per second', () => {
   assert.equal(speed, 800)
 })
 
-test('the interruption line names both speeds', () => {
+test('a drag held still for 100 ms or more counts as slow, even if the last samples were fast', () => {
+  const samples = [
+    { time: 0, y: 0 },
+    { time: 40, y: 48 },
+  ]
+  assert.equal(pointerVelocity(samples, 40), 1200)
+  assert.equal(pointerVelocity(samples, 140), 0)
+  assert.equal(releaseTarget({ position: 0.7, velocity: pointerVelocity(samples, 140) / 200 }), OPEN)
+})
+
+test('the interruption line compares speed just before and just after, with up and down', () => {
   assert.equal(
-    interruptionLine(0, 640),
-    'Transition: speed fell to 0. Spring: kept 640 px/s.',
+    interruptionLine(
+      { transition: -650, spring: -800 },
+      { transition: 2600, spring: -420 },
+    ),
+    'Transition: 650 px/s up, then 2600 px/s down one frame later. Spring: 800 px/s up, then slowed.',
+  )
+  assert.equal(
+    interruptionLine(
+      { transition: -650, spring: -800 },
+      { transition: 2600, spring: 180 },
+    ),
+    'Transition: 650 px/s up, then 2600 px/s down one frame later. Spring: 800 px/s up, then slowed and turned.',
   )
 })
 
