@@ -44,10 +44,14 @@
   min-width: 0;
 }
 
-.panel {
+.demo .panel {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
+  margin: 0;
+}
+
+.demo .caption {
   margin: 0;
 }
 
@@ -195,11 +199,21 @@
   display: block;
 }
 
+.sheetBody {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
 .lines {
-  gap: var(--space-1);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.line {
+  margin: 0;
 }
 
 .line,
@@ -213,6 +227,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+}
+
+.pauseToggle {
+  box-sizing: border-box;
+  min-width: calc(var(--space-12) * 2 + var(--space-4));
 }
 
 .controls {
