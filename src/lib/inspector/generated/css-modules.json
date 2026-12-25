@@ -1,0 +1,6456 @@
+{
+  "modules": [
+    {
+      "file": "src/app/system/page.module.css",
+      "name": "page",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "page_page__N6djz"
+        },
+        "container": {
+          "line": 2,
+          "ident": "page_container__YQ7g5"
+        },
+        "introduction": {
+          "line": 3,
+          "ident": "page_introduction__QQXOS"
+        },
+        "notes": {
+          "line": 6,
+          "ident": "page_notes__jdVae"
+        }
+      }
+    },
+    {
+      "file": "src/components/about/AboutLayout.module.css",
+      "name": "AboutLayout",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "AboutLayout_page____LpW"
+        },
+        "container": {
+          "line": 10,
+          "ident": "AboutLayout_container__7M5Ju"
+        },
+        "hero": {
+          "line": 15,
+          "ident": "AboutLayout_hero__YbAfx"
+        },
+        "tagline": {
+          "line": 19,
+          "ident": "AboutLayout_tagline__cWi56"
+        },
+        "title": {
+          "line": 25,
+          "ident": "AboutLayout_title__x5fnb"
+        },
+        "summary": {
+          "line": 34,
+          "ident": "AboutLayout_summary___x3FI"
+        },
+        "content": {
+          "line": 41,
+          "ident": "AboutLayout_content__t_0u9"
+        },
+        "about-intro": {
+          "line": 47,
+          "ident": "AboutLayout_about-intro__xopuw"
+        },
+        "about-detail-body": {
+          "line": 57,
+          "ident": "AboutLayout_about-detail-body__hVV0F"
+        },
+        "about-availability": {
+          "line": 64,
+          "ident": "AboutLayout_about-availability__sguR6"
+        },
+        "about-contact-actions": {
+          "line": 69,
+          "ident": "AboutLayout_about-contact-actions___zg6r"
+        },
+        "contactAction": {
+          "line": 76,
+          "ident": "AboutLayout_contactAction__kN_xE"
+        },
+        "about-contact-links": {
+          "line": 98,
+          "ident": "AboutLayout_about-contact-links__J52aQ"
+        },
+        "timeline-entries": {
+          "line": 115,
+          "ident": "AboutLayout_timeline-entries__FXeFK"
+        },
+        "timeline-entry": {
+          "line": 122,
+          "ident": "AboutLayout_timeline-entry__5vkDK"
+        },
+        "timeline-dot": {
+          "line": 127,
+          "ident": "AboutLayout_timeline-dot__k4vj7"
+        },
+        "timeline-content": {
+          "line": 131,
+          "ident": "AboutLayout_timeline-content__E63ii"
+        },
+        "timeline-year": {
+          "line": 138,
+          "ident": "AboutLayout_timeline-year__1Fb54"
+        },
+        "timeline-role": {
+          "line": 146,
+          "ident": "AboutLayout_timeline-role__ocIBh"
+        },
+        "timeline-description": {
+          "line": 151,
+          "ident": "AboutLayout_timeline-description__xpPwd"
+        },
+        "about-supporting": {
+          "line": 159,
+          "ident": "AboutLayout_about-supporting__5rjlu"
+        },
+        "about-skills": {
+          "line": 163,
+          "ident": "AboutLayout_about-skills__lOSKG"
+        },
+        "about-disclosure": {
+          "line": 187,
+          "ident": "AboutLayout_about-disclosure__V4FEB"
+        },
+        "about-detail-grid": {
+          "line": 195,
+          "ident": "AboutLayout_about-detail-grid__0ZK84"
+        },
+        "about-detail-grid-two": {
+          "line": 219,
+          "ident": "AboutLayout_about-detail-grid-two__FsHYO"
+        },
+        "timeline-subsection": {
+          "line": 300,
+          "ident": "AboutLayout_timeline-subsection__SBtfc"
+        }
+      }
+    },
+    {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "name": "ArtifactLayout",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "ArtifactLayout_page__qRK97"
+        },
+        "entryBody": {
+          "line": 10,
+          "ident": "ArtifactLayout_entryBody__81uDr"
+        },
+        "title": {
+          "line": 10,
+          "ident": "ArtifactLayout_title__Tx133"
+        },
+        "content": {
+          "line": 10,
+          "ident": "ArtifactLayout_content__AYD_R"
+        },
+        "container": {
+          "line": 14,
+          "ident": "ArtifactLayout_container__47xZI"
+        },
+        "index": {
+          "line": 19,
+          "ident": "ArtifactLayout_index__6fqAi"
+        },
+        "indexHeader": {
+          "line": 23,
+          "ident": "ArtifactLayout_indexHeader__KgGZu"
+        },
+        "entry": {
+          "line": 48,
+          "ident": "ArtifactLayout_entry__rLbWU"
+        },
+        "entryMeta": {
+          "line": 59,
+          "ident": "ArtifactLayout_entryMeta__JwNBD"
+        },
+        "pinned": {
+          "line": 69,
+          "ident": "ArtifactLayout_pinned__aLCNO"
+        },
+        "tags": {
+          "line": 107,
+          "ident": "ArtifactLayout_tags__oABM3"
+        },
+        "article": {
+          "line": 118,
+          "ident": "ArtifactLayout_article__ruDyN"
+        },
+        "backLink": {
+          "line": 122,
+          "ident": "ArtifactLayout_backLink__wb8xj"
+        },
+        "endNavigation": {
+          "line": 137,
+          "ident": "ArtifactLayout_endNavigation__GNpT4"
+        },
+        "articleMeta": {
+          "line": 151,
+          "ident": "ArtifactLayout_articleMeta__CuW4h"
+        },
+        "summary": {
+          "line": 171,
+          "ident": "ArtifactLayout_summary__SAgIW"
+        },
+        "outline": {
+          "line": 178,
+          "ident": "ArtifactLayout_outline__J_u_r"
+        },
+        "articleEnd": {
+          "line": 334,
+          "ident": "ArtifactLayout_articleEnd__DTGXm"
+        },
+        "share": {
+          "line": 355,
+          "ident": "ArtifactLayout_share__d_hUD"
+        }
+      }
+    },
+    {
+      "file": "src/components/artifacts/interactive/CodeExcerpt.module.css",
+      "name": "CodeExcerpt",
+      "classes": {
+        "excerpt": {
+          "line": 1,
+          "ident": "CodeExcerpt_excerpt___juFH"
+        },
+        "body": {
+          "line": 6,
+          "ident": "CodeExcerpt_body__YWOWJ"
+        }
+      }
+    },
+    {
+      "file": "src/components/artifacts/interactive/InteractiveArticle.module.css",
+      "name": "InteractiveArticle",
+      "classes": {
+        "shell": {
+          "line": 1,
+          "ident": "InteractiveArticle_shell__2wLFY"
+        },
+        "demo": {
+          "line": 7,
+          "ident": "InteractiveArticle_demo__bYpCH"
+        },
+        "explanation": {
+          "line": 11,
+          "ident": "InteractiveArticle_explanation__3NG8y"
+        }
+      }
+    },
+    {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "name": "ReviewQueueDemo",
+      "classes": {
+        "demo": {
+          "line": 1,
+          "ident": "ReviewQueueDemo_demo__vZfzi"
+        },
+        "header": {
+          "line": 12,
+          "ident": "ReviewQueueDemo_header__dru2x"
+        },
+        "title": {
+          "line": 20,
+          "ident": "ReviewQueueDemo_title__cjEQW"
+        },
+        "lede": {
+          "line": 26,
+          "ident": "ReviewQueueDemo_lede__1BRCQ"
+        },
+        "sample": {
+          "line": 27,
+          "ident": "ReviewQueueDemo_sample__1dBss"
+        },
+        "caption": {
+          "line": 28,
+          "ident": "ReviewQueueDemo_caption__Q9CnN"
+        },
+        "receipt": {
+          "line": 29,
+          "ident": "ReviewQueueDemo_receipt__6YuYw"
+        },
+        "source": {
+          "line": 30,
+          "ident": "ReviewQueueDemo_source__XCGCQ"
+        },
+        "liveCode": {
+          "line": 31,
+          "ident": "ReviewQueueDemo_liveCode__x84Ox"
+        },
+        "panel": {
+          "line": 32,
+          "ident": "ReviewQueueDemo_panel___ssDa"
+        },
+        "conditions": {
+          "line": 44,
+          "ident": "ReviewQueueDemo_conditions__Exx9e"
+        },
+        "toolbar": {
+          "line": 45,
+          "ident": "ReviewQueueDemo_toolbar__kv5yp"
+        },
+        "bulk": {
+          "line": 46,
+          "ident": "ReviewQueueDemo_bulk__BRln1"
+        },
+        "actions": {
+          "line": 47,
+          "ident": "ReviewQueueDemo_actions__hjteS"
+        },
+        "panelMeta": {
+          "line": 48,
+          "ident": "ReviewQueueDemo_panelMeta__7ZaC0"
+        },
+        "failSwitch": {
+          "line": 55,
+          "ident": "ReviewQueueDemo_failSwitch__8lyG2"
+        },
+        "field": {
+          "line": 56,
+          "ident": "ReviewQueueDemo_field__aSfFb"
+        },
+        "check": {
+          "line": 57,
+          "ident": "ReviewQueueDemo_check__5WvnV"
+        },
+        "workspace": {
+          "line": 94,
+          "ident": "ReviewQueueDemo_workspace__5N4pt"
+        },
+        "tableWrap": {
+          "line": 100,
+          "ident": "ReviewQueueDemo_tableWrap__pXgis"
+        },
+        "table": {
+          "line": 105,
+          "ident": "ReviewQueueDemo_table__WCOPk"
+        },
+        "merchant": {
+          "line": 140,
+          "ident": "ReviewQueueDemo_merchant__QRn_S"
+        },
+        "decision": {
+          "line": 159,
+          "ident": "ReviewQueueDemo_decision__xigxQ"
+        },
+        "empty": {
+          "line": 175,
+          "ident": "ReviewQueueDemo_empty__X7dwa"
+        },
+        "error": {
+          "line": 176,
+          "ident": "ReviewQueueDemo_error__YFhp4"
+        },
+        "edit": {
+          "line": 177,
+          "ident": "ReviewQueueDemo_edit__bODOB"
+        },
+        "needsPerson": {
+          "line": 194,
+          "ident": "ReviewQueueDemo_needsPerson__Bm_jG"
+        },
+        "stream": {
+          "line": 199,
+          "ident": "ReviewQueueDemo_stream__T4Rkq"
+        },
+        "live": {
+          "line": 211,
+          "ident": "ReviewQueueDemo_live__6uyX0"
+        },
+        "srOnly": {
+          "line": 219,
+          "ident": "ReviewQueueDemo_srOnly__JYRzg"
+        },
+        "mobileTools": {
+          "line": 231,
+          "ident": "ReviewQueueDemo_mobileTools__NNQbx"
+        },
+        "cellLabel": {
+          "line": 232,
+          "ident": "ReviewQueueDemo_cellLabel__ZumyK"
+        }
+      }
+    },
+    {
+      "file": "src/components/brand/Wordmark.module.css",
+      "name": "Wordmark",
+      "classes": {
+        "link": {
+          "line": 1,
+          "ident": "Wordmark_link__7OlCW"
+        },
+        "wordmark": {
+          "line": 17,
+          "ident": "Wordmark_wordmark__cEw9X"
+        },
+        "cell": {
+          "line": 23,
+          "ident": "Wordmark_cell__83FYk"
+        }
+      }
+    },
+    {
+      "file": "src/components/case-study/CaseStudyDetails.module.css",
+      "name": "CaseStudyDetails",
+      "classes": {
+        "details": {
+          "line": 1,
+          "ident": "CaseStudyDetails_details__Bgzth"
+        },
+        "content": {
+          "line": 6,
+          "ident": "CaseStudyDetails_content__B8kqS"
+        }
+      }
+    },
+    {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "name": "CaseStudyLayout",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "CaseStudyLayout_page__BqdcC"
+        },
+        "container": {
+          "line": 11,
+          "ident": "CaseStudyLayout_container__J8I1R"
+        },
+        "hero": {
+          "line": 16,
+          "ident": "CaseStudyLayout_hero__T4aAD"
+        },
+        "backLink": {
+          "line": 20,
+          "ident": "CaseStudyLayout_backLink__suFjt"
+        },
+        "title": {
+          "line": 38,
+          "ident": "CaseStudyLayout_title__vFzdJ"
+        },
+        "description": {
+          "line": 49,
+          "ident": "CaseStudyLayout_description__2IPpe"
+        },
+        "heroGrid": {
+          "line": 56,
+          "ident": "CaseStudyLayout_heroGrid__lVZCc"
+        },
+        "context": {
+          "line": 64,
+          "ident": "CaseStudyLayout_context__CzNB1"
+        },
+        "meta": {
+          "line": 68,
+          "ident": "CaseStudyLayout_meta___78xp"
+        },
+        "technologyDetails": {
+          "line": 86,
+          "ident": "CaseStudyLayout_technologyDetails___hPgt"
+        },
+        "technologies": {
+          "line": 96,
+          "ident": "CaseStudyLayout_technologies__KXhWw"
+        },
+        "links": {
+          "line": 110,
+          "ident": "CaseStudyLayout_links__jMZju"
+        },
+        "projectLink": {
+          "line": 117,
+          "ident": "CaseStudyLayout_projectLink__S32Yf"
+        },
+        "disabledLink": {
+          "line": 126,
+          "ident": "CaseStudyLayout_disabledLink__OnkVm"
+        },
+        "externalArrow": {
+          "line": 155,
+          "ident": "CaseStudyLayout_externalArrow__CW5YW"
+        },
+        "body": {
+          "line": 160,
+          "ident": "CaseStudyLayout_body__EyZnM"
+        },
+        "section": {
+          "line": 164,
+          "ident": "CaseStudyLayout_section__5pIUz"
+        },
+        "sectionHeading": {
+          "line": 169,
+          "ident": "CaseStudyLayout_sectionHeading__qhv8q"
+        },
+        "standaloneHeading": {
+          "line": 174,
+          "ident": "CaseStudyLayout_standaloneHeading__MRGqe"
+        },
+        "standaloneSection": {
+          "line": 187,
+          "ident": "CaseStudyLayout_standaloneSection__XY88L"
+        },
+        "impact": {
+          "line": 191,
+          "ident": "CaseStudyLayout_impact__ZbU9S"
+        },
+        "impactGrid": {
+          "line": 196,
+          "ident": "CaseStudyLayout_impactGrid__DeNvp"
+        },
+        "metric": {
+          "line": 203,
+          "ident": "CaseStudyLayout_metric__qtOav"
+        },
+        "metricDescription": {
+          "line": 210,
+          "ident": "CaseStudyLayout_metricDescription__zyGF5"
+        },
+        "factsTitle": {
+          "line": 216,
+          "ident": "CaseStudyLayout_factsTitle__5TgAO"
+        },
+        "contents": {
+          "line": 222,
+          "ident": "CaseStudyLayout_contents__U_3sC"
+        },
+        "endNavigation": {
+          "line": 245,
+          "ident": "CaseStudyLayout_endNavigation__7UgaB"
+        },
+        "spread": {
+          "line": 328,
+          "ident": "CaseStudyLayout_spread__t4l0M"
+        },
+        "opening": {
+          "line": 329,
+          "ident": "CaseStudyLayout_opening__UWNpr"
+        },
+        "plate": {
+          "line": 332,
+          "ident": "CaseStudyLayout_plate__5EC17"
+        },
+        "plateImage": {
+          "line": 333,
+          "ident": "CaseStudyLayout_plateImage__tL6gg"
+        }
+      }
+    },
+    {
+      "file": "src/components/content/CodeBlock.module.css",
+      "name": "CodeBlock",
+      "classes": {
+        "block": {
+          "line": 1,
+          "ident": "CodeBlock_block__zsvxy"
+        },
+        "header": {
+          "line": 9,
+          "ident": "CodeBlock_header__b3Db4"
+        },
+        "source": {
+          "line": 38,
+          "ident": "CodeBlock_source__K_DRG"
+        },
+        "status": {
+          "line": 48,
+          "ident": "CodeBlock_status__57enj"
+        }
+      }
+    },
+    {
+      "file": "src/components/content/Prose.module.css",
+      "name": "Prose",
+      "classes": {
+        "content": {
+          "line": 1,
+          "ident": "Prose_content__6yf2k"
+        },
+        "standaloneContent": {
+          "line": 2,
+          "ident": "Prose_standaloneContent__ju_M_"
+        },
+        "paragraph": {
+          "line": 3,
+          "ident": "Prose_paragraph__hSPU8"
+        },
+        "mutedText": {
+          "line": 4,
+          "ident": "Prose_mutedText__vuTsO"
+        },
+        "list": {
+          "line": 5,
+          "ident": "Prose_list__UK_Uw"
+        },
+        "subheading": {
+          "line": 115,
+          "ident": "Prose_subheading__L3fu2"
+        }
+      }
+    },
+    {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "name": "A11yScenarioDemo",
+      "classes": {
+        "demo": {
+          "line": 1,
+          "ident": "A11yScenarioDemo_demo__19eK1"
+        },
+        "header": {
+          "line": 20,
+          "ident": "A11yScenarioDemo_header__uatYL"
+        },
+        "product": {
+          "line": 29,
+          "ident": "A11yScenarioDemo_product___mc15"
+        },
+        "mode": {
+          "line": 35,
+          "ident": "A11yScenarioDemo_mode__tmf6B"
+        },
+        "scenarios": {
+          "line": 40,
+          "ident": "A11yScenarioDemo_scenarios__lChSc"
+        },
+        "panels": {
+          "line": 85,
+          "ident": "A11yScenarioDemo_panels__VRHhm"
+        },
+        "panel": {
+          "line": 89,
+          "ident": "A11yScenarioDemo_panel___Hnks"
+        },
+        "inspection": {
+          "line": 112,
+          "ident": "A11yScenarioDemo_inspection__qAR22"
+        },
+        "sectionHeading": {
+          "line": 116,
+          "ident": "A11yScenarioDemo_sectionHeading__o2_dg"
+        },
+        "evidence": {
+          "line": 134,
+          "ident": "A11yScenarioDemo_evidence__g53Li"
+        },
+        "audit": {
+          "line": 138,
+          "ident": "A11yScenarioDemo_audit__hWDQd"
+        },
+        "auditScope": {
+          "line": 165,
+          "ident": "A11yScenarioDemo_auditScope__bbXQW"
+        },
+        "contrast": {
+          "line": 174,
+          "ident": "A11yScenarioDemo_contrast__cdpH_"
+        },
+        "specimen": {
+          "line": 185,
+          "ident": "A11yScenarioDemo_specimen__OSdIi"
+        },
+        "contrastResult": {
+          "line": 197,
+          "ident": "A11yScenarioDemo_contrastResult__Rqgtj"
+        },
+        "contrastLabel": {
+          "line": 202,
+          "ident": "A11yScenarioDemo_contrastLabel__y_TX9"
+        },
+        "contrastVerdict": {
+          "line": 222,
+          "ident": "A11yScenarioDemo_contrastVerdict__Vqe7W"
+        },
+        "colors": {
+          "line": 227,
+          "ident": "A11yScenarioDemo_colors__U214w"
+        },
+        "record": {
+          "line": 256,
+          "ident": "A11yScenarioDemo_record__lRrHb"
+        },
+        "recordHeading": {
+          "line": 266,
+          "ident": "A11yScenarioDemo_recordHeading__1iWlv"
+        },
+        "readiness": {
+          "line": 279,
+          "ident": "A11yScenarioDemo_readiness__lK3Th"
+        },
+        "recordFields": {
+          "line": 288,
+          "ident": "A11yScenarioDemo_recordFields__0VADl"
+        },
+        "stale": {
+          "line": 317,
+          "ident": "A11yScenarioDemo_stale__9mckA"
+        },
+        "explanation": {
+          "line": 322,
+          "ident": "A11yScenarioDemo_explanation__laG5k"
+        },
+        "nextStep": {
+          "line": 329,
+          "ident": "A11yScenarioDemo_nextStep__vfJfj"
+        },
+        "footer": {
+          "line": 338,
+          "ident": "A11yScenarioDemo_footer__i7UUX"
+        },
+        "liveStatus": {
+          "line": 363,
+          "ident": "A11yScenarioDemo_liveStatus__Q5nKJ"
+        }
+      }
+    },
+    {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "name": "EvidenceGallery",
+      "classes": {
+        "gallery": {
+          "line": 1,
+          "ident": "EvidenceGallery_gallery__0lows"
+        },
+        "choices": {
+          "line": 6,
+          "ident": "EvidenceGallery_choices__hCCuF"
+        },
+        "feedback": {
+          "line": 34,
+          "ident": "EvidenceGallery_feedback__qSBbV"
+        },
+        "screenReaderOnly": {
+          "line": 75,
+          "ident": "EvidenceGallery_screenReaderOnly__e_hp_"
+        },
+        "stageFrame": {
+          "line": 87,
+          "ident": "EvidenceGallery_stageFrame__AWri0"
+        },
+        "stage": {
+          "line": 91,
+          "ident": "EvidenceGallery_stage__zdPY1"
+        },
+        "enlarge": {
+          "line": 116,
+          "ident": "EvidenceGallery_enlarge__CUli3"
+        },
+        "caption": {
+          "line": 132,
+          "ident": "EvidenceGallery_caption__xaRnU"
+        },
+        "viewerContext": {
+          "line": 147,
+          "ident": "EvidenceGallery_viewerContext__0E_z_"
+        },
+        "dialog": {
+          "line": 156,
+          "ident": "EvidenceGallery_dialog__LvvWE"
+        },
+        "viewer": {
+          "line": 173,
+          "ident": "EvidenceGallery_viewer__JuN9r"
+        },
+        "viewerHeader": {
+          "line": 200,
+          "ident": "EvidenceGallery_viewerHeader__Y_bQ7"
+        },
+        "viewerMedia": {
+          "line": 233,
+          "ident": "EvidenceGallery_viewerMedia__Ztlut"
+        },
+        "incoming": {
+          "line": 248,
+          "ident": "EvidenceGallery_incoming__R0eHz"
+        },
+        "outgoing": {
+          "line": 252,
+          "ident": "EvidenceGallery_outgoing__eHL3w"
+        },
+        "viewerFooter": {
+          "line": 280,
+          "ident": "EvidenceGallery_viewerFooter__ITd2K"
+        },
+        "controls": {
+          "line": 298,
+          "ident": "EvidenceGallery_controls__LgRFP"
+        }
+      }
+    },
+    {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "name": "PrimitreeGuardrailDemo",
+      "classes": {
+        "demo": {
+          "line": 1,
+          "ident": "PrimitreeGuardrailDemo_demo__5xlPR"
+        },
+        "header": {
+          "line": 18,
+          "ident": "PrimitreeGuardrailDemo_header__V1_hq"
+        },
+        "product": {
+          "line": 27,
+          "ident": "PrimitreeGuardrailDemo_product__YthZ_"
+        },
+        "mode": {
+          "line": 33,
+          "ident": "PrimitreeGuardrailDemo_mode__eLYUv"
+        },
+        "rule": {
+          "line": 38,
+          "ident": "PrimitreeGuardrailDemo_rule__tZZXJ"
+        },
+        "ruleLabel": {
+          "line": 49,
+          "ident": "PrimitreeGuardrailDemo_ruleLabel__gToGv"
+        },
+        "controls": {
+          "line": 83,
+          "ident": "PrimitreeGuardrailDemo_controls__hMzPX"
+        },
+        "inspect": {
+          "line": 127,
+          "ident": "PrimitreeGuardrailDemo_inspect__Z1puq"
+        },
+        "panels": {
+          "line": 132,
+          "ident": "PrimitreeGuardrailDemo_panels__Zl0yg"
+        },
+        "panel": {
+          "line": 136,
+          "ident": "PrimitreeGuardrailDemo_panel__W6aTf"
+        },
+        "source": {
+          "line": 156,
+          "ident": "PrimitreeGuardrailDemo_source__EgwpY"
+        },
+        "sourceTitle": {
+          "line": 162,
+          "ident": "PrimitreeGuardrailDemo_sourceTitle__oNYEF"
+        },
+        "tokenPath": {
+          "line": 178,
+          "ident": "PrimitreeGuardrailDemo_tokenPath__gv0Dd"
+        },
+        "tokenCode": {
+          "line": 212,
+          "ident": "PrimitreeGuardrailDemo_tokenCode__ymLIQ"
+        },
+        "trace": {
+          "line": 216,
+          "ident": "PrimitreeGuardrailDemo_trace__Yr3fw"
+        },
+        "traceLines": {
+          "line": 222,
+          "ident": "PrimitreeGuardrailDemo_traceLines__zUm7c"
+        },
+        "traceConnector": {
+          "line": 233,
+          "ident": "PrimitreeGuardrailDemo_traceConnector__xmj1b"
+        },
+        "traceNodes": {
+          "line": 238,
+          "ident": "PrimitreeGuardrailDemo_traceNodes__t1o8j"
+        },
+        "traceBase": {
+          "line": 271,
+          "ident": "PrimitreeGuardrailDemo_traceBase__gTWSo"
+        },
+        "traceColor": {
+          "line": 275,
+          "ident": "PrimitreeGuardrailDemo_traceColor__FozVM"
+        },
+        "result": {
+          "line": 288,
+          "ident": "PrimitreeGuardrailDemo_result__Q6b8U"
+        },
+        "command": {
+          "line": 298,
+          "ident": "PrimitreeGuardrailDemo_command__AB9tt"
+        },
+        "resultHeading": {
+          "line": 316,
+          "ident": "PrimitreeGuardrailDemo_resultHeading___PAcS"
+        },
+        "finding": {
+          "line": 328,
+          "ident": "PrimitreeGuardrailDemo_finding__xgvLi"
+        },
+        "consequence": {
+          "line": 355,
+          "ident": "PrimitreeGuardrailDemo_consequence__9qaIj"
+        },
+        "outputTitle": {
+          "line": 363,
+          "ident": "PrimitreeGuardrailDemo_outputTitle__dKlnh"
+        },
+        "compact": {
+          "line": 371,
+          "ident": "PrimitreeGuardrailDemo_compact__PCq69"
+        },
+        "cssOutput": {
+          "line": 375,
+          "ident": "PrimitreeGuardrailDemo_cssOutput__sJwiY"
+        },
+        "inspectBody": {
+          "line": 392,
+          "ident": "PrimitreeGuardrailDemo_inspectBody__CcFXq"
+        },
+        "inspectFile": {
+          "line": 410,
+          "ident": "PrimitreeGuardrailDemo_inspectFile__RP6Ov"
+        },
+        "separator": {
+          "line": 434,
+          "ident": "PrimitreeGuardrailDemo_separator__C_AZ7"
+        },
+        "footer": {
+          "line": 443,
+          "ident": "PrimitreeGuardrailDemo_footer__pV2Tv"
+        },
+        "liveStatus": {
+          "line": 467,
+          "ident": "PrimitreeGuardrailDemo_liveStatus__9Jzry"
+        },
+        "exitCode": {
+          "line": 597,
+          "ident": "PrimitreeGuardrailDemo_exitCode__XzWLM"
+        }
+      }
+    },
+    {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "name": "GlucoseDemo",
+      "classes": {
+        "demo": {
+          "line": 1,
+          "ident": "GlucoseDemo_demo__qLqbj"
+        },
+        "heading": {
+          "line": 13,
+          "ident": "GlucoseDemo_heading__U8Wez"
+        },
+        "headingLabel": {
+          "line": 22,
+          "ident": "GlucoseDemo_headingLabel__cQ_dn"
+        },
+        "synthetic": {
+          "line": 36,
+          "ident": "GlucoseDemo_synthetic__BSvdO"
+        },
+        "controls": {
+          "line": 47,
+          "ident": "GlucoseDemo_controls__0_VOU"
+        },
+        "report": {
+          "line": 83,
+          "ident": "GlucoseDemo_report__dxZP4"
+        },
+        "metrics": {
+          "line": 88,
+          "ident": "GlucoseDemo_metrics__2uZr9"
+        },
+        "primaryMetric": {
+          "line": 127,
+          "ident": "GlucoseDemo_primaryMetric__Mq6Mo"
+        },
+        "chart": {
+          "line": 132,
+          "ident": "GlucoseDemo_chart__etfnM"
+        },
+        "chartLabel": {
+          "line": 137,
+          "ident": "GlucoseDemo_chartLabel__zu4bW"
+        },
+        "distributionTitle": {
+          "line": 137,
+          "ident": "GlucoseDemo_distributionTitle__FXSXZ"
+        },
+        "inspectableChart": {
+          "line": 170,
+          "ident": "GlucoseDemo_inspectableChart__gK9AU"
+        },
+        "chartAnnotation": {
+          "line": 174,
+          "ident": "GlucoseDemo_chartAnnotation__64_y2"
+        },
+        "targetZone": {
+          "line": 180,
+          "ident": "GlucoseDemo_targetZone__1NzxL"
+        },
+        "gridLine": {
+          "line": 185,
+          "ident": "GlucoseDemo_gridLine__cfrVY"
+        },
+        "chartCursor": {
+          "line": 189,
+          "ident": "GlucoseDemo_chartCursor__Yajql"
+        },
+        "selectedReading": {
+          "line": 193,
+          "ident": "GlucoseDemo_selectedReading__5i0Kv"
+        },
+        "inspection": {
+          "line": 205,
+          "ident": "GlucoseDemo_inspection__GCKnb"
+        },
+        "inspectionHeading": {
+          "line": 209,
+          "ident": "GlucoseDemo_inspectionHeading__1KB_T"
+        },
+        "inspectionValue": {
+          "line": 224,
+          "ident": "GlucoseDemo_inspectionValue__7DU05"
+        },
+        "distribution": {
+          "line": 301,
+          "ident": "GlucoseDemo_distribution__C5GI8"
+        },
+        "rangeBar": {
+          "line": 314,
+          "ident": "GlucoseDemo_rangeBar__KK8rH"
+        },
+        "rangeLegend": {
+          "line": 328,
+          "ident": "GlucoseDemo_rangeLegend__LCBPH"
+        },
+        "status": {
+          "line": 371,
+          "ident": "GlucoseDemo_status__yzrvl"
+        },
+        "statusIcon": {
+          "line": 381,
+          "ident": "GlucoseDemo_statusIcon__Ucgm3"
+        },
+        "statusDetail": {
+          "line": 405,
+          "ident": "GlucoseDemo_statusDetail___Se4v"
+        },
+        "coverage": {
+          "line": 411,
+          "ident": "GlucoseDemo_coverage__wSf2R"
+        },
+        "reportBody": {
+          "line": 468,
+          "ident": "GlucoseDemo_reportBody__fUWRx"
+        },
+        "changed": {
+          "line": 505,
+          "ident": "GlucoseDemo_changed__dk9Eo"
+        },
+        "compact": {
+          "line": 509,
+          "ident": "GlucoseDemo_compact__X5vJt"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/A11yBand.module.css",
+      "name": "A11yBand",
+      "classes": {
+        "band": {
+          "line": 1,
+          "ident": "A11yBand_band__Fu1X4"
+        },
+        "container": {
+          "line": 7,
+          "ident": "A11yBand_container__w5Pvp"
+        },
+        "copy": {
+          "line": 16,
+          "ident": "A11yBand_copy__YCu3E"
+        },
+        "links": {
+          "line": 34,
+          "ident": "A11yBand_links__02_2e"
+        },
+        "link": {
+          "line": 40,
+          "ident": "A11yBand_link___HB87"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "name": "A11yReadinessPreview",
+      "classes": {
+        "demo": {
+          "line": 1,
+          "ident": "A11yReadinessPreview_demo__BvhSI"
+        },
+        "header": {
+          "line": 9,
+          "ident": "A11yReadinessPreview_header__TuYt8"
+        },
+        "intro": {
+          "line": 23,
+          "ident": "A11yReadinessPreview_intro__1BB0W"
+        },
+        "choices": {
+          "line": 30,
+          "ident": "A11yReadinessPreview_choices__3npai"
+        },
+        "panels": {
+          "line": 68,
+          "ident": "A11yReadinessPreview_panels__HqwaK"
+        },
+        "panel": {
+          "line": 72,
+          "ident": "A11yReadinessPreview_panel__7jmqA"
+        },
+        "evidence": {
+          "line": 85,
+          "ident": "A11yReadinessPreview_evidence__yxfBN"
+        },
+        "result": {
+          "line": 113,
+          "ident": "A11yReadinessPreview_result__8TV74"
+        },
+        "footer": {
+          "line": 147,
+          "ident": "A11yReadinessPreview_footer__xI8ke"
+        },
+        "status": {
+          "line": 153,
+          "ident": "A11yReadinessPreview_status__nydvj"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "name": "FeaturedWork",
+      "classes": {
+        "container": {
+          "line": 1,
+          "ident": "FeaturedWork_container__HtV8t"
+        },
+        "work": {
+          "line": 6,
+          "ident": "FeaturedWork_work__Z1_R2"
+        },
+        "sectionHeading": {
+          "line": 20,
+          "ident": "FeaturedWork_sectionHeading__Y7oKG"
+        },
+        "caseLink": {
+          "line": 36,
+          "ident": "FeaturedWork_caseLink__km15i"
+        },
+        "browser": {
+          "line": 48,
+          "ident": "FeaturedWork_browser__hSA2L"
+        },
+        "projectList": {
+          "line": 55,
+          "ident": "FeaturedWork_projectList__2XtmT"
+        },
+        "selectionClip": {
+          "line": 61,
+          "ident": "FeaturedWork_selectionClip__q9gzq"
+        },
+        "selectionSurface": {
+          "line": 69,
+          "ident": "FeaturedWork_selectionSurface__axuu_"
+        },
+        "projectChoice": {
+          "line": 76,
+          "ident": "FeaturedWork_projectChoice__31hgS"
+        },
+        "choiceText": {
+          "line": 102,
+          "ident": "FeaturedWork_choiceText__TCS_X"
+        },
+        "projectTitle": {
+          "line": 107,
+          "ident": "FeaturedWork_projectTitle__lq_2M"
+        },
+        "projectDiscipline": {
+          "line": 113,
+          "ident": "FeaturedWork_projectDiscipline__zwBwH"
+        },
+        "choiceArrow": {
+          "line": 118,
+          "ident": "FeaturedWork_choiceArrow__mjlgG"
+        },
+        "panels": {
+          "line": 136,
+          "ident": "FeaturedWork_panels__sgBZ5"
+        },
+        "panel": {
+          "line": 139,
+          "ident": "FeaturedWork_panel__ihqBH"
+        },
+        "figure": {
+          "line": 140,
+          "ident": "FeaturedWork_figure__6Zu7t"
+        },
+        "projectContent": {
+          "line": 141,
+          "ident": "FeaturedWork_projectContent__4iMZq"
+        },
+        "imageLink": {
+          "line": 142,
+          "ident": "FeaturedWork_imageLink__y02fq"
+        },
+        "revealHost": {
+          "line": 177,
+          "ident": "FeaturedWork_revealHost__eP9kL"
+        },
+        "imageViewport": {
+          "line": 178,
+          "ident": "FeaturedWork_imageViewport__F8peG"
+        },
+        "imageAction": {
+          "line": 181,
+          "ident": "FeaturedWork_imageAction__gBkeG"
+        },
+        "livePreview": {
+          "line": 184,
+          "ident": "FeaturedWork_livePreview__5wqhT"
+        },
+        "liveStage": {
+          "line": 215,
+          "ident": "FeaturedWork_liveStage__ubtXj"
+        },
+        "caption": {
+          "line": 263,
+          "ident": "FeaturedWork_caption__4h2W5"
+        },
+        "projectSummary": {
+          "line": 271,
+          "ident": "FeaturedWork_projectSummary__b5Jco"
+        },
+        "projectFoot": {
+          "line": 283,
+          "ident": "FeaturedWork_projectFoot__xfGIb"
+        },
+        "projectNote": {
+          "line": 292,
+          "ident": "FeaturedWork_projectNote__pcTt_"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/Hero.module.css",
+      "name": "Hero",
+      "classes": {
+        "hero": {
+          "line": 1,
+          "ident": "Hero_hero__MpeZv"
+        },
+        "container": {
+          "line": 6,
+          "ident": "Hero_container__EK8Tx"
+        },
+        "specimen": {
+          "line": 8,
+          "ident": "Hero_specimen__TlbCW"
+        },
+        "stage": {
+          "line": 9,
+          "ident": "Hero_stage__bOa_R"
+        },
+        "filterDefs": {
+          "line": 15,
+          "ident": "Hero_filterDefs__trLRQ"
+        },
+        "sheet": {
+          "line": 16,
+          "ident": "Hero_sheet__mCAfi"
+        },
+        "rendered": {
+          "line": 21,
+          "ident": "Hero_rendered__lCaV6"
+        },
+        "drawing": {
+          "line": 32,
+          "ident": "Hero_drawing__amvB6"
+        },
+        "name": {
+          "line": 35,
+          "ident": "Hero_name__mvVCF"
+        },
+        "word": {
+          "line": 40,
+          "ident": "Hero_word__n1V6h"
+        },
+        "guideRow": {
+          "line": 49,
+          "ident": "Hero_guideRow__n5HQn"
+        },
+        "titleStack": {
+          "line": 50,
+          "ident": "Hero_titleStack__YwMdw"
+        },
+        "first": {
+          "line": 52,
+          "ident": "Hero_first___cmRJ"
+        },
+        "tools": {
+          "line": 90,
+          "ident": "Hero_tools__o_kJf"
+        },
+        "xray": {
+          "line": 92,
+          "ident": "Hero_xray__M7qe9"
+        },
+        "guides": {
+          "line": 127,
+          "ident": "Hero_guides__ZzIKm"
+        },
+        "origin": {
+          "line": 129,
+          "ident": "Hero_origin__dq52L"
+        },
+        "rule": {
+          "line": 130,
+          "ident": "Hero_rule__JHEcv"
+        },
+        "ruleLabel": {
+          "line": 149,
+          "ident": "Hero_ruleLabel__Bpv6o"
+        },
+        "sourceNote": {
+          "line": 161,
+          "ident": "Hero_sourceNote__qbDdZ"
+        },
+        "seam": {
+          "line": 169,
+          "ident": "Hero_seam__f5WfW"
+        },
+        "scan": {
+          "line": 177,
+          "ident": "Hero_scan__6GXSZ"
+        },
+        "grip": {
+          "line": 192,
+          "ident": "Hero_grip__UIU6E"
+        },
+        "sliderTarget": {
+          "line": 209,
+          "ident": "Hero_sliderTarget__orYC2"
+        },
+        "legend": {
+          "line": 239,
+          "ident": "Hero_legend__5xSc0"
+        },
+        "actions": {
+          "line": 239,
+          "ident": "Hero_actions__JFz_9"
+        },
+        "flip": {
+          "line": 239,
+          "ident": "Hero_flip__lqChV"
+        },
+        "readout": {
+          "line": 239,
+          "ident": "Hero_readout__jc7NV"
+        },
+        "playback": {
+          "line": 248,
+          "ident": "Hero_playback__Q0sz2"
+        },
+        "splitIcon": {
+          "line": 257,
+          "ident": "Hero_splitIcon__0LFu5"
+        },
+        "scaleSummary": {
+          "line": 259,
+          "ident": "Hero_scaleSummary__yY01f"
+        },
+        "metricSummary": {
+          "line": 259,
+          "ident": "Hero_metricSummary__4RL1j"
+        },
+        "cssMetrics": {
+          "line": 259,
+          "ident": "Hero_cssMetrics__6_821"
+        },
+        "intro": {
+          "line": 262,
+          "ident": "Hero_intro__4BTzw"
+        },
+        "lead": {
+          "line": 263,
+          "ident": "Hero_lead__D7h5y"
+        },
+        "practice": {
+          "line": 270,
+          "ident": "Hero_practice__G9uFR"
+        },
+        "matchNote": {
+          "line": 275,
+          "ident": "Hero_matchNote__Ku0Fu"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "name": "HomeReviewCard",
+      "classes": {
+        "card": {
+          "line": 1,
+          "ident": "HomeReviewCard_card__VwBXM"
+        },
+        "header": {
+          "line": 28,
+          "ident": "HomeReviewCard_header__q7pV8"
+        },
+        "counter": {
+          "line": 37,
+          "ident": "HomeReviewCard_counter__zs2az"
+        },
+        "sample": {
+          "line": 45,
+          "ident": "HomeReviewCard_sample__J2XbA"
+        },
+        "receiptDate": {
+          "line": 46,
+          "ident": "HomeReviewCard_receiptDate__UN1jz"
+        },
+        "receiptLine": {
+          "line": 47,
+          "ident": "HomeReviewCard_receiptLine__MRf3b"
+        },
+        "receiptLineMarked": {
+          "line": 48,
+          "ident": "HomeReviewCard_receiptLineMarked__FSE0C"
+        },
+        "usedLabel": {
+          "line": 49,
+          "ident": "HomeReviewCard_usedLabel__FwBi3"
+        },
+        "confidence": {
+          "line": 50,
+          "ident": "HomeReviewCard_confidence__AVg2P"
+        },
+        "reason": {
+          "line": 51,
+          "ident": "HomeReviewCard_reason__nswIL"
+        },
+        "reading": {
+          "line": 52,
+          "ident": "HomeReviewCard_reading__eoyYk"
+        },
+        "progressState": {
+          "line": 53,
+          "ident": "HomeReviewCard_progressState__HgLb9"
+        },
+        "receiptDecision": {
+          "line": 54,
+          "ident": "HomeReviewCard_receiptDecision__Bluip"
+        },
+        "stage": {
+          "line": 69,
+          "ident": "HomeReviewCard_stage__a7Nz6"
+        },
+        "receipt": {
+          "line": 81,
+          "ident": "HomeReviewCard_receipt___nLP3"
+        },
+        "receiptHead": {
+          "line": 98,
+          "ident": "HomeReviewCard_receiptHead__UDaz6"
+        },
+        "receiptMerchant": {
+          "line": 107,
+          "ident": "HomeReviewCard_receiptMerchant__53dYj"
+        },
+        "receiptTotal": {
+          "line": 117,
+          "ident": "HomeReviewCard_receiptTotal__o_DiQ"
+        },
+        "needsPerson": {
+          "line": 118,
+          "ident": "HomeReviewCard_needsPerson__qdpda"
+        },
+        "progressMerchant": {
+          "line": 119,
+          "ident": "HomeReviewCard_progressMerchant__eo4fI"
+        },
+        "receiptAmount": {
+          "line": 125,
+          "ident": "HomeReviewCard_receiptAmount__Z9fce"
+        },
+        "receiptLines": {
+          "line": 131,
+          "ident": "HomeReviewCard_receiptLines__ySoT3"
+        },
+        "progress": {
+          "line": 132,
+          "ident": "HomeReviewCard_progress__C8DLh"
+        },
+        "finishedList": {
+          "line": 133,
+          "ident": "HomeReviewCard_finishedList__aVIIh"
+        },
+        "figure": {
+          "line": 148,
+          "ident": "HomeReviewCard_figure__DQt6t"
+        },
+        "suggestion": {
+          "line": 168,
+          "ident": "HomeReviewCard_suggestion__ndVu5"
+        },
+        "edit": {
+          "line": 169,
+          "ident": "HomeReviewCard_edit__3bpzg"
+        },
+        "finished": {
+          "line": 170,
+          "ident": "HomeReviewCard_finished__tf20U"
+        },
+        "finishedItem": {
+          "line": 172,
+          "ident": "HomeReviewCard_finishedItem__f3rcF"
+        },
+        "verdict": {
+          "line": 186,
+          "ident": "HomeReviewCard_verdict__1VVwB"
+        },
+        "category": {
+          "line": 218,
+          "ident": "HomeReviewCard_category__QXL6D"
+        },
+        "actions": {
+          "line": 237,
+          "ident": "HomeReviewCard_actions__XXCAa"
+        },
+        "editActions": {
+          "line": 238,
+          "ident": "HomeReviewCard_editActions__P4P3z"
+        },
+        "finishedActions": {
+          "line": 239,
+          "ident": "HomeReviewCard_finishedActions__ofRXe"
+        },
+        "undoSlot": {
+          "line": 263,
+          "ident": "HomeReviewCard_undoSlot__XkwEy"
+        },
+        "progressItem": {
+          "line": 278,
+          "ident": "HomeReviewCard_progressItem__MW7Pp"
+        },
+        "field": {
+          "line": 300,
+          "ident": "HomeReviewCard_field__z35ba"
+        },
+        "flight": {
+          "line": 362,
+          "ident": "HomeReviewCard_flight__3J6t2"
+        },
+        "live": {
+          "line": 370,
+          "ident": "HomeReviewCard_live__jhgBq"
+        },
+        "srOnly": {
+          "line": 371,
+          "ident": "HomeReviewCard_srOnly__zvcew"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "name": "ProjectAnnotations",
+      "classes": {
+        "study": {
+          "line": 1,
+          "ident": "ProjectAnnotations_study__Rzz1b"
+        },
+        "plate": {
+          "line": 2,
+          "ident": "ProjectAnnotations_plate__nJ0H6"
+        },
+        "art": {
+          "line": 14,
+          "ident": "ProjectAnnotations_art__9XE4T"
+        },
+        "glass": {
+          "line": 15,
+          "ident": "ProjectAnnotations_glass__IY75N"
+        },
+        "detail": {
+          "line": 16,
+          "ident": "ProjectAnnotations_detail__9GwGN"
+        },
+        "dimension": {
+          "line": 18,
+          "ident": "ProjectAnnotations_dimension__gIPmP"
+        },
+        "paper": {
+          "line": 28,
+          "ident": "ProjectAnnotations_paper__YbabV"
+        },
+        "rim": {
+          "line": 29,
+          "ident": "ProjectAnnotations_rim__QJBLr"
+        },
+        "sight": {
+          "line": 29,
+          "ident": "ProjectAnnotations_sight__bmvBI"
+        },
+        "grip": {
+          "line": 31,
+          "ident": "ProjectAnnotations_grip__BFegR"
+        },
+        "stops": {
+          "line": 48,
+          "ident": "ProjectAnnotations_stops__0DISA"
+        },
+        "note": {
+          "line": 72,
+          "ident": "ProjectAnnotations_note__0iBaJ"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "name": "ProjectReveal",
+      "classes": {
+        "reveal": {
+          "line": 3,
+          "ident": "ProjectReveal_reveal__FOw1O"
+        },
+        "stage": {
+          "line": 5,
+          "ident": "ProjectReveal_stage__P_p_A"
+        },
+        "overlay": {
+          "line": 12,
+          "ident": "ProjectReveal_overlay__Zz9_8"
+        },
+        "behind": {
+          "line": 21,
+          "ident": "ProjectReveal_behind__rCpNm"
+        },
+        "blueprint": {
+          "line": 31,
+          "ident": "ProjectReveal_blueprint__NG9fO"
+        },
+        "drawing": {
+          "line": 40,
+          "ident": "ProjectReveal_drawing__QId4x"
+        },
+        "maskKeep": {
+          "line": 53,
+          "ident": "ProjectReveal_maskKeep__QQs2P"
+        },
+        "maskCut": {
+          "line": 55,
+          "ident": "ProjectReveal_maskCut__Zbr9Z"
+        },
+        "stopPlain": {
+          "line": 57,
+          "ident": "ProjectReveal_stopPlain__gP2NG"
+        },
+        "leader": {
+          "line": 59,
+          "ident": "ProjectReveal_leader__fwTOs"
+        },
+        "glyph": {
+          "line": 67,
+          "ident": "ProjectReveal_glyph__Fp3UU"
+        },
+        "glyphStatus": {
+          "line": 81,
+          "ident": "ProjectReveal_glyphStatus__edbg9"
+        },
+        "glyphTime": {
+          "line": 82,
+          "ident": "ProjectReveal_glyphTime__ZqHTm"
+        },
+        "label": {
+          "line": 84,
+          "ident": "ProjectReveal_label__a5RLU"
+        },
+        "labelTime": {
+          "line": 92,
+          "ident": "ProjectReveal_labelTime__DJ4P3"
+        },
+        "labelStatus": {
+          "line": 92,
+          "ident": "ProjectReveal_labelStatus__PSFw_"
+        },
+        "labelProgress": {
+          "line": 93,
+          "ident": "ProjectReveal_labelProgress__JUkd3"
+        },
+        "labelSlider": {
+          "line": 94,
+          "ident": "ProjectReveal_labelSlider__rY1wv"
+        },
+        "leaderTime": {
+          "line": 100,
+          "ident": "ProjectReveal_leaderTime__gWU7t"
+        },
+        "leaderStatus": {
+          "line": 100,
+          "ident": "ProjectReveal_leaderStatus__7fQf4"
+        },
+        "leaderSlider": {
+          "line": 105,
+          "ident": "ProjectReveal_leaderSlider__iMx2O"
+        },
+        "leaderProgress": {
+          "line": 110,
+          "ident": "ProjectReveal_leaderProgress__7HvU2"
+        },
+        "seam": {
+          "line": 116,
+          "ident": "ProjectReveal_seam__nVDA6"
+        },
+        "grip": {
+          "line": 132,
+          "ident": "ProjectReveal_grip__uKOFX"
+        },
+        "sliderTarget": {
+          "line": 147,
+          "ident": "ProjectReveal_sliderTarget__Gci2j"
+        },
+        "scan": {
+          "line": 156,
+          "ident": "ProjectReveal_scan__Bllac"
+        },
+        "legend": {
+          "line": 179,
+          "ident": "ProjectReveal_legend__i8N1r"
+        },
+        "flip": {
+          "line": 188,
+          "ident": "ProjectReveal_flip__PYJTV"
+        },
+        "splitIcon": {
+          "line": 201,
+          "ident": "ProjectReveal_splitIcon__iv7j6"
+        },
+        "caption": {
+          "line": 203,
+          "ident": "ProjectReveal_caption__4IRTx"
+        },
+        "wideOnly": {
+          "line": 222,
+          "ident": "ProjectReveal_wideOnly__GdkPk"
+        },
+        "stopDetail": {
+          "line": 223,
+          "ident": "ProjectReveal_stopDetail__ZUWij"
+        }
+      }
+    },
+    {
+      "file": "src/components/home/Testimonials.module.css",
+      "name": "Testimonials",
+      "classes": {
+        "section": {
+          "line": 1,
+          "ident": "Testimonials_section__C3vCr"
+        },
+        "container": {
+          "line": 8,
+          "ident": "Testimonials_container__BiFY5"
+        },
+        "heading": {
+          "line": 13,
+          "ident": "Testimonials_heading___pDdD"
+        },
+        "quotes": {
+          "line": 20,
+          "ident": "Testimonials_quotes__qWhC_"
+        },
+        "quote": {
+          "line": 27,
+          "ident": "Testimonials_quote__3Wwkf"
+        },
+        "words": {
+          "line": 34,
+          "ident": "Testimonials_words__KGcKn"
+        },
+        "author": {
+          "line": 45,
+          "ident": "Testimonials_author__PMVaV"
+        },
+        "portrait": {
+          "line": 52,
+          "ident": "Testimonials_portrait__z_VOL"
+        },
+        "name": {
+          "line": 61,
+          "ident": "Testimonials_name__hsfvc"
+        },
+        "role": {
+          "line": 67,
+          "ident": "Testimonials_role__s33cw"
+        }
+      }
+    },
+    {
+      "file": "src/components/inspector/Inspector.module.css",
+      "name": "Inspector",
+      "classes": {
+        "figure": {
+          "line": 2,
+          "ident": "Inspector_figure__UZdI9"
+        },
+        "caption": {
+          "line": 8,
+          "ident": "Inspector_caption__zotAn"
+        },
+        "slot": {
+          "line": 24,
+          "ident": "Inspector_slot__Yq0e6"
+        },
+        "brandPreview": {
+          "line": 31,
+          "ident": "Inspector_brandPreview__N40SO"
+        },
+        "placeholder": {
+          "line": 35,
+          "ident": "Inspector_placeholder__NVdQp"
+        },
+        "dock": {
+          "line": 56,
+          "ident": "Inspector_dock__XUeYc"
+        },
+        "status": {
+          "line": 100,
+          "ident": "Inspector_status__qzqgw"
+        },
+        "statusLine": {
+          "line": 105,
+          "ident": "Inspector_statusLine__BD0Vh"
+        },
+        "command": {
+          "line": 113,
+          "ident": "Inspector_command__UAWJL"
+        },
+        "letters": {
+          "line": 118,
+          "ident": "Inspector_letters__zmGxj"
+        },
+        "verdict": {
+          "line": 128,
+          "ident": "Inspector_verdict__LBwVy"
+        },
+        "exit": {
+          "line": 135,
+          "ident": "Inspector_exit__kvamZ"
+        },
+        "findings": {
+          "line": 148,
+          "ident": "Inspector_findings__lNJJU"
+        },
+        "findingLine": {
+          "line": 152,
+          "ident": "Inspector_findingLine__QZuaD"
+        },
+        "meta": {
+          "line": 158,
+          "ident": "Inspector_meta__cmG4p"
+        },
+        "cross": {
+          "line": 170,
+          "ident": "Inspector_cross__HZ5F_"
+        },
+        "notice": {
+          "line": 174,
+          "ident": "Inspector_notice__7RTj0"
+        },
+        "body": {
+          "line": 186,
+          "ident": "Inspector_body__6LfYd"
+        },
+        "brandSpecimen": {
+          "line": 221,
+          "ident": "Inspector_brandSpecimen__Z8tWE"
+        },
+        "colorLink": {
+          "line": 231,
+          "ident": "Inspector_colorLink__a09A3"
+        },
+        "sourceLink": {
+          "line": 238,
+          "ident": "Inspector_sourceLink__259NS"
+        },
+        "buttonLink": {
+          "line": 239,
+          "ident": "Inspector_buttonLink__eYFGG"
+        },
+        "linkReadout": {
+          "line": 268,
+          "ident": "Inspector_linkReadout__EvaDt"
+        },
+        "proof": {
+          "line": 282,
+          "ident": "Inspector_proof__DUw9d"
+        },
+        "actions": {
+          "line": 296,
+          "ident": "Inspector_actions__RrNMd"
+        },
+        "brandControl": {
+          "line": 298,
+          "ident": "Inspector_brandControl__U2aw6"
+        },
+        "brandRange": {
+          "line": 305,
+          "ident": "Inspector_brandRange__cVM53"
+        },
+        "brandReset": {
+          "line": 315,
+          "ident": "Inspector_brandReset__isMEQ"
+        },
+        "brandHelp": {
+          "line": 335,
+          "ident": "Inspector_brandHelp__RXyaZ"
+        },
+        "title": {
+          "line": 341,
+          "ident": "Inspector_title__JXvT6"
+        },
+        "selectionHeader": {
+          "line": 351,
+          "ident": "Inspector_selectionHeader__ZuGhi"
+        },
+        "source": {
+          "line": 359,
+          "ident": "Inspector_source__C3_dE"
+        },
+        "context": {
+          "line": 360,
+          "ident": "Inspector_context__V0K65"
+        },
+        "edit": {
+          "line": 379,
+          "ident": "Inspector_edit__tNtga"
+        },
+        "editLabel": {
+          "line": 385,
+          "ident": "Inspector_editLabel__hiPAz"
+        },
+        "stepper": {
+          "line": 389,
+          "ident": "Inspector_stepper__TqeX8"
+        },
+        "step": {
+          "line": 396,
+          "ident": "Inspector_step__SU5dT"
+        },
+        "editValue": {
+          "line": 413,
+          "ident": "Inspector_editValue__FWhEw"
+        },
+        "was": {
+          "line": 424,
+          "ident": "Inspector_was__AxGIo"
+        },
+        "changeBar": {
+          "line": 433,
+          "ident": "Inspector_changeBar__w9NHq"
+        },
+        "component": {
+          "line": 444,
+          "ident": "Inspector_component__xMuwT"
+        },
+        "componentJsx": {
+          "line": 455,
+          "ident": "Inspector_componentJsx__KdZH1"
+        },
+        "props": {
+          "line": 460,
+          "ident": "Inspector_props__BvGQ9"
+        },
+        "pin": {
+          "line": 482,
+          "ident": "Inspector_pin__uRkNk"
+        },
+        "close": {
+          "line": 499,
+          "ident": "Inspector_close__tccD1"
+        },
+        "callout": {
+          "line": 521,
+          "ident": "Inspector_callout__m_sQ8"
+        },
+        "property": {
+          "line": 539,
+          "ident": "Inspector_property__JO6mS"
+        },
+        "propertyName": {
+          "line": 543,
+          "ident": "Inspector_propertyName__yBe17"
+        },
+        "note": {
+          "line": 552,
+          "ident": "Inspector_note__B8fCF"
+        },
+        "where": {
+          "line": 558,
+          "ident": "Inspector_where__7N7SX"
+        },
+        "hint": {
+          "line": 559,
+          "ident": "Inspector_hint__stX5y"
+        },
+        "keys": {
+          "line": 565,
+          "ident": "Inspector_keys__ZJ8_G"
+        },
+        "builtLight": {
+          "line": 577,
+          "ident": "Inspector_builtLight__a9_C2"
+        },
+        "chain": {
+          "line": 586,
+          "ident": "Inspector_chain__K5sXy"
+        },
+        "severed": {
+          "line": 609,
+          "ident": "Inspector_severed__hYJ6X"
+        },
+        "severedNote": {
+          "line": 622,
+          "ident": "Inspector_severedNote__Vj4Rb"
+        },
+        "debris": {
+          "line": 630,
+          "ident": "Inspector_debris__HA2Dc"
+        },
+        "piece": {
+          "line": 637,
+          "ident": "Inspector_piece__hESLc"
+        },
+        "row": {
+          "line": 675,
+          "ident": "Inspector_row__YGgv7"
+        },
+        "propagationNode": {
+          "line": 687,
+          "ident": "Inspector_propagationNode__VNTjI"
+        },
+        "token": {
+          "line": 713,
+          "ident": "Inspector_token__cbHxG"
+        },
+        "propagationLink": {
+          "line": 738,
+          "ident": "Inspector_propagationLink__9womm"
+        },
+        "layer": {
+          "line": 760,
+          "ident": "Inspector_layer__xbrhq"
+        },
+        "valueMain": {
+          "line": 765,
+          "ident": "Inspector_valueMain__lP9KE"
+        },
+        "finding": {
+          "line": 773,
+          "ident": "Inspector_finding__3Fy_V"
+        },
+        "swatch": {
+          "line": 779,
+          "ident": "Inspector_swatch__clBQg"
+        },
+        "value": {
+          "line": 789,
+          "ident": "Inspector_value__EeYo6"
+        },
+        "literal": {
+          "line": 793,
+          "ident": "Inspector_literal__cPn_X"
+        },
+        "contrast": {
+          "line": 797,
+          "ident": "Inspector_contrast__er8dE"
+        },
+        "durationBar": {
+          "line": 808,
+          "ident": "Inspector_durationBar__Oso4d"
+        },
+        "curve": {
+          "line": 825,
+          "ident": "Inspector_curve__1mlw4"
+        },
+        "curveMarker": {
+          "line": 837,
+          "ident": "Inspector_curveMarker__rJz5C"
+        },
+        "footer": {
+          "line": 926,
+          "ident": "Inspector_footer__s__Wz"
+        },
+        "hueRow": {
+          "line": 948,
+          "ident": "Inspector_hueRow__OrkVA"
+        },
+        "hue": {
+          "line": 955,
+          "ident": "Inspector_hue__NBXgO"
+        },
+        "color": {
+          "line": 959,
+          "ident": "Inspector_color__dAS8W"
+        },
+        "chip": {
+          "line": 965,
+          "ident": "Inspector_chip__XYkdP"
+        },
+        "textButton": {
+          "line": 975,
+          "ident": "Inspector_textButton__Qkx_3"
+        },
+        "motionRow": {
+          "line": 991,
+          "ident": "Inspector_motionRow___GAf1"
+        },
+        "motionLabel": {
+          "line": 998,
+          "ident": "Inspector_motionLabel__NF14N"
+        },
+        "readout": {
+          "line": 1002,
+          "ident": "Inspector_readout__Kwazq"
+        },
+        "buildLine": {
+          "line": 1011,
+          "ident": "Inspector_buildLine__631JV"
+        },
+        "inspectHere": {
+          "line": 1038,
+          "ident": "Inspector_inspectHere__2yt59"
+        },
+        "traceBack": {
+          "line": 1053,
+          "ident": "Inspector_traceBack__ZXjlh"
+        },
+        "toggle": {
+          "line": 1065,
+          "ident": "Inspector_toggle__CQjfQ"
+        },
+        "toggleIcon": {
+          "line": 1084,
+          "ident": "Inspector_toggleIcon__d37vM"
+        },
+        "retryLabel": {
+          "line": 1106,
+          "ident": "Inspector_retryLabel__Z7ooq"
+        },
+        "overlay": {
+          "line": 1112,
+          "ident": "Inspector_overlay__vgbm9"
+        },
+        "live": {
+          "line": 1189,
+          "ident": "Inspector_live__fs76F"
+        },
+        "srOnly": {
+          "line": 1190,
+          "ident": "Inspector_srOnly__Fh16g"
+        }
+      }
+    },
+    {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "name": "InspectorTrace",
+      "classes": {
+        "reader": {
+          "line": 1,
+          "ident": "InspectorTrace_reader__mVC6W"
+        },
+        "top": {
+          "line": 15,
+          "ident": "InspectorTrace_top__TPqmK"
+        },
+        "path": {
+          "line": 16,
+          "ident": "InspectorTrace_path__XcHYZ"
+        },
+        "empty": {
+          "line": 16,
+          "ident": "InspectorTrace_empty__vWWhC"
+        },
+        "prompt": {
+          "line": 20,
+          "ident": "InspectorTrace_prompt__lXm7J"
+        },
+        "why": {
+          "line": 21,
+          "ident": "InspectorTrace_why__fpmrQ"
+        },
+        "value": {
+          "line": 43,
+          "ident": "InspectorTrace_value__4Rq2o"
+        },
+        "more": {
+          "line": 49,
+          "ident": "InspectorTrace_more__zwZTl"
+        },
+        "srOnly": {
+          "line": 51,
+          "ident": "InspectorTrace_srOnly__QwAhG"
+        }
+      }
+    },
+    {
+      "file": "src/components/match/MatchPage.module.css",
+      "name": "MatchPage",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "MatchPage_page__4NEAy"
+        },
+        "container": {
+          "line": 8,
+          "ident": "MatchPage_container__KSp8D"
+        },
+        "header": {
+          "line": 14,
+          "ident": "MatchPage_header__JoLKl"
+        },
+        "copy": {
+          "line": 29,
+          "ident": "MatchPage_copy__xfTEh"
+        },
+        "notice": {
+          "line": 30,
+          "ident": "MatchPage_notice__d7Ua8"
+        },
+        "summary": {
+          "line": 36,
+          "ident": "MatchPage_summary__IstX0"
+        },
+        "layout": {
+          "line": 42,
+          "ident": "MatchPage_layout__CYrFj"
+        },
+        "form": {
+          "line": 43,
+          "ident": "MatchPage_form__X4_yZ"
+        },
+        "stack": {
+          "line": 44,
+          "ident": "MatchPage_stack__wraL9"
+        },
+        "results": {
+          "line": 45,
+          "ident": "MatchPage_results__79Okt"
+        },
+        "events": {
+          "line": 46,
+          "ident": "MatchPage_events__rWt4C"
+        },
+        "choice": {
+          "line": 52,
+          "ident": "MatchPage_choice__WZfuu"
+        },
+        "actions": {
+          "line": 74,
+          "ident": "MatchPage_actions__63PWz"
+        },
+        "score": {
+          "line": 80,
+          "ident": "MatchPage_score__Pex08"
+        },
+        "requirement": {
+          "line": 81,
+          "ident": "MatchPage_requirement__KTwQ4"
+        },
+        "group": {
+          "line": 82,
+          "ident": "MatchPage_group__ozFez"
+        },
+        "groupTitle": {
+          "line": 90,
+          "ident": "MatchPage_groupTitle__4YXb3"
+        },
+        "result": {
+          "line": 96,
+          "ident": "MatchPage_result__tIAgm"
+        },
+        "split": {
+          "line": 102,
+          "ident": "MatchPage_split__aytVI"
+        },
+        "work": {
+          "line": 103,
+          "ident": "MatchPage_work__QcENp"
+        },
+        "row": {
+          "line": 104,
+          "ident": "MatchPage_row__TJGH_"
+        },
+        "rowText": {
+          "line": 105,
+          "ident": "MatchPage_rowText__87uHa"
+        },
+        "splitBar": {
+          "line": 111,
+          "ident": "MatchPage_splitBar__P_ZWt"
+        },
+        "splitShown": {
+          "line": 117,
+          "ident": "MatchPage_splitShown__1Yddi"
+        },
+        "splitPartial": {
+          "line": 118,
+          "ident": "MatchPage_splitPartial__m_S0V"
+        },
+        "splitMissing": {
+          "line": 119,
+          "ident": "MatchPage_splitMissing__r62l0"
+        },
+        "rowMeta": {
+          "line": 144,
+          "ident": "MatchPage_rowMeta__DzFMB"
+        },
+        "reason": {
+          "line": 152,
+          "ident": "MatchPage_reason__Hhuhe"
+        },
+        "reqText": {
+          "line": 158,
+          "ident": "MatchPage_reqText__3IauO"
+        },
+        "srOnly": {
+          "line": 164,
+          "ident": "MatchPage_srOnly___cT2y"
+        },
+        "importance": {
+          "line": 172,
+          "ident": "MatchPage_importance__hmHjQ"
+        },
+        "nice": {
+          "line": 192,
+          "ident": "MatchPage_nice__ExmLm"
+        },
+        "more": {
+          "line": 207,
+          "ident": "MatchPage_more__ubcOo"
+        },
+        "percent": {
+          "line": 223,
+          "ident": "MatchPage_percent__unoUv"
+        },
+        "potential": {
+          "line": 228,
+          "ident": "MatchPage_potential__kp1x8"
+        },
+        "percentValue": {
+          "line": 234,
+          "ident": "MatchPage_percentValue__u3Qlq"
+        },
+        "kind": {
+          "line": 238,
+          "ident": "MatchPage_kind__M_IwC"
+        },
+        "link": {
+          "line": 244,
+          "ident": "MatchPage_link__mUaeN"
+        },
+        "code": {
+          "line": 265,
+          "ident": "MatchPage_code__BAyJd"
+        },
+        "statusLine": {
+          "line": 323,
+          "ident": "MatchPage_statusLine__SkCc4"
+        }
+      }
+    },
+    {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "name": "ChapterNav",
+      "classes": {
+        "slot": {
+          "line": 1,
+          "ident": "ChapterNav_slot__a39iI"
+        },
+        "menu": {
+          "line": 2,
+          "ident": "ChapterNav_menu__kQ7CT"
+        },
+        "count": {
+          "line": 21,
+          "ident": "ChapterNav_count__2euq4"
+        },
+        "ticks": {
+          "line": 22,
+          "ident": "ChapterNav_ticks___QuT5"
+        },
+        "current": {
+          "line": 29,
+          "ident": "ChapterNav_current__NVWG8"
+        },
+        "context": {
+          "line": 40,
+          "ident": "ChapterNav_context__24sek"
+        }
+      }
+    },
+    {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "name": "PrimaryNav",
+      "classes": {
+        "bar": {
+          "line": 2,
+          "ident": "PrimaryNav_bar__hw570"
+        },
+        "nav": {
+          "line": 12,
+          "ident": "PrimaryNav_nav__Jm1mz"
+        },
+        "actions": {
+          "line": 23,
+          "ident": "PrimaryNav_actions__Wx0PF"
+        },
+        "mask": {
+          "line": 59,
+          "ident": "PrimaryNav_mask___rGyv"
+        },
+        "link": {
+          "line": 62,
+          "ident": "PrimaryNav_link__F8s9M"
+        }
+      }
+    },
+    {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "name": "RelatedNavigation",
+      "classes": {
+        "navigation": {
+          "line": 1,
+          "ident": "RelatedNavigation_navigation__BQpk_"
+        },
+        "link": {
+          "line": 12,
+          "ident": "RelatedNavigation_link__NFtH5"
+        },
+        "next": {
+          "line": 30,
+          "ident": "RelatedNavigation_next__1v9ND"
+        },
+        "direction": {
+          "line": 35,
+          "ident": "RelatedNavigation_direction__5Afai"
+        },
+        "arrow": {
+          "line": 47,
+          "ident": "RelatedNavigation_arrow__88ve4"
+        },
+        "arrowBack": {
+          "line": 67,
+          "ident": "RelatedNavigation_arrowBack__duIRy"
+        },
+        "title": {
+          "line": 72,
+          "ident": "RelatedNavigation_title__RdN8I"
+        },
+        "arrowFront": {
+          "line": 108,
+          "ident": "RelatedNavigation_arrowFront__Kl3uw"
+        }
+      }
+    },
+    {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "name": "PrivacyPage",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "PrivacyPage_page__N19AP"
+        },
+        "container": {
+          "line": 7,
+          "ident": "PrivacyPage_container__lR0yp"
+        },
+        "backLink": {
+          "line": 13,
+          "ident": "PrivacyPage_backLink__ka_TI"
+        },
+        "header": {
+          "line": 29,
+          "ident": "PrivacyPage_header__9Luxf"
+        },
+        "content": {
+          "line": 44,
+          "ident": "PrivacyPage_content__kBCTq"
+        },
+        "control": {
+          "line": 93,
+          "ident": "PrivacyPage_control__58QTA"
+        }
+      }
+    },
+    {
+      "file": "src/components/shell/Footer.module.css",
+      "name": "Footer",
+      "classes": {
+        "footer": {
+          "line": 1,
+          "ident": "Footer_footer__4T_oq"
+        },
+        "container": {
+          "line": 8,
+          "ident": "Footer_container__ksGHR"
+        },
+        "main": {
+          "line": 13,
+          "ident": "Footer_main__jBxka"
+        },
+        "contactHeading": {
+          "line": 22,
+          "ident": "Footer_contactHeading__bXD3h"
+        },
+        "availability": {
+          "line": 44,
+          "ident": "Footer_availability___JmDf"
+        },
+        "socialLinks": {
+          "line": 50,
+          "ident": "Footer_socialLinks___bk2N"
+        },
+        "socialLink": {
+          "line": 56,
+          "ident": "Footer_socialLink__7p5Bz"
+        },
+        "icon": {
+          "line": 65,
+          "ident": "Footer_icon__8bgwo"
+        },
+        "bottom": {
+          "line": 75,
+          "ident": "Footer_bottom__k0S83"
+        },
+        "copyright": {
+          "line": 85,
+          "ident": "Footer_copyright__2zgn2"
+        },
+        "preferences": {
+          "line": 90,
+          "ident": "Footer_preferences__W8BnF"
+        },
+        "controls": {
+          "line": 100,
+          "ident": "Footer_controls__opLEl"
+        }
+      }
+    },
+    {
+      "file": "src/components/shell/NotFound.module.css",
+      "name": "NotFound",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "NotFound_page__k6u6_"
+        },
+        "container": {
+          "line": 7,
+          "ident": "NotFound_container__GkYjX"
+        },
+        "status": {
+          "line": 14,
+          "ident": "NotFound_status__mZllX"
+        },
+        "code": {
+          "line": 38,
+          "ident": "NotFound_code__DKve3"
+        },
+        "title": {
+          "line": 46,
+          "ident": "NotFound_title__3zYdC"
+        },
+        "lead": {
+          "line": 54,
+          "ident": "NotFound_lead__u1CCI"
+        },
+        "chain": {
+          "line": 62,
+          "ident": "NotFound_chain__2x5ph"
+        },
+        "actions": {
+          "line": 125,
+          "ident": "NotFound_actions__qzTkb"
+        },
+        "link": {
+          "line": 132,
+          "ident": "NotFound_link__4uqCH"
+        }
+      }
+    },
+    {
+      "file": "src/components/shell/SiteHeader.module.css",
+      "name": "SiteHeader",
+      "classes": {
+        "header": {
+          "line": 1,
+          "ident": "SiteHeader_header__kYyAy"
+        },
+        "inner": {
+          "line": 24,
+          "ident": "SiteHeader_inner__Re6u4"
+        },
+        "controls": {
+          "line": 35,
+          "ident": "SiteHeader_controls__ZHG65"
+        }
+      }
+    },
+    {
+      "file": "src/components/shell/ThemeControl.module.css",
+      "name": "ThemeControl",
+      "classes": {
+        "control": {
+          "line": 1,
+          "ident": "ThemeControl_control__s13SC"
+        },
+        "options": {
+          "line": 10,
+          "ident": "ThemeControl_options__FLGF3"
+        },
+        "option": {
+          "line": 14,
+          "ident": "ThemeControl_option__jpdA4"
+        }
+      }
+    },
+    {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "name": "MotionBench",
+      "classes": {
+        "section": {
+          "line": 1,
+          "ident": "MotionBench_section__cATAZ"
+        },
+        "heading": {
+          "line": 2,
+          "ident": "MotionBench_heading__gG28E"
+        },
+        "bench": {
+          "line": 5,
+          "ident": "MotionBench_bench__il1UN"
+        },
+        "toolbar": {
+          "line": 6,
+          "ident": "MotionBench_toolbar__aLeek"
+        },
+        "context": {
+          "line": 7,
+          "ident": "MotionBench_context__i1Vo_"
+        },
+        "option": {
+          "line": 8,
+          "ident": "MotionBench_option__nx__d"
+        },
+        "study": {
+          "line": 9,
+          "ident": "MotionBench_study__y2y2P"
+        },
+        "plot": {
+          "line": 10,
+          "ident": "MotionBench_plot__u136w"
+        },
+        "axes": {
+          "line": 13,
+          "ident": "MotionBench_axes__Oo0uq"
+        },
+        "reference": {
+          "line": 14,
+          "ident": "MotionBench_reference__yCevq"
+        },
+        "curve": {
+          "line": 15,
+          "ident": "MotionBench_curve__jlTxk"
+        },
+        "probe": {
+          "line": 16,
+          "ident": "MotionBench_probe__wyno4"
+        },
+        "progressLabel": {
+          "line": 17,
+          "ident": "MotionBench_progressLabel__VhQqR"
+        },
+        "timeLabel": {
+          "line": 17,
+          "ident": "MotionBench_timeLabel__6ZMNF"
+        },
+        "playback": {
+          "line": 20,
+          "ident": "MotionBench_playback__ELZtO"
+        },
+        "duration": {
+          "line": 21,
+          "ident": "MotionBench_duration__UQmBE"
+        },
+        "description": {
+          "line": 23,
+          "ident": "MotionBench_description__g4ape"
+        },
+        "rail": {
+          "line": 24,
+          "ident": "MotionBench_rail__F2BMc"
+        },
+        "sample": {
+          "line": 25,
+          "ident": "MotionBench_sample__nJXbk"
+        },
+        "readout": {
+          "line": 26,
+          "ident": "MotionBench_readout__FwkfP"
+        },
+        "playActions": {
+          "line": 27,
+          "ident": "MotionBench_playActions__RvP4R"
+        },
+        "source": {
+          "line": 29,
+          "ident": "MotionBench_source__yCSdi"
+        },
+        "contextControl": {
+          "line": 30,
+          "ident": "MotionBench_contextControl__McUuD"
+        },
+        "status": {
+          "line": 36,
+          "ident": "MotionBench_status__4CejK"
+        }
+      }
+    },
+    {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "name": "TokenGraph",
+      "classes": {
+        "workbench": {
+          "line": 1,
+          "ident": "TokenGraph_workbench__qHoko"
+        },
+        "toolbar": {
+          "line": 10,
+          "ident": "TokenGraph_toolbar__04y26"
+        },
+        "field": {
+          "line": 17,
+          "ident": "TokenGraph_field__1w0U9"
+        },
+        "picker": {
+          "line": 20,
+          "ident": "TokenGraph_picker__8BHoJ"
+        },
+        "pickerArrow": {
+          "line": 37,
+          "ident": "TokenGraph_pickerArrow__pbe__"
+        },
+        "context": {
+          "line": 50,
+          "ident": "TokenGraph_context__4pWHc"
+        },
+        "help": {
+          "line": 51,
+          "ident": "TokenGraph_help__4FpuO"
+        },
+        "stage": {
+          "line": 52,
+          "ident": "TokenGraph_stage__MHgLV"
+        },
+        "builtLight": {
+          "line": 65,
+          "ident": "TokenGraph_builtLight__iEHDp"
+        },
+        "wires": {
+          "line": 73,
+          "ident": "TokenGraph_wires__3OO4F"
+        },
+        "column": {
+          "line": 77,
+          "ident": "TokenGraph_column__M8wyZ"
+        },
+        "layerHeading": {
+          "line": 78,
+          "ident": "TokenGraph_layerHeading__K0RAB"
+        },
+        "nodes": {
+          "line": 80,
+          "ident": "TokenGraph_nodes__fKuR4"
+        },
+        "node": {
+          "line": 81,
+          "ident": "TokenGraph_node__iv5ce"
+        },
+        "value": {
+          "line": 101,
+          "ident": "TokenGraph_value___tOvJ"
+        },
+        "swatch": {
+          "line": 102,
+          "ident": "TokenGraph_swatch__tAIeF"
+        },
+        "finding": {
+          "line": 103,
+          "ident": "TokenGraph_finding__FrVjN"
+        },
+        "empty": {
+          "line": 104,
+          "ident": "TokenGraph_empty__2wrtv"
+        },
+        "summary": {
+          "line": 105,
+          "ident": "TokenGraph_summary__OPeDg"
+        },
+        "experiment": {
+          "line": 106,
+          "ident": "TokenGraph_experiment__dXeGn"
+        }
+      }
+    },
+    {
+      "file": "src/components/transitions/PageTransition.module.css",
+      "name": "PageTransition",
+      "classes": {
+        "surface": {
+          "line": 4,
+          "ident": "PageTransition_surface__ORC39"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/Button.module.css",
+      "name": "Button",
+      "classes": {
+        "button": {
+          "line": 1,
+          "ident": "Button_button__hMNEn"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/DisclosureSummary.module.css",
+      "name": "DisclosureSummary",
+      "classes": {
+        "summary": {
+          "line": 1,
+          "ident": "DisclosureSummary_summary__KTtGg"
+        },
+        "label": {
+          "line": 23,
+          "ident": "DisclosureSummary_label__D98F2"
+        },
+        "caret": {
+          "line": 27,
+          "ident": "DisclosureSummary_caret__m8pXf"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/FileField.module.css",
+      "name": "FileField",
+      "classes": {
+        "drop": {
+          "line": 1,
+          "ident": "FileField_drop__I2D1c"
+        },
+        "label": {
+          "line": 16,
+          "ident": "FileField_label__7YMTF"
+        },
+        "hint": {
+          "line": 22,
+          "ident": "FileField_hint__o_m_W"
+        },
+        "input": {
+          "line": 28,
+          "ident": "FileField_input__eBm6d"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/LiveStatus.module.css",
+      "name": "LiveStatus",
+      "classes": {
+        "status": {
+          "line": 1,
+          "ident": "LiveStatus_status__8U0TV"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/Segmented.module.css",
+      "name": "Segmented",
+      "classes": {
+        "segmented": {
+          "line": 2,
+          "ident": "Segmented_segmented__D2133"
+        },
+        "option": {
+          "line": 12,
+          "ident": "Segmented_option__qj2Ty"
+        },
+        "input": {
+          "line": 21,
+          "ident": "Segmented_input__8fpst"
+        },
+        "label": {
+          "line": 29,
+          "ident": "Segmented_label__tl66s"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/Slider.module.css",
+      "name": "Slider",
+      "classes": {
+        "slider": {
+          "line": 1,
+          "ident": "Slider_slider__17_ow"
+        },
+        "track": {
+          "line": 8,
+          "ident": "Slider_track__wTcu6"
+        },
+        "input": {
+          "line": 21,
+          "ident": "Slider_input__Ac68n"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/StatusText.module.css",
+      "name": "StatusText",
+      "classes": {
+        "status": {
+          "line": 1,
+          "ident": "StatusText_status__LG9fT"
+        }
+      }
+    },
+    {
+      "file": "src/components/ui/TextArea.module.css",
+      "name": "TextArea",
+      "classes": {
+        "field": {
+          "line": 1,
+          "ident": "TextArea_field__QluoL"
+        },
+        "label": {
+          "line": 6,
+          "ident": "TextArea_label__IHQO_"
+        },
+        "hint": {
+          "line": 11,
+          "ident": "TextArea_hint__3ZMO4"
+        },
+        "input": {
+          "line": 17,
+          "ident": "TextArea_input__ikxnW"
+        }
+      }
+    },
+    {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "name": "WorkCatalog",
+      "classes": {
+        "page": {
+          "line": 1,
+          "ident": "WorkCatalog_page__M3yLT"
+        },
+        "catalog": {
+          "line": 8,
+          "ident": "WorkCatalog_catalog__VouSf"
+        },
+        "header": {
+          "line": 14,
+          "ident": "WorkCatalog_header__UmJvZ"
+        },
+        "filters": {
+          "line": 32,
+          "ident": "WorkCatalog_filters__bU6qr"
+        },
+        "resultCount": {
+          "line": 72,
+          "ident": "WorkCatalog_resultCount__R_69F"
+        },
+        "project": {
+          "line": 80,
+          "ident": "WorkCatalog_project__9skUl"
+        },
+        "withPreview": {
+          "line": 91,
+          "ident": "WorkCatalog_withPreview__3OwoA"
+        },
+        "projectBody": {
+          "line": 91,
+          "ident": "WorkCatalog_projectBody__h11Ct"
+        },
+        "preview": {
+          "line": 97,
+          "ident": "WorkCatalog_preview__Dh0_o"
+        },
+        "projectMeta": {
+          "line": 106,
+          "ident": "WorkCatalog_projectMeta__K3e_s"
+        },
+        "summary": {
+          "line": 146,
+          "ident": "WorkCatalog_summary__i3HEa"
+        },
+        "role": {
+          "line": 153,
+          "ident": "WorkCatalog_role__DVzBg"
+        },
+        "technologies": {
+          "line": 159,
+          "ident": "WorkCatalog_technologies__xMvLZ"
+        },
+        "previewLink": {
+          "line": 176,
+          "ident": "WorkCatalog_previewLink__5i_jC"
+        },
+        "previewViewport": {
+          "line": 187,
+          "ident": "WorkCatalog_previewViewport__aMRyz"
+        },
+        "previewAction": {
+          "line": 200,
+          "ident": "WorkCatalog_previewAction__hAvvH"
+        }
+      }
+    }
+  ],
+  "byIdent": {
+    "page_page__N6djz": {
+      "file": "src/app/system/page.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "page_container__YQ7g5": {
+      "file": "src/app/system/page.module.css",
+      "local": "container",
+      "line": 2
+    },
+    "page_introduction__QQXOS": {
+      "file": "src/app/system/page.module.css",
+      "local": "introduction",
+      "line": 3
+    },
+    "page_notes__jdVae": {
+      "file": "src/app/system/page.module.css",
+      "local": "notes",
+      "line": 6
+    },
+    "AboutLayout_page____LpW": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "AboutLayout_container__7M5Ju": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "container",
+      "line": 10
+    },
+    "AboutLayout_hero__YbAfx": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "hero",
+      "line": 15
+    },
+    "AboutLayout_tagline__cWi56": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "tagline",
+      "line": 19
+    },
+    "AboutLayout_title__x5fnb": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "title",
+      "line": 25
+    },
+    "AboutLayout_summary___x3FI": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "summary",
+      "line": 34
+    },
+    "AboutLayout_content__t_0u9": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "content",
+      "line": 41
+    },
+    "AboutLayout_about-intro__xopuw": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-intro",
+      "line": 47
+    },
+    "AboutLayout_about-detail-body__hVV0F": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-detail-body",
+      "line": 57
+    },
+    "AboutLayout_about-availability__sguR6": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-availability",
+      "line": 64
+    },
+    "AboutLayout_about-contact-actions___zg6r": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-contact-actions",
+      "line": 69
+    },
+    "AboutLayout_contactAction__kN_xE": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "contactAction",
+      "line": 76
+    },
+    "AboutLayout_about-contact-links__J52aQ": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-contact-links",
+      "line": 98
+    },
+    "AboutLayout_timeline-entries__FXeFK": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-entries",
+      "line": 115
+    },
+    "AboutLayout_timeline-entry__5vkDK": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-entry",
+      "line": 122
+    },
+    "AboutLayout_timeline-dot__k4vj7": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-dot",
+      "line": 127
+    },
+    "AboutLayout_timeline-content__E63ii": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-content",
+      "line": 131
+    },
+    "AboutLayout_timeline-year__1Fb54": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-year",
+      "line": 138
+    },
+    "AboutLayout_timeline-role__ocIBh": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-role",
+      "line": 146
+    },
+    "AboutLayout_timeline-description__xpPwd": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-description",
+      "line": 151
+    },
+    "AboutLayout_about-supporting__5rjlu": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-supporting",
+      "line": 159
+    },
+    "AboutLayout_about-skills__lOSKG": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-skills",
+      "line": 163
+    },
+    "AboutLayout_about-disclosure__V4FEB": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-disclosure",
+      "line": 187
+    },
+    "AboutLayout_about-detail-grid__0ZK84": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-detail-grid",
+      "line": 195
+    },
+    "AboutLayout_about-detail-grid-two__FsHYO": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "about-detail-grid-two",
+      "line": 219
+    },
+    "AboutLayout_timeline-subsection__SBtfc": {
+      "file": "src/components/about/AboutLayout.module.css",
+      "local": "timeline-subsection",
+      "line": 300
+    },
+    "ArtifactLayout_page__qRK97": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "ArtifactLayout_entryBody__81uDr": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "entryBody",
+      "line": 10
+    },
+    "ArtifactLayout_title__Tx133": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "title",
+      "line": 10
+    },
+    "ArtifactLayout_content__AYD_R": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "content",
+      "line": 10
+    },
+    "ArtifactLayout_container__47xZI": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "container",
+      "line": 14
+    },
+    "ArtifactLayout_index__6fqAi": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "index",
+      "line": 19
+    },
+    "ArtifactLayout_indexHeader__KgGZu": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "indexHeader",
+      "line": 23
+    },
+    "ArtifactLayout_entry__rLbWU": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "entry",
+      "line": 48
+    },
+    "ArtifactLayout_entryMeta__JwNBD": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "entryMeta",
+      "line": 59
+    },
+    "ArtifactLayout_pinned__aLCNO": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "pinned",
+      "line": 69
+    },
+    "ArtifactLayout_tags__oABM3": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "tags",
+      "line": 107
+    },
+    "ArtifactLayout_article__ruDyN": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "article",
+      "line": 118
+    },
+    "ArtifactLayout_backLink__wb8xj": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "backLink",
+      "line": 122
+    },
+    "ArtifactLayout_endNavigation__GNpT4": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "endNavigation",
+      "line": 137
+    },
+    "ArtifactLayout_articleMeta__CuW4h": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "articleMeta",
+      "line": 151
+    },
+    "ArtifactLayout_summary__SAgIW": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "summary",
+      "line": 171
+    },
+    "ArtifactLayout_outline__J_u_r": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "outline",
+      "line": 178
+    },
+    "ArtifactLayout_articleEnd__DTGXm": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "articleEnd",
+      "line": 334
+    },
+    "ArtifactLayout_share__d_hUD": {
+      "file": "src/components/artifacts/ArtifactLayout.module.css",
+      "local": "share",
+      "line": 355
+    },
+    "CodeExcerpt_excerpt___juFH": {
+      "file": "src/components/artifacts/interactive/CodeExcerpt.module.css",
+      "local": "excerpt",
+      "line": 1
+    },
+    "CodeExcerpt_body__YWOWJ": {
+      "file": "src/components/artifacts/interactive/CodeExcerpt.module.css",
+      "local": "body",
+      "line": 6
+    },
+    "InteractiveArticle_shell__2wLFY": {
+      "file": "src/components/artifacts/interactive/InteractiveArticle.module.css",
+      "local": "shell",
+      "line": 1
+    },
+    "InteractiveArticle_demo__bYpCH": {
+      "file": "src/components/artifacts/interactive/InteractiveArticle.module.css",
+      "local": "demo",
+      "line": 7
+    },
+    "InteractiveArticle_explanation__3NG8y": {
+      "file": "src/components/artifacts/interactive/InteractiveArticle.module.css",
+      "local": "explanation",
+      "line": 11
+    },
+    "ReviewQueueDemo_demo__vZfzi": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "demo",
+      "line": 1
+    },
+    "ReviewQueueDemo_header__dru2x": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "header",
+      "line": 12
+    },
+    "ReviewQueueDemo_title__cjEQW": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "title",
+      "line": 20
+    },
+    "ReviewQueueDemo_lede__1BRCQ": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "lede",
+      "line": 26
+    },
+    "ReviewQueueDemo_sample__1dBss": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "sample",
+      "line": 27
+    },
+    "ReviewQueueDemo_caption__Q9CnN": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "caption",
+      "line": 28
+    },
+    "ReviewQueueDemo_receipt__6YuYw": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "receipt",
+      "line": 29
+    },
+    "ReviewQueueDemo_source__XCGCQ": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "source",
+      "line": 30
+    },
+    "ReviewQueueDemo_liveCode__x84Ox": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "liveCode",
+      "line": 31
+    },
+    "ReviewQueueDemo_panel___ssDa": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "panel",
+      "line": 32
+    },
+    "ReviewQueueDemo_conditions__Exx9e": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "conditions",
+      "line": 44
+    },
+    "ReviewQueueDemo_toolbar__kv5yp": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "toolbar",
+      "line": 45
+    },
+    "ReviewQueueDemo_bulk__BRln1": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "bulk",
+      "line": 46
+    },
+    "ReviewQueueDemo_actions__hjteS": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "actions",
+      "line": 47
+    },
+    "ReviewQueueDemo_panelMeta__7ZaC0": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "panelMeta",
+      "line": 48
+    },
+    "ReviewQueueDemo_failSwitch__8lyG2": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "failSwitch",
+      "line": 55
+    },
+    "ReviewQueueDemo_field__aSfFb": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "field",
+      "line": 56
+    },
+    "ReviewQueueDemo_check__5WvnV": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "check",
+      "line": 57
+    },
+    "ReviewQueueDemo_workspace__5N4pt": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "workspace",
+      "line": 94
+    },
+    "ReviewQueueDemo_tableWrap__pXgis": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "tableWrap",
+      "line": 100
+    },
+    "ReviewQueueDemo_table__WCOPk": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "table",
+      "line": 105
+    },
+    "ReviewQueueDemo_merchant__QRn_S": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "merchant",
+      "line": 140
+    },
+    "ReviewQueueDemo_decision__xigxQ": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "decision",
+      "line": 159
+    },
+    "ReviewQueueDemo_empty__X7dwa": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "empty",
+      "line": 175
+    },
+    "ReviewQueueDemo_error__YFhp4": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "error",
+      "line": 176
+    },
+    "ReviewQueueDemo_edit__bODOB": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "edit",
+      "line": 177
+    },
+    "ReviewQueueDemo_needsPerson__Bm_jG": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "needsPerson",
+      "line": 194
+    },
+    "ReviewQueueDemo_stream__T4Rkq": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "stream",
+      "line": 199
+    },
+    "ReviewQueueDemo_live__6uyX0": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "live",
+      "line": 211
+    },
+    "ReviewQueueDemo_srOnly__JYRzg": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "srOnly",
+      "line": 219
+    },
+    "ReviewQueueDemo_mobileTools__NNQbx": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "mobileTools",
+      "line": 231
+    },
+    "ReviewQueueDemo_cellLabel__ZumyK": {
+      "file": "src/components/artifacts/review-queue/ReviewQueueDemo.module.css",
+      "local": "cellLabel",
+      "line": 232
+    },
+    "Wordmark_link__7OlCW": {
+      "file": "src/components/brand/Wordmark.module.css",
+      "local": "link",
+      "line": 1
+    },
+    "Wordmark_wordmark__cEw9X": {
+      "file": "src/components/brand/Wordmark.module.css",
+      "local": "wordmark",
+      "line": 17
+    },
+    "Wordmark_cell__83FYk": {
+      "file": "src/components/brand/Wordmark.module.css",
+      "local": "cell",
+      "line": 23
+    },
+    "CaseStudyDetails_details__Bgzth": {
+      "file": "src/components/case-study/CaseStudyDetails.module.css",
+      "local": "details",
+      "line": 1
+    },
+    "CaseStudyDetails_content__B8kqS": {
+      "file": "src/components/case-study/CaseStudyDetails.module.css",
+      "local": "content",
+      "line": 6
+    },
+    "CaseStudyLayout_page__BqdcC": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "CaseStudyLayout_container__J8I1R": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "container",
+      "line": 11
+    },
+    "CaseStudyLayout_hero__T4aAD": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "hero",
+      "line": 16
+    },
+    "CaseStudyLayout_backLink__suFjt": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "backLink",
+      "line": 20
+    },
+    "CaseStudyLayout_title__vFzdJ": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "title",
+      "line": 38
+    },
+    "CaseStudyLayout_description__2IPpe": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "description",
+      "line": 49
+    },
+    "CaseStudyLayout_heroGrid__lVZCc": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "heroGrid",
+      "line": 56
+    },
+    "CaseStudyLayout_context__CzNB1": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "context",
+      "line": 64
+    },
+    "CaseStudyLayout_meta___78xp": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "meta",
+      "line": 68
+    },
+    "CaseStudyLayout_technologyDetails___hPgt": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "technologyDetails",
+      "line": 86
+    },
+    "CaseStudyLayout_technologies__KXhWw": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "technologies",
+      "line": 96
+    },
+    "CaseStudyLayout_links__jMZju": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "links",
+      "line": 110
+    },
+    "CaseStudyLayout_projectLink__S32Yf": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "projectLink",
+      "line": 117
+    },
+    "CaseStudyLayout_disabledLink__OnkVm": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "disabledLink",
+      "line": 126
+    },
+    "CaseStudyLayout_externalArrow__CW5YW": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "externalArrow",
+      "line": 155
+    },
+    "CaseStudyLayout_body__EyZnM": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "body",
+      "line": 160
+    },
+    "CaseStudyLayout_section__5pIUz": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "section",
+      "line": 164
+    },
+    "CaseStudyLayout_sectionHeading__qhv8q": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "sectionHeading",
+      "line": 169
+    },
+    "CaseStudyLayout_standaloneHeading__MRGqe": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "standaloneHeading",
+      "line": 174
+    },
+    "CaseStudyLayout_standaloneSection__XY88L": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "standaloneSection",
+      "line": 187
+    },
+    "CaseStudyLayout_impact__ZbU9S": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "impact",
+      "line": 191
+    },
+    "CaseStudyLayout_impactGrid__DeNvp": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "impactGrid",
+      "line": 196
+    },
+    "CaseStudyLayout_metric__qtOav": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "metric",
+      "line": 203
+    },
+    "CaseStudyLayout_metricDescription__zyGF5": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "metricDescription",
+      "line": 210
+    },
+    "CaseStudyLayout_factsTitle__5TgAO": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "factsTitle",
+      "line": 216
+    },
+    "CaseStudyLayout_contents__U_3sC": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "contents",
+      "line": 222
+    },
+    "CaseStudyLayout_endNavigation__7UgaB": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "endNavigation",
+      "line": 245
+    },
+    "CaseStudyLayout_spread__t4l0M": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "spread",
+      "line": 328
+    },
+    "CaseStudyLayout_opening__UWNpr": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "opening",
+      "line": 329
+    },
+    "CaseStudyLayout_plate__5EC17": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "plate",
+      "line": 332
+    },
+    "CaseStudyLayout_plateImage__tL6gg": {
+      "file": "src/components/case-study/CaseStudyLayout.module.css",
+      "local": "plateImage",
+      "line": 333
+    },
+    "CodeBlock_block__zsvxy": {
+      "file": "src/components/content/CodeBlock.module.css",
+      "local": "block",
+      "line": 1
+    },
+    "CodeBlock_header__b3Db4": {
+      "file": "src/components/content/CodeBlock.module.css",
+      "local": "header",
+      "line": 9
+    },
+    "CodeBlock_source__K_DRG": {
+      "file": "src/components/content/CodeBlock.module.css",
+      "local": "source",
+      "line": 38
+    },
+    "CodeBlock_status__57enj": {
+      "file": "src/components/content/CodeBlock.module.css",
+      "local": "status",
+      "line": 48
+    },
+    "Prose_content__6yf2k": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "content",
+      "line": 1
+    },
+    "Prose_standaloneContent__ju_M_": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "standaloneContent",
+      "line": 2
+    },
+    "Prose_paragraph__hSPU8": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "paragraph",
+      "line": 3
+    },
+    "Prose_mutedText__vuTsO": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "mutedText",
+      "line": 4
+    },
+    "Prose_list__UK_Uw": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "list",
+      "line": 5
+    },
+    "Prose_subheading__L3fu2": {
+      "file": "src/components/content/Prose.module.css",
+      "local": "subheading",
+      "line": 115
+    },
+    "A11yScenarioDemo_demo__19eK1": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "demo",
+      "line": 1
+    },
+    "A11yScenarioDemo_header__uatYL": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "header",
+      "line": 20
+    },
+    "A11yScenarioDemo_product___mc15": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "product",
+      "line": 29
+    },
+    "A11yScenarioDemo_mode__tmf6B": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "mode",
+      "line": 35
+    },
+    "A11yScenarioDemo_scenarios__lChSc": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "scenarios",
+      "line": 40
+    },
+    "A11yScenarioDemo_panels__VRHhm": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "panels",
+      "line": 85
+    },
+    "A11yScenarioDemo_panel___Hnks": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "panel",
+      "line": 89
+    },
+    "A11yScenarioDemo_inspection__qAR22": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "inspection",
+      "line": 112
+    },
+    "A11yScenarioDemo_sectionHeading__o2_dg": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "sectionHeading",
+      "line": 116
+    },
+    "A11yScenarioDemo_evidence__g53Li": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "evidence",
+      "line": 134
+    },
+    "A11yScenarioDemo_audit__hWDQd": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "audit",
+      "line": 138
+    },
+    "A11yScenarioDemo_auditScope__bbXQW": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "auditScope",
+      "line": 165
+    },
+    "A11yScenarioDemo_contrast__cdpH_": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "contrast",
+      "line": 174
+    },
+    "A11yScenarioDemo_specimen__OSdIi": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "specimen",
+      "line": 185
+    },
+    "A11yScenarioDemo_contrastResult__Rqgtj": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "contrastResult",
+      "line": 197
+    },
+    "A11yScenarioDemo_contrastLabel__y_TX9": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "contrastLabel",
+      "line": 202
+    },
+    "A11yScenarioDemo_contrastVerdict__Vqe7W": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "contrastVerdict",
+      "line": 222
+    },
+    "A11yScenarioDemo_colors__U214w": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "colors",
+      "line": 227
+    },
+    "A11yScenarioDemo_record__lRrHb": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "record",
+      "line": 256
+    },
+    "A11yScenarioDemo_recordHeading__1iWlv": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "recordHeading",
+      "line": 266
+    },
+    "A11yScenarioDemo_readiness__lK3Th": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "readiness",
+      "line": 279
+    },
+    "A11yScenarioDemo_recordFields__0VADl": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "recordFields",
+      "line": 288
+    },
+    "A11yScenarioDemo_stale__9mckA": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "stale",
+      "line": 317
+    },
+    "A11yScenarioDemo_explanation__laG5k": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "explanation",
+      "line": 322
+    },
+    "A11yScenarioDemo_nextStep__vfJfj": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "nextStep",
+      "line": 329
+    },
+    "A11yScenarioDemo_footer__i7UUX": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "footer",
+      "line": 338
+    },
+    "A11yScenarioDemo_liveStatus__Q5nKJ": {
+      "file": "src/components/evidence/A11yScenarioDemo.module.css",
+      "local": "liveStatus",
+      "line": 363
+    },
+    "EvidenceGallery_gallery__0lows": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "gallery",
+      "line": 1
+    },
+    "EvidenceGallery_choices__hCCuF": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "choices",
+      "line": 6
+    },
+    "EvidenceGallery_feedback__qSBbV": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "feedback",
+      "line": 34
+    },
+    "EvidenceGallery_screenReaderOnly__e_hp_": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "screenReaderOnly",
+      "line": 75
+    },
+    "EvidenceGallery_stageFrame__AWri0": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "stageFrame",
+      "line": 87
+    },
+    "EvidenceGallery_stage__zdPY1": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "stage",
+      "line": 91
+    },
+    "EvidenceGallery_enlarge__CUli3": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "enlarge",
+      "line": 116
+    },
+    "EvidenceGallery_caption__xaRnU": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "caption",
+      "line": 132
+    },
+    "EvidenceGallery_viewerContext__0E_z_": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "viewerContext",
+      "line": 147
+    },
+    "EvidenceGallery_dialog__LvvWE": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "dialog",
+      "line": 156
+    },
+    "EvidenceGallery_viewer__JuN9r": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "viewer",
+      "line": 173
+    },
+    "EvidenceGallery_viewerHeader__Y_bQ7": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "viewerHeader",
+      "line": 200
+    },
+    "EvidenceGallery_viewerMedia__Ztlut": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "viewerMedia",
+      "line": 233
+    },
+    "EvidenceGallery_incoming__R0eHz": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "incoming",
+      "line": 248
+    },
+    "EvidenceGallery_outgoing__eHL3w": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "outgoing",
+      "line": 252
+    },
+    "EvidenceGallery_viewerFooter__ITd2K": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "viewerFooter",
+      "line": 280
+    },
+    "EvidenceGallery_controls__LgRFP": {
+      "file": "src/components/evidence/EvidenceGallery.module.css",
+      "local": "controls",
+      "line": 298
+    },
+    "PrimitreeGuardrailDemo_demo__5xlPR": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "demo",
+      "line": 1
+    },
+    "PrimitreeGuardrailDemo_header__V1_hq": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "header",
+      "line": 18
+    },
+    "PrimitreeGuardrailDemo_product__YthZ_": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "product",
+      "line": 27
+    },
+    "PrimitreeGuardrailDemo_mode__eLYUv": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "mode",
+      "line": 33
+    },
+    "PrimitreeGuardrailDemo_rule__tZZXJ": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "rule",
+      "line": 38
+    },
+    "PrimitreeGuardrailDemo_ruleLabel__gToGv": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "ruleLabel",
+      "line": 49
+    },
+    "PrimitreeGuardrailDemo_controls__hMzPX": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "controls",
+      "line": 83
+    },
+    "PrimitreeGuardrailDemo_inspect__Z1puq": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "inspect",
+      "line": 127
+    },
+    "PrimitreeGuardrailDemo_panels__Zl0yg": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "panels",
+      "line": 132
+    },
+    "PrimitreeGuardrailDemo_panel__W6aTf": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "panel",
+      "line": 136
+    },
+    "PrimitreeGuardrailDemo_source__EgwpY": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "source",
+      "line": 156
+    },
+    "PrimitreeGuardrailDemo_sourceTitle__oNYEF": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "sourceTitle",
+      "line": 162
+    },
+    "PrimitreeGuardrailDemo_tokenPath__gv0Dd": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "tokenPath",
+      "line": 178
+    },
+    "PrimitreeGuardrailDemo_tokenCode__ymLIQ": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "tokenCode",
+      "line": 212
+    },
+    "PrimitreeGuardrailDemo_trace__Yr3fw": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "trace",
+      "line": 216
+    },
+    "PrimitreeGuardrailDemo_traceLines__zUm7c": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "traceLines",
+      "line": 222
+    },
+    "PrimitreeGuardrailDemo_traceConnector__xmj1b": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "traceConnector",
+      "line": 233
+    },
+    "PrimitreeGuardrailDemo_traceNodes__t1o8j": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "traceNodes",
+      "line": 238
+    },
+    "PrimitreeGuardrailDemo_traceBase__gTWSo": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "traceBase",
+      "line": 271
+    },
+    "PrimitreeGuardrailDemo_traceColor__FozVM": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "traceColor",
+      "line": 275
+    },
+    "PrimitreeGuardrailDemo_result__Q6b8U": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "result",
+      "line": 288
+    },
+    "PrimitreeGuardrailDemo_command__AB9tt": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "command",
+      "line": 298
+    },
+    "PrimitreeGuardrailDemo_resultHeading___PAcS": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "resultHeading",
+      "line": 316
+    },
+    "PrimitreeGuardrailDemo_finding__xgvLi": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "finding",
+      "line": 328
+    },
+    "PrimitreeGuardrailDemo_consequence__9qaIj": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "consequence",
+      "line": 355
+    },
+    "PrimitreeGuardrailDemo_outputTitle__dKlnh": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "outputTitle",
+      "line": 363
+    },
+    "PrimitreeGuardrailDemo_compact__PCq69": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "compact",
+      "line": 371
+    },
+    "PrimitreeGuardrailDemo_cssOutput__sJwiY": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "cssOutput",
+      "line": 375
+    },
+    "PrimitreeGuardrailDemo_inspectBody__CcFXq": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "inspectBody",
+      "line": 392
+    },
+    "PrimitreeGuardrailDemo_inspectFile__RP6Ov": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "inspectFile",
+      "line": 410
+    },
+    "PrimitreeGuardrailDemo_separator__C_AZ7": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "separator",
+      "line": 434
+    },
+    "PrimitreeGuardrailDemo_footer__pV2Tv": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "footer",
+      "line": 443
+    },
+    "PrimitreeGuardrailDemo_liveStatus__9Jzry": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "liveStatus",
+      "line": 467
+    },
+    "PrimitreeGuardrailDemo_exitCode__XzWLM": {
+      "file": "src/components/evidence/PrimitreeGuardrailDemo.module.css",
+      "local": "exitCode",
+      "line": 597
+    },
+    "GlucoseDemo_demo__qLqbj": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "demo",
+      "line": 1
+    },
+    "GlucoseDemo_heading__U8Wez": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "heading",
+      "line": 13
+    },
+    "GlucoseDemo_headingLabel__cQ_dn": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "headingLabel",
+      "line": 22
+    },
+    "GlucoseDemo_synthetic__BSvdO": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "synthetic",
+      "line": 36
+    },
+    "GlucoseDemo_controls__0_VOU": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "controls",
+      "line": 47
+    },
+    "GlucoseDemo_report__dxZP4": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "report",
+      "line": 83
+    },
+    "GlucoseDemo_metrics__2uZr9": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "metrics",
+      "line": 88
+    },
+    "GlucoseDemo_primaryMetric__Mq6Mo": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "primaryMetric",
+      "line": 127
+    },
+    "GlucoseDemo_chart__etfnM": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "chart",
+      "line": 132
+    },
+    "GlucoseDemo_chartLabel__zu4bW": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "chartLabel",
+      "line": 137
+    },
+    "GlucoseDemo_distributionTitle__FXSXZ": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "distributionTitle",
+      "line": 137
+    },
+    "GlucoseDemo_inspectableChart__gK9AU": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "inspectableChart",
+      "line": 170
+    },
+    "GlucoseDemo_chartAnnotation__64_y2": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "chartAnnotation",
+      "line": 174
+    },
+    "GlucoseDemo_targetZone__1NzxL": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "targetZone",
+      "line": 180
+    },
+    "GlucoseDemo_gridLine__cfrVY": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "gridLine",
+      "line": 185
+    },
+    "GlucoseDemo_chartCursor__Yajql": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "chartCursor",
+      "line": 189
+    },
+    "GlucoseDemo_selectedReading__5i0Kv": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "selectedReading",
+      "line": 193
+    },
+    "GlucoseDemo_inspection__GCKnb": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "inspection",
+      "line": 205
+    },
+    "GlucoseDemo_inspectionHeading__1KB_T": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "inspectionHeading",
+      "line": 209
+    },
+    "GlucoseDemo_inspectionValue__7DU05": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "inspectionValue",
+      "line": 224
+    },
+    "GlucoseDemo_distribution__C5GI8": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "distribution",
+      "line": 301
+    },
+    "GlucoseDemo_rangeBar__KK8rH": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "rangeBar",
+      "line": 314
+    },
+    "GlucoseDemo_rangeLegend__LCBPH": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "rangeLegend",
+      "line": 328
+    },
+    "GlucoseDemo_status__yzrvl": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "status",
+      "line": 371
+    },
+    "GlucoseDemo_statusIcon__Ucgm3": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "statusIcon",
+      "line": 381
+    },
+    "GlucoseDemo_statusDetail___Se4v": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "statusDetail",
+      "line": 405
+    },
+    "GlucoseDemo_coverage__wSf2R": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "coverage",
+      "line": 411
+    },
+    "GlucoseDemo_reportBody__fUWRx": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "reportBody",
+      "line": 468
+    },
+    "GlucoseDemo_changed__dk9Eo": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "changed",
+      "line": 505
+    },
+    "GlucoseDemo_compact__X5vJt": {
+      "file": "src/components/glucose/GlucoseDemo.module.css",
+      "local": "compact",
+      "line": 509
+    },
+    "A11yBand_band__Fu1X4": {
+      "file": "src/components/home/A11yBand.module.css",
+      "local": "band",
+      "line": 1
+    },
+    "A11yBand_container__w5Pvp": {
+      "file": "src/components/home/A11yBand.module.css",
+      "local": "container",
+      "line": 7
+    },
+    "A11yBand_copy__YCu3E": {
+      "file": "src/components/home/A11yBand.module.css",
+      "local": "copy",
+      "line": 16
+    },
+    "A11yBand_links__02_2e": {
+      "file": "src/components/home/A11yBand.module.css",
+      "local": "links",
+      "line": 34
+    },
+    "A11yBand_link___HB87": {
+      "file": "src/components/home/A11yBand.module.css",
+      "local": "link",
+      "line": 40
+    },
+    "A11yReadinessPreview_demo__BvhSI": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "demo",
+      "line": 1
+    },
+    "A11yReadinessPreview_header__TuYt8": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "header",
+      "line": 9
+    },
+    "A11yReadinessPreview_intro__1BB0W": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "intro",
+      "line": 23
+    },
+    "A11yReadinessPreview_choices__3npai": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "choices",
+      "line": 30
+    },
+    "A11yReadinessPreview_panels__HqwaK": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "panels",
+      "line": 68
+    },
+    "A11yReadinessPreview_panel__7jmqA": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "panel",
+      "line": 72
+    },
+    "A11yReadinessPreview_evidence__yxfBN": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "evidence",
+      "line": 85
+    },
+    "A11yReadinessPreview_result__8TV74": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "result",
+      "line": 113
+    },
+    "A11yReadinessPreview_footer__xI8ke": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "footer",
+      "line": 147
+    },
+    "A11yReadinessPreview_status__nydvj": {
+      "file": "src/components/home/A11yReadinessPreview.module.css",
+      "local": "status",
+      "line": 153
+    },
+    "FeaturedWork_container__HtV8t": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "container",
+      "line": 1
+    },
+    "FeaturedWork_work__Z1_R2": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "work",
+      "line": 6
+    },
+    "FeaturedWork_sectionHeading__Y7oKG": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "sectionHeading",
+      "line": 20
+    },
+    "FeaturedWork_caseLink__km15i": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "caseLink",
+      "line": 36
+    },
+    "FeaturedWork_browser__hSA2L": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "browser",
+      "line": 48
+    },
+    "FeaturedWork_projectList__2XtmT": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectList",
+      "line": 55
+    },
+    "FeaturedWork_selectionClip__q9gzq": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "selectionClip",
+      "line": 61
+    },
+    "FeaturedWork_selectionSurface__axuu_": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "selectionSurface",
+      "line": 69
+    },
+    "FeaturedWork_projectChoice__31hgS": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectChoice",
+      "line": 76
+    },
+    "FeaturedWork_choiceText__TCS_X": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "choiceText",
+      "line": 102
+    },
+    "FeaturedWork_projectTitle__lq_2M": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectTitle",
+      "line": 107
+    },
+    "FeaturedWork_projectDiscipline__zwBwH": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectDiscipline",
+      "line": 113
+    },
+    "FeaturedWork_choiceArrow__mjlgG": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "choiceArrow",
+      "line": 118
+    },
+    "FeaturedWork_panels__sgBZ5": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "panels",
+      "line": 136
+    },
+    "FeaturedWork_panel__ihqBH": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "panel",
+      "line": 139
+    },
+    "FeaturedWork_figure__6Zu7t": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "figure",
+      "line": 140
+    },
+    "FeaturedWork_projectContent__4iMZq": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectContent",
+      "line": 141
+    },
+    "FeaturedWork_imageLink__y02fq": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "imageLink",
+      "line": 142
+    },
+    "FeaturedWork_revealHost__eP9kL": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "revealHost",
+      "line": 177
+    },
+    "FeaturedWork_imageViewport__F8peG": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "imageViewport",
+      "line": 178
+    },
+    "FeaturedWork_imageAction__gBkeG": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "imageAction",
+      "line": 181
+    },
+    "FeaturedWork_livePreview__5wqhT": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "livePreview",
+      "line": 184
+    },
+    "FeaturedWork_liveStage__ubtXj": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "liveStage",
+      "line": 215
+    },
+    "FeaturedWork_caption__4h2W5": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "caption",
+      "line": 263
+    },
+    "FeaturedWork_projectSummary__b5Jco": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectSummary",
+      "line": 271
+    },
+    "FeaturedWork_projectFoot__xfGIb": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectFoot",
+      "line": 283
+    },
+    "FeaturedWork_projectNote__pcTt_": {
+      "file": "src/components/home/FeaturedWork.module.css",
+      "local": "projectNote",
+      "line": 292
+    },
+    "Hero_hero__MpeZv": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "hero",
+      "line": 1
+    },
+    "Hero_container__EK8Tx": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "container",
+      "line": 6
+    },
+    "Hero_specimen__TlbCW": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "specimen",
+      "line": 8
+    },
+    "Hero_stage__bOa_R": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "stage",
+      "line": 9
+    },
+    "Hero_filterDefs__trLRQ": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "filterDefs",
+      "line": 15
+    },
+    "Hero_sheet__mCAfi": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "sheet",
+      "line": 16
+    },
+    "Hero_rendered__lCaV6": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "rendered",
+      "line": 21
+    },
+    "Hero_drawing__amvB6": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "drawing",
+      "line": 32
+    },
+    "Hero_name__mvVCF": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "name",
+      "line": 35
+    },
+    "Hero_word__n1V6h": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "word",
+      "line": 40
+    },
+    "Hero_guideRow__n5HQn": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "guideRow",
+      "line": 49
+    },
+    "Hero_titleStack__YwMdw": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "titleStack",
+      "line": 50
+    },
+    "Hero_first___cmRJ": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "first",
+      "line": 52
+    },
+    "Hero_tools__o_kJf": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "tools",
+      "line": 90
+    },
+    "Hero_xray__M7qe9": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "xray",
+      "line": 92
+    },
+    "Hero_guides__ZzIKm": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "guides",
+      "line": 127
+    },
+    "Hero_origin__dq52L": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "origin",
+      "line": 129
+    },
+    "Hero_rule__JHEcv": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "rule",
+      "line": 130
+    },
+    "Hero_ruleLabel__Bpv6o": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "ruleLabel",
+      "line": 149
+    },
+    "Hero_sourceNote__qbDdZ": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "sourceNote",
+      "line": 161
+    },
+    "Hero_seam__f5WfW": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "seam",
+      "line": 169
+    },
+    "Hero_scan__6GXSZ": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "scan",
+      "line": 177
+    },
+    "Hero_grip__UIU6E": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "grip",
+      "line": 192
+    },
+    "Hero_sliderTarget__orYC2": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "sliderTarget",
+      "line": 209
+    },
+    "Hero_legend__5xSc0": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "legend",
+      "line": 239
+    },
+    "Hero_actions__JFz_9": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "actions",
+      "line": 239
+    },
+    "Hero_flip__lqChV": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "flip",
+      "line": 239
+    },
+    "Hero_readout__jc7NV": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "readout",
+      "line": 239
+    },
+    "Hero_playback__Q0sz2": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "playback",
+      "line": 248
+    },
+    "Hero_splitIcon__0LFu5": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "splitIcon",
+      "line": 257
+    },
+    "Hero_scaleSummary__yY01f": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "scaleSummary",
+      "line": 259
+    },
+    "Hero_metricSummary__4RL1j": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "metricSummary",
+      "line": 259
+    },
+    "Hero_cssMetrics__6_821": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "cssMetrics",
+      "line": 259
+    },
+    "Hero_intro__4BTzw": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "intro",
+      "line": 262
+    },
+    "Hero_lead__D7h5y": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "lead",
+      "line": 263
+    },
+    "Hero_practice__G9uFR": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "practice",
+      "line": 270
+    },
+    "Hero_matchNote__Ku0Fu": {
+      "file": "src/components/home/Hero.module.css",
+      "local": "matchNote",
+      "line": 275
+    },
+    "HomeReviewCard_card__VwBXM": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "card",
+      "line": 1
+    },
+    "HomeReviewCard_header__q7pV8": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "header",
+      "line": 28
+    },
+    "HomeReviewCard_counter__zs2az": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "counter",
+      "line": 37
+    },
+    "HomeReviewCard_sample__J2XbA": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "sample",
+      "line": 45
+    },
+    "HomeReviewCard_receiptDate__UN1jz": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptDate",
+      "line": 46
+    },
+    "HomeReviewCard_receiptLine__MRf3b": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptLine",
+      "line": 47
+    },
+    "HomeReviewCard_receiptLineMarked__FSE0C": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptLineMarked",
+      "line": 48
+    },
+    "HomeReviewCard_usedLabel__FwBi3": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "usedLabel",
+      "line": 49
+    },
+    "HomeReviewCard_confidence__AVg2P": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "confidence",
+      "line": 50
+    },
+    "HomeReviewCard_reason__nswIL": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "reason",
+      "line": 51
+    },
+    "HomeReviewCard_reading__eoyYk": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "reading",
+      "line": 52
+    },
+    "HomeReviewCard_progressState__HgLb9": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "progressState",
+      "line": 53
+    },
+    "HomeReviewCard_receiptDecision__Bluip": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptDecision",
+      "line": 54
+    },
+    "HomeReviewCard_stage__a7Nz6": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "stage",
+      "line": 69
+    },
+    "HomeReviewCard_receipt___nLP3": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receipt",
+      "line": 81
+    },
+    "HomeReviewCard_receiptHead__UDaz6": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptHead",
+      "line": 98
+    },
+    "HomeReviewCard_receiptMerchant__53dYj": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptMerchant",
+      "line": 107
+    },
+    "HomeReviewCard_receiptTotal__o_DiQ": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptTotal",
+      "line": 117
+    },
+    "HomeReviewCard_needsPerson__qdpda": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "needsPerson",
+      "line": 118
+    },
+    "HomeReviewCard_progressMerchant__eo4fI": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "progressMerchant",
+      "line": 119
+    },
+    "HomeReviewCard_receiptAmount__Z9fce": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptAmount",
+      "line": 125
+    },
+    "HomeReviewCard_receiptLines__ySoT3": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "receiptLines",
+      "line": 131
+    },
+    "HomeReviewCard_progress__C8DLh": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "progress",
+      "line": 132
+    },
+    "HomeReviewCard_finishedList__aVIIh": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "finishedList",
+      "line": 133
+    },
+    "HomeReviewCard_figure__DQt6t": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "figure",
+      "line": 148
+    },
+    "HomeReviewCard_suggestion__ndVu5": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "suggestion",
+      "line": 168
+    },
+    "HomeReviewCard_edit__3bpzg": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "edit",
+      "line": 169
+    },
+    "HomeReviewCard_finished__tf20U": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "finished",
+      "line": 170
+    },
+    "HomeReviewCard_finishedItem__f3rcF": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "finishedItem",
+      "line": 172
+    },
+    "HomeReviewCard_verdict__1VVwB": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "verdict",
+      "line": 186
+    },
+    "HomeReviewCard_category__QXL6D": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "category",
+      "line": 218
+    },
+    "HomeReviewCard_actions__XXCAa": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "actions",
+      "line": 237
+    },
+    "HomeReviewCard_editActions__P4P3z": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "editActions",
+      "line": 238
+    },
+    "HomeReviewCard_finishedActions__ofRXe": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "finishedActions",
+      "line": 239
+    },
+    "HomeReviewCard_undoSlot__XkwEy": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "undoSlot",
+      "line": 263
+    },
+    "HomeReviewCard_progressItem__MW7Pp": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "progressItem",
+      "line": 278
+    },
+    "HomeReviewCard_field__z35ba": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "field",
+      "line": 300
+    },
+    "HomeReviewCard_flight__3J6t2": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "flight",
+      "line": 362
+    },
+    "HomeReviewCard_live__jhgBq": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "live",
+      "line": 370
+    },
+    "HomeReviewCard_srOnly__zvcew": {
+      "file": "src/components/home/HomeReviewCard.module.css",
+      "local": "srOnly",
+      "line": 371
+    },
+    "ProjectAnnotations_study__Rzz1b": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "study",
+      "line": 1
+    },
+    "ProjectAnnotations_plate__nJ0H6": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "plate",
+      "line": 2
+    },
+    "ProjectAnnotations_art__9XE4T": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "art",
+      "line": 14
+    },
+    "ProjectAnnotations_glass__IY75N": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "glass",
+      "line": 15
+    },
+    "ProjectAnnotations_detail__9GwGN": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "detail",
+      "line": 16
+    },
+    "ProjectAnnotations_dimension__gIPmP": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "dimension",
+      "line": 18
+    },
+    "ProjectAnnotations_paper__YbabV": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "paper",
+      "line": 28
+    },
+    "ProjectAnnotations_rim__QJBLr": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "rim",
+      "line": 29
+    },
+    "ProjectAnnotations_sight__bmvBI": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "sight",
+      "line": 29
+    },
+    "ProjectAnnotations_grip__BFegR": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "grip",
+      "line": 31
+    },
+    "ProjectAnnotations_stops__0DISA": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "stops",
+      "line": 48
+    },
+    "ProjectAnnotations_note__0iBaJ": {
+      "file": "src/components/home/ProjectAnnotations.module.css",
+      "local": "note",
+      "line": 72
+    },
+    "ProjectReveal_reveal__FOw1O": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "reveal",
+      "line": 3
+    },
+    "ProjectReveal_stage__P_p_A": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "stage",
+      "line": 5
+    },
+    "ProjectReveal_overlay__Zz9_8": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "overlay",
+      "line": 12
+    },
+    "ProjectReveal_behind__rCpNm": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "behind",
+      "line": 21
+    },
+    "ProjectReveal_blueprint__NG9fO": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "blueprint",
+      "line": 31
+    },
+    "ProjectReveal_drawing__QId4x": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "drawing",
+      "line": 40
+    },
+    "ProjectReveal_maskKeep__QQs2P": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "maskKeep",
+      "line": 53
+    },
+    "ProjectReveal_maskCut__Zbr9Z": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "maskCut",
+      "line": 55
+    },
+    "ProjectReveal_stopPlain__gP2NG": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "stopPlain",
+      "line": 57
+    },
+    "ProjectReveal_leader__fwTOs": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "leader",
+      "line": 59
+    },
+    "ProjectReveal_glyph__Fp3UU": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "glyph",
+      "line": 67
+    },
+    "ProjectReveal_glyphStatus__edbg9": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "glyphStatus",
+      "line": 81
+    },
+    "ProjectReveal_glyphTime__ZqHTm": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "glyphTime",
+      "line": 82
+    },
+    "ProjectReveal_label__a5RLU": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "label",
+      "line": 84
+    },
+    "ProjectReveal_labelTime__DJ4P3": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "labelTime",
+      "line": 92
+    },
+    "ProjectReveal_labelStatus__PSFw_": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "labelStatus",
+      "line": 92
+    },
+    "ProjectReveal_labelProgress__JUkd3": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "labelProgress",
+      "line": 93
+    },
+    "ProjectReveal_labelSlider__rY1wv": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "labelSlider",
+      "line": 94
+    },
+    "ProjectReveal_leaderTime__gWU7t": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "leaderTime",
+      "line": 100
+    },
+    "ProjectReveal_leaderStatus__7fQf4": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "leaderStatus",
+      "line": 100
+    },
+    "ProjectReveal_leaderSlider__iMx2O": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "leaderSlider",
+      "line": 105
+    },
+    "ProjectReveal_leaderProgress__7HvU2": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "leaderProgress",
+      "line": 110
+    },
+    "ProjectReveal_seam__nVDA6": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "seam",
+      "line": 116
+    },
+    "ProjectReveal_grip__uKOFX": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "grip",
+      "line": 132
+    },
+    "ProjectReveal_sliderTarget__Gci2j": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "sliderTarget",
+      "line": 147
+    },
+    "ProjectReveal_scan__Bllac": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "scan",
+      "line": 156
+    },
+    "ProjectReveal_legend__i8N1r": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "legend",
+      "line": 179
+    },
+    "ProjectReveal_flip__PYJTV": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "flip",
+      "line": 188
+    },
+    "ProjectReveal_splitIcon__iv7j6": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "splitIcon",
+      "line": 201
+    },
+    "ProjectReveal_caption__4IRTx": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "caption",
+      "line": 203
+    },
+    "ProjectReveal_wideOnly__GdkPk": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "wideOnly",
+      "line": 222
+    },
+    "ProjectReveal_stopDetail__ZUWij": {
+      "file": "src/components/home/ProjectReveal.module.css",
+      "local": "stopDetail",
+      "line": 223
+    },
+    "Testimonials_section__C3vCr": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "section",
+      "line": 1
+    },
+    "Testimonials_container__BiFY5": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "container",
+      "line": 8
+    },
+    "Testimonials_heading___pDdD": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "heading",
+      "line": 13
+    },
+    "Testimonials_quotes__qWhC_": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "quotes",
+      "line": 20
+    },
+    "Testimonials_quote__3Wwkf": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "quote",
+      "line": 27
+    },
+    "Testimonials_words__KGcKn": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "words",
+      "line": 34
+    },
+    "Testimonials_author__PMVaV": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "author",
+      "line": 45
+    },
+    "Testimonials_portrait__z_VOL": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "portrait",
+      "line": 52
+    },
+    "Testimonials_name__hsfvc": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "name",
+      "line": 61
+    },
+    "Testimonials_role__s33cw": {
+      "file": "src/components/home/Testimonials.module.css",
+      "local": "role",
+      "line": 67
+    },
+    "Inspector_figure__UZdI9": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "figure",
+      "line": 2
+    },
+    "Inspector_caption__zotAn": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "caption",
+      "line": 8
+    },
+    "Inspector_slot__Yq0e6": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "slot",
+      "line": 24
+    },
+    "Inspector_brandPreview__N40SO": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandPreview",
+      "line": 31
+    },
+    "Inspector_placeholder__NVdQp": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "placeholder",
+      "line": 35
+    },
+    "Inspector_dock__XUeYc": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "dock",
+      "line": 56
+    },
+    "Inspector_status__qzqgw": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "status",
+      "line": 100
+    },
+    "Inspector_statusLine__BD0Vh": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "statusLine",
+      "line": 105
+    },
+    "Inspector_command__UAWJL": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "command",
+      "line": 113
+    },
+    "Inspector_letters__zmGxj": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "letters",
+      "line": 118
+    },
+    "Inspector_verdict__LBwVy": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "verdict",
+      "line": 128
+    },
+    "Inspector_exit__kvamZ": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "exit",
+      "line": 135
+    },
+    "Inspector_findings__lNJJU": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "findings",
+      "line": 148
+    },
+    "Inspector_findingLine__QZuaD": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "findingLine",
+      "line": 152
+    },
+    "Inspector_meta__cmG4p": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "meta",
+      "line": 158
+    },
+    "Inspector_cross__HZ5F_": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "cross",
+      "line": 170
+    },
+    "Inspector_notice__7RTj0": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "notice",
+      "line": 174
+    },
+    "Inspector_body__6LfYd": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "body",
+      "line": 186
+    },
+    "Inspector_brandSpecimen__Z8tWE": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandSpecimen",
+      "line": 221
+    },
+    "Inspector_colorLink__a09A3": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "colorLink",
+      "line": 231
+    },
+    "Inspector_sourceLink__259NS": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "sourceLink",
+      "line": 238
+    },
+    "Inspector_buttonLink__eYFGG": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "buttonLink",
+      "line": 239
+    },
+    "Inspector_linkReadout__EvaDt": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "linkReadout",
+      "line": 268
+    },
+    "Inspector_proof__DUw9d": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "proof",
+      "line": 282
+    },
+    "Inspector_actions__RrNMd": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "actions",
+      "line": 296
+    },
+    "Inspector_brandControl__U2aw6": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandControl",
+      "line": 298
+    },
+    "Inspector_brandRange__cVM53": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandRange",
+      "line": 305
+    },
+    "Inspector_brandReset__isMEQ": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandReset",
+      "line": 315
+    },
+    "Inspector_brandHelp__RXyaZ": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "brandHelp",
+      "line": 335
+    },
+    "Inspector_title__JXvT6": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "title",
+      "line": 341
+    },
+    "Inspector_selectionHeader__ZuGhi": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "selectionHeader",
+      "line": 351
+    },
+    "Inspector_source__C3_dE": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "source",
+      "line": 359
+    },
+    "Inspector_context__V0K65": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "context",
+      "line": 360
+    },
+    "Inspector_edit__tNtga": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "edit",
+      "line": 379
+    },
+    "Inspector_editLabel__hiPAz": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "editLabel",
+      "line": 385
+    },
+    "Inspector_stepper__TqeX8": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "stepper",
+      "line": 389
+    },
+    "Inspector_step__SU5dT": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "step",
+      "line": 396
+    },
+    "Inspector_editValue__FWhEw": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "editValue",
+      "line": 413
+    },
+    "Inspector_was__AxGIo": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "was",
+      "line": 424
+    },
+    "Inspector_changeBar__w9NHq": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "changeBar",
+      "line": 433
+    },
+    "Inspector_component__xMuwT": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "component",
+      "line": 444
+    },
+    "Inspector_componentJsx__KdZH1": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "componentJsx",
+      "line": 455
+    },
+    "Inspector_props__BvGQ9": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "props",
+      "line": 460
+    },
+    "Inspector_pin__uRkNk": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "pin",
+      "line": 482
+    },
+    "Inspector_close__tccD1": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "close",
+      "line": 499
+    },
+    "Inspector_callout__m_sQ8": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "callout",
+      "line": 521
+    },
+    "Inspector_property__JO6mS": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "property",
+      "line": 539
+    },
+    "Inspector_propertyName__yBe17": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "propertyName",
+      "line": 543
+    },
+    "Inspector_note__B8fCF": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "note",
+      "line": 552
+    },
+    "Inspector_where__7N7SX": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "where",
+      "line": 558
+    },
+    "Inspector_hint__stX5y": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "hint",
+      "line": 559
+    },
+    "Inspector_keys__ZJ8_G": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "keys",
+      "line": 565
+    },
+    "Inspector_builtLight__a9_C2": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "builtLight",
+      "line": 577
+    },
+    "Inspector_chain__K5sXy": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "chain",
+      "line": 586
+    },
+    "Inspector_severed__hYJ6X": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "severed",
+      "line": 609
+    },
+    "Inspector_severedNote__Vj4Rb": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "severedNote",
+      "line": 622
+    },
+    "Inspector_debris__HA2Dc": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "debris",
+      "line": 630
+    },
+    "Inspector_piece__hESLc": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "piece",
+      "line": 637
+    },
+    "Inspector_row__YGgv7": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "row",
+      "line": 675
+    },
+    "Inspector_propagationNode__VNTjI": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "propagationNode",
+      "line": 687
+    },
+    "Inspector_token__cbHxG": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "token",
+      "line": 713
+    },
+    "Inspector_propagationLink__9womm": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "propagationLink",
+      "line": 738
+    },
+    "Inspector_layer__xbrhq": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "layer",
+      "line": 760
+    },
+    "Inspector_valueMain__lP9KE": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "valueMain",
+      "line": 765
+    },
+    "Inspector_finding__3Fy_V": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "finding",
+      "line": 773
+    },
+    "Inspector_swatch__clBQg": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "swatch",
+      "line": 779
+    },
+    "Inspector_value__EeYo6": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "value",
+      "line": 789
+    },
+    "Inspector_literal__cPn_X": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "literal",
+      "line": 793
+    },
+    "Inspector_contrast__er8dE": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "contrast",
+      "line": 797
+    },
+    "Inspector_durationBar__Oso4d": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "durationBar",
+      "line": 808
+    },
+    "Inspector_curve__1mlw4": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "curve",
+      "line": 825
+    },
+    "Inspector_curveMarker__rJz5C": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "curveMarker",
+      "line": 837
+    },
+    "Inspector_footer__s__Wz": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "footer",
+      "line": 926
+    },
+    "Inspector_hueRow__OrkVA": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "hueRow",
+      "line": 948
+    },
+    "Inspector_hue__NBXgO": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "hue",
+      "line": 955
+    },
+    "Inspector_color__dAS8W": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "color",
+      "line": 959
+    },
+    "Inspector_chip__XYkdP": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "chip",
+      "line": 965
+    },
+    "Inspector_textButton__Qkx_3": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "textButton",
+      "line": 975
+    },
+    "Inspector_motionRow___GAf1": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "motionRow",
+      "line": 991
+    },
+    "Inspector_motionLabel__NF14N": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "motionLabel",
+      "line": 998
+    },
+    "Inspector_readout__Kwazq": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "readout",
+      "line": 1002
+    },
+    "Inspector_buildLine__631JV": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "buildLine",
+      "line": 1011
+    },
+    "Inspector_inspectHere__2yt59": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "inspectHere",
+      "line": 1038
+    },
+    "Inspector_traceBack__ZXjlh": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "traceBack",
+      "line": 1053
+    },
+    "Inspector_toggle__CQjfQ": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "toggle",
+      "line": 1065
+    },
+    "Inspector_toggleIcon__d37vM": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "toggleIcon",
+      "line": 1084
+    },
+    "Inspector_retryLabel__Z7ooq": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "retryLabel",
+      "line": 1106
+    },
+    "Inspector_overlay__vgbm9": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "overlay",
+      "line": 1112
+    },
+    "Inspector_live__fs76F": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "live",
+      "line": 1189
+    },
+    "Inspector_srOnly__Fh16g": {
+      "file": "src/components/inspector/Inspector.module.css",
+      "local": "srOnly",
+      "line": 1190
+    },
+    "InspectorTrace_reader__mVC6W": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "reader",
+      "line": 1
+    },
+    "InspectorTrace_top__TPqmK": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "top",
+      "line": 15
+    },
+    "InspectorTrace_path__XcHYZ": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "path",
+      "line": 16
+    },
+    "InspectorTrace_empty__vWWhC": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "empty",
+      "line": 16
+    },
+    "InspectorTrace_prompt__lXm7J": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "prompt",
+      "line": 20
+    },
+    "InspectorTrace_why__fpmrQ": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "why",
+      "line": 21
+    },
+    "InspectorTrace_value__4Rq2o": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "value",
+      "line": 43
+    },
+    "InspectorTrace_more__zwZTl": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "more",
+      "line": 49
+    },
+    "InspectorTrace_srOnly__QwAhG": {
+      "file": "src/components/inspector/InspectorTrace.module.css",
+      "local": "srOnly",
+      "line": 51
+    },
+    "MatchPage_page__4NEAy": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "MatchPage_container__KSp8D": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "container",
+      "line": 8
+    },
+    "MatchPage_header__JoLKl": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "header",
+      "line": 14
+    },
+    "MatchPage_copy__xfTEh": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "copy",
+      "line": 29
+    },
+    "MatchPage_notice__d7Ua8": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "notice",
+      "line": 30
+    },
+    "MatchPage_summary__IstX0": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "summary",
+      "line": 36
+    },
+    "MatchPage_layout__CYrFj": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "layout",
+      "line": 42
+    },
+    "MatchPage_form__X4_yZ": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "form",
+      "line": 43
+    },
+    "MatchPage_stack__wraL9": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "stack",
+      "line": 44
+    },
+    "MatchPage_results__79Okt": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "results",
+      "line": 45
+    },
+    "MatchPage_events__rWt4C": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "events",
+      "line": 46
+    },
+    "MatchPage_choice__WZfuu": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "choice",
+      "line": 52
+    },
+    "MatchPage_actions__63PWz": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "actions",
+      "line": 74
+    },
+    "MatchPage_score__Pex08": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "score",
+      "line": 80
+    },
+    "MatchPage_requirement__KTwQ4": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "requirement",
+      "line": 81
+    },
+    "MatchPage_group__ozFez": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "group",
+      "line": 82
+    },
+    "MatchPage_groupTitle__4YXb3": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "groupTitle",
+      "line": 90
+    },
+    "MatchPage_result__tIAgm": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "result",
+      "line": 96
+    },
+    "MatchPage_split__aytVI": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "split",
+      "line": 102
+    },
+    "MatchPage_work__QcENp": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "work",
+      "line": 103
+    },
+    "MatchPage_row__TJGH_": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "row",
+      "line": 104
+    },
+    "MatchPage_rowText__87uHa": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "rowText",
+      "line": 105
+    },
+    "MatchPage_splitBar__P_ZWt": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "splitBar",
+      "line": 111
+    },
+    "MatchPage_splitShown__1Yddi": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "splitShown",
+      "line": 117
+    },
+    "MatchPage_splitPartial__m_S0V": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "splitPartial",
+      "line": 118
+    },
+    "MatchPage_splitMissing__r62l0": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "splitMissing",
+      "line": 119
+    },
+    "MatchPage_rowMeta__DzFMB": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "rowMeta",
+      "line": 144
+    },
+    "MatchPage_reason__Hhuhe": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "reason",
+      "line": 152
+    },
+    "MatchPage_reqText__3IauO": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "reqText",
+      "line": 158
+    },
+    "MatchPage_srOnly___cT2y": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "srOnly",
+      "line": 164
+    },
+    "MatchPage_importance__hmHjQ": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "importance",
+      "line": 172
+    },
+    "MatchPage_nice__ExmLm": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "nice",
+      "line": 192
+    },
+    "MatchPage_more__ubcOo": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "more",
+      "line": 207
+    },
+    "MatchPage_percent__unoUv": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "percent",
+      "line": 223
+    },
+    "MatchPage_potential__kp1x8": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "potential",
+      "line": 228
+    },
+    "MatchPage_percentValue__u3Qlq": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "percentValue",
+      "line": 234
+    },
+    "MatchPage_kind__M_IwC": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "kind",
+      "line": 238
+    },
+    "MatchPage_link__mUaeN": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "link",
+      "line": 244
+    },
+    "MatchPage_code__BAyJd": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "code",
+      "line": 265
+    },
+    "MatchPage_statusLine__SkCc4": {
+      "file": "src/components/match/MatchPage.module.css",
+      "local": "statusLine",
+      "line": 323
+    },
+    "ChapterNav_slot__a39iI": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "slot",
+      "line": 1
+    },
+    "ChapterNav_menu__kQ7CT": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "menu",
+      "line": 2
+    },
+    "ChapterNav_count__2euq4": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "count",
+      "line": 21
+    },
+    "ChapterNav_ticks___QuT5": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "ticks",
+      "line": 22
+    },
+    "ChapterNav_current__NVWG8": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "current",
+      "line": 29
+    },
+    "ChapterNav_context__24sek": {
+      "file": "src/components/navigation/ChapterNav.module.css",
+      "local": "context",
+      "line": 40
+    },
+    "PrimaryNav_bar__hw570": {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "local": "bar",
+      "line": 2
+    },
+    "PrimaryNav_nav__Jm1mz": {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "local": "nav",
+      "line": 12
+    },
+    "PrimaryNav_actions__Wx0PF": {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "local": "actions",
+      "line": 23
+    },
+    "PrimaryNav_mask___rGyv": {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "local": "mask",
+      "line": 59
+    },
+    "PrimaryNav_link__F8s9M": {
+      "file": "src/components/navigation/PrimaryNav.module.css",
+      "local": "link",
+      "line": 62
+    },
+    "RelatedNavigation_navigation__BQpk_": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "navigation",
+      "line": 1
+    },
+    "RelatedNavigation_link__NFtH5": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "link",
+      "line": 12
+    },
+    "RelatedNavigation_next__1v9ND": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "next",
+      "line": 30
+    },
+    "RelatedNavigation_direction__5Afai": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "direction",
+      "line": 35
+    },
+    "RelatedNavigation_arrow__88ve4": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "arrow",
+      "line": 47
+    },
+    "RelatedNavigation_arrowBack__duIRy": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "arrowBack",
+      "line": 67
+    },
+    "RelatedNavigation_title__RdN8I": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "title",
+      "line": 72
+    },
+    "RelatedNavigation_arrowFront__Kl3uw": {
+      "file": "src/components/navigation/RelatedNavigation.module.css",
+      "local": "arrowFront",
+      "line": 108
+    },
+    "PrivacyPage_page__N19AP": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "PrivacyPage_container__lR0yp": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "container",
+      "line": 7
+    },
+    "PrivacyPage_backLink__ka_TI": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "backLink",
+      "line": 13
+    },
+    "PrivacyPage_header__9Luxf": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "header",
+      "line": 29
+    },
+    "PrivacyPage_content__kBCTq": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "content",
+      "line": 44
+    },
+    "PrivacyPage_control__58QTA": {
+      "file": "src/components/privacy/PrivacyPage.module.css",
+      "local": "control",
+      "line": 93
+    },
+    "Footer_footer__4T_oq": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "footer",
+      "line": 1
+    },
+    "Footer_container__ksGHR": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "container",
+      "line": 8
+    },
+    "Footer_main__jBxka": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "main",
+      "line": 13
+    },
+    "Footer_contactHeading__bXD3h": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "contactHeading",
+      "line": 22
+    },
+    "Footer_availability___JmDf": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "availability",
+      "line": 44
+    },
+    "Footer_socialLinks___bk2N": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "socialLinks",
+      "line": 50
+    },
+    "Footer_socialLink__7p5Bz": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "socialLink",
+      "line": 56
+    },
+    "Footer_icon__8bgwo": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "icon",
+      "line": 65
+    },
+    "Footer_bottom__k0S83": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "bottom",
+      "line": 75
+    },
+    "Footer_copyright__2zgn2": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "copyright",
+      "line": 85
+    },
+    "Footer_preferences__W8BnF": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "preferences",
+      "line": 90
+    },
+    "Footer_controls__opLEl": {
+      "file": "src/components/shell/Footer.module.css",
+      "local": "controls",
+      "line": 100
+    },
+    "NotFound_page__k6u6_": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "NotFound_container__GkYjX": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "container",
+      "line": 7
+    },
+    "NotFound_status__mZllX": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "status",
+      "line": 14
+    },
+    "NotFound_code__DKve3": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "code",
+      "line": 38
+    },
+    "NotFound_title__3zYdC": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "title",
+      "line": 46
+    },
+    "NotFound_lead__u1CCI": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "lead",
+      "line": 54
+    },
+    "NotFound_chain__2x5ph": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "chain",
+      "line": 62
+    },
+    "NotFound_actions__qzTkb": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "actions",
+      "line": 125
+    },
+    "NotFound_link__4uqCH": {
+      "file": "src/components/shell/NotFound.module.css",
+      "local": "link",
+      "line": 132
+    },
+    "SiteHeader_header__kYyAy": {
+      "file": "src/components/shell/SiteHeader.module.css",
+      "local": "header",
+      "line": 1
+    },
+    "SiteHeader_inner__Re6u4": {
+      "file": "src/components/shell/SiteHeader.module.css",
+      "local": "inner",
+      "line": 24
+    },
+    "SiteHeader_controls__ZHG65": {
+      "file": "src/components/shell/SiteHeader.module.css",
+      "local": "controls",
+      "line": 35
+    },
+    "ThemeControl_control__s13SC": {
+      "file": "src/components/shell/ThemeControl.module.css",
+      "local": "control",
+      "line": 1
+    },
+    "ThemeControl_options__FLGF3": {
+      "file": "src/components/shell/ThemeControl.module.css",
+      "local": "options",
+      "line": 10
+    },
+    "ThemeControl_option__jpdA4": {
+      "file": "src/components/shell/ThemeControl.module.css",
+      "local": "option",
+      "line": 14
+    },
+    "MotionBench_section__cATAZ": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "section",
+      "line": 1
+    },
+    "MotionBench_heading__gG28E": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "heading",
+      "line": 2
+    },
+    "MotionBench_bench__il1UN": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "bench",
+      "line": 5
+    },
+    "MotionBench_toolbar__aLeek": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "toolbar",
+      "line": 6
+    },
+    "MotionBench_context__i1Vo_": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "context",
+      "line": 7
+    },
+    "MotionBench_option__nx__d": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "option",
+      "line": 8
+    },
+    "MotionBench_study__y2y2P": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "study",
+      "line": 9
+    },
+    "MotionBench_plot__u136w": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "plot",
+      "line": 10
+    },
+    "MotionBench_axes__Oo0uq": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "axes",
+      "line": 13
+    },
+    "MotionBench_reference__yCevq": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "reference",
+      "line": 14
+    },
+    "MotionBench_curve__jlTxk": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "curve",
+      "line": 15
+    },
+    "MotionBench_probe__wyno4": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "probe",
+      "line": 16
+    },
+    "MotionBench_progressLabel__VhQqR": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "progressLabel",
+      "line": 17
+    },
+    "MotionBench_timeLabel__6ZMNF": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "timeLabel",
+      "line": 17
+    },
+    "MotionBench_playback__ELZtO": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "playback",
+      "line": 20
+    },
+    "MotionBench_duration__UQmBE": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "duration",
+      "line": 21
+    },
+    "MotionBench_description__g4ape": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "description",
+      "line": 23
+    },
+    "MotionBench_rail__F2BMc": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "rail",
+      "line": 24
+    },
+    "MotionBench_sample__nJXbk": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "sample",
+      "line": 25
+    },
+    "MotionBench_readout__FwkfP": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "readout",
+      "line": 26
+    },
+    "MotionBench_playActions__RvP4R": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "playActions",
+      "line": 27
+    },
+    "MotionBench_source__yCSdi": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "source",
+      "line": 29
+    },
+    "MotionBench_contextControl__McUuD": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "contextControl",
+      "line": 30
+    },
+    "MotionBench_status__4CejK": {
+      "file": "src/components/tokens/MotionBench.module.css",
+      "local": "status",
+      "line": 36
+    },
+    "TokenGraph_workbench__qHoko": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "workbench",
+      "line": 1
+    },
+    "TokenGraph_toolbar__04y26": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "toolbar",
+      "line": 10
+    },
+    "TokenGraph_field__1w0U9": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "field",
+      "line": 17
+    },
+    "TokenGraph_picker__8BHoJ": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "picker",
+      "line": 20
+    },
+    "TokenGraph_pickerArrow__pbe__": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "pickerArrow",
+      "line": 37
+    },
+    "TokenGraph_context__4pWHc": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "context",
+      "line": 50
+    },
+    "TokenGraph_help__4FpuO": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "help",
+      "line": 51
+    },
+    "TokenGraph_stage__MHgLV": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "stage",
+      "line": 52
+    },
+    "TokenGraph_builtLight__iEHDp": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "builtLight",
+      "line": 65
+    },
+    "TokenGraph_wires__3OO4F": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "wires",
+      "line": 73
+    },
+    "TokenGraph_column__M8wyZ": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "column",
+      "line": 77
+    },
+    "TokenGraph_layerHeading__K0RAB": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "layerHeading",
+      "line": 78
+    },
+    "TokenGraph_nodes__fKuR4": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "nodes",
+      "line": 80
+    },
+    "TokenGraph_node__iv5ce": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "node",
+      "line": 81
+    },
+    "TokenGraph_value___tOvJ": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "value",
+      "line": 101
+    },
+    "TokenGraph_swatch__tAIeF": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "swatch",
+      "line": 102
+    },
+    "TokenGraph_finding__FrVjN": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "finding",
+      "line": 103
+    },
+    "TokenGraph_empty__2wrtv": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "empty",
+      "line": 104
+    },
+    "TokenGraph_summary__OPeDg": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "summary",
+      "line": 105
+    },
+    "TokenGraph_experiment__dXeGn": {
+      "file": "src/components/tokens/TokenGraph.module.css",
+      "local": "experiment",
+      "line": 106
+    },
+    "PageTransition_surface__ORC39": {
+      "file": "src/components/transitions/PageTransition.module.css",
+      "local": "surface",
+      "line": 4
+    },
+    "Button_button__hMNEn": {
+      "file": "src/components/ui/Button.module.css",
+      "local": "button",
+      "line": 1
+    },
+    "DisclosureSummary_summary__KTtGg": {
+      "file": "src/components/ui/DisclosureSummary.module.css",
+      "local": "summary",
+      "line": 1
+    },
+    "DisclosureSummary_label__D98F2": {
+      "file": "src/components/ui/DisclosureSummary.module.css",
+      "local": "label",
+      "line": 23
+    },
+    "DisclosureSummary_caret__m8pXf": {
+      "file": "src/components/ui/DisclosureSummary.module.css",
+      "local": "caret",
+      "line": 27
+    },
+    "FileField_drop__I2D1c": {
+      "file": "src/components/ui/FileField.module.css",
+      "local": "drop",
+      "line": 1
+    },
+    "FileField_label__7YMTF": {
+      "file": "src/components/ui/FileField.module.css",
+      "local": "label",
+      "line": 16
+    },
+    "FileField_hint__o_m_W": {
+      "file": "src/components/ui/FileField.module.css",
+      "local": "hint",
+      "line": 22
+    },
+    "FileField_input__eBm6d": {
+      "file": "src/components/ui/FileField.module.css",
+      "local": "input",
+      "line": 28
+    },
+    "LiveStatus_status__8U0TV": {
+      "file": "src/components/ui/LiveStatus.module.css",
+      "local": "status",
+      "line": 1
+    },
+    "Segmented_segmented__D2133": {
+      "file": "src/components/ui/Segmented.module.css",
+      "local": "segmented",
+      "line": 2
+    },
+    "Segmented_option__qj2Ty": {
+      "file": "src/components/ui/Segmented.module.css",
+      "local": "option",
+      "line": 12
+    },
+    "Segmented_input__8fpst": {
+      "file": "src/components/ui/Segmented.module.css",
+      "local": "input",
+      "line": 21
+    },
+    "Segmented_label__tl66s": {
+      "file": "src/components/ui/Segmented.module.css",
+      "local": "label",
+      "line": 29
+    },
+    "Slider_slider__17_ow": {
+      "file": "src/components/ui/Slider.module.css",
+      "local": "slider",
+      "line": 1
+    },
+    "Slider_track__wTcu6": {
+      "file": "src/components/ui/Slider.module.css",
+      "local": "track",
+      "line": 8
+    },
+    "Slider_input__Ac68n": {
+      "file": "src/components/ui/Slider.module.css",
+      "local": "input",
+      "line": 21
+    },
+    "StatusText_status__LG9fT": {
+      "file": "src/components/ui/StatusText.module.css",
+      "local": "status",
+      "line": 1
+    },
+    "TextArea_field__QluoL": {
+      "file": "src/components/ui/TextArea.module.css",
+      "local": "field",
+      "line": 1
+    },
+    "TextArea_label__IHQO_": {
+      "file": "src/components/ui/TextArea.module.css",
+      "local": "label",
+      "line": 6
+    },
+    "TextArea_hint__3ZMO4": {
+      "file": "src/components/ui/TextArea.module.css",
+      "local": "hint",
+      "line": 11
+    },
+    "TextArea_input__ikxnW": {
+      "file": "src/components/ui/TextArea.module.css",
+      "local": "input",
+      "line": 17
+    },
+    "WorkCatalog_page__M3yLT": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "page",
+      "line": 1
+    },
+    "WorkCatalog_catalog__VouSf": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "catalog",
+      "line": 8
+    },
+    "WorkCatalog_header__UmJvZ": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "header",
+      "line": 14
+    },
+    "WorkCatalog_filters__bU6qr": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "filters",
+      "line": 32
+    },
+    "WorkCatalog_resultCount__R_69F": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "resultCount",
+      "line": 72
+    },
+    "WorkCatalog_project__9skUl": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "project",
+      "line": 80
+    },
+    "WorkCatalog_withPreview__3OwoA": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "withPreview",
+      "line": 91
+    },
+    "WorkCatalog_projectBody__h11Ct": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "projectBody",
+      "line": 91
+    },
+    "WorkCatalog_preview__Dh0_o": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "preview",
+      "line": 97
+    },
+    "WorkCatalog_projectMeta__K3e_s": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "projectMeta",
+      "line": 106
+    },
+    "WorkCatalog_summary__i3HEa": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "summary",
+      "line": 146
+    },
+    "WorkCatalog_role__DVzBg": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "role",
+      "line": 153
+    },
+    "WorkCatalog_technologies__xMvLZ": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "technologies",
+      "line": 159
+    },
+    "WorkCatalog_previewLink__5i_jC": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "previewLink",
+      "line": 176
+    },
+    "WorkCatalog_previewViewport__aMRyz": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "previewViewport",
+      "line": 187
+    },
+    "WorkCatalog_previewAction__hAvvH": {
+      "file": "src/components/work/WorkCatalog.module.css",
+      "local": "previewAction",
+      "line": 200
+    }
+  }
+}

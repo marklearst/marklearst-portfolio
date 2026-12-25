@@ -1,0 +1,30 @@
+{
+  "Button": {
+    "file": "src/components/ui/Button.tsx",
+    "line": 26,
+    "description": "The site's button. Its colors and timing are component tokens, so the\ninspector can name them: `component.button.primary.background` and the rest.",
+    "props": [
+      {
+        "name": "variant",
+        "type": "'primary' | 'accent' | 'secondary' | 'ghost'",
+        "optional": true,
+        "default": "'primary'",
+        "description": "How loud the action is. One primary per view."
+      },
+      {
+        "name": "size",
+        "type": "'md' | 'sm'",
+        "optional": true,
+        "default": "'md'",
+        "description": null
+      },
+      {
+        "name": "asChild",
+        "type": "boolean",
+        "optional": true,
+        "default": "false",
+        "description": "Render the child element with the button's styles and behavior, for links that should look like buttons."
+      }
+    ]
+  }
+}

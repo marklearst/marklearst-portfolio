@@ -84,7 +84,7 @@ export default function RootLayout({
       <body>
         <a className='skip-link' href='#page-content'>Skip to content</a>
 
-        <InspectorProvider check={BUILD_CHECK} hoverDuration={hoverDuration} brand={brand} themeColors={themeColors}>
+        <InspectorProvider check={BUILD_CHECK} hoverDuration={hoverDuration} brand={brand} themeColors={themeColors} commit={process.env.VERCEL_GIT_COMMIT_SHA ?? null}>
           <SiteHeader />
           <PageTransition>{children}</PageTransition>
           <FloatingInspector />

@@ -21,7 +21,7 @@ type AuthoredValue = {
   priority: number
   provenance: { uri?: string; pointer?: string }[]
 }
-type FragmentToken = { id: string; path: string[]; type: string; values: AuthoredValue[] }
+type FragmentToken = { id: string; path: string[]; type: string; values: AuthoredValue[]; provenance: { uri?: string; pointer?: string }[] }
 type Fragment = { source: unknown; groups: unknown[]; tokens: FragmentToken[] }
 type Alias = { token: string; css?: string }
 
@@ -207,8 +207,30 @@ export interface FrozenValue {
 export interface GraphEdits {
   /** New literal values for base tokens, by path: a rebrand. */
   literals?: Readonly<Record<string, unknown>> | null
+  /** New pixel values for radius and spacing tokens, by path. */
+  dimensions?: Readonly<Record<string, { value: number; unit: 'px' }>> | null
+  /** A meaning token pointed at another base token, by path. Type roles use this. */
+  references?: Readonly<Record<string, string>> | null
   /** Set while a rule is broken: BREAK_PATH holds these literals instead of its references. */
   frozen?: readonly FrozenValue[] | null
+}
+
+export const FONT_SIZES = TOKEN_PATHS.filter((path) => path.startsWith('font.size.'))
+  .sort((a, b) => Number(a.slice('font.size.'.length)) - Number(b.slice('font.size.'.length)))
+
+/** The DTCG file and pointer a token was authored in. */
+export function tokenSource(path: string): { file: string; pointer: string } | null {
+  const token = tokensByPath.get(path)
+  const uri = token?.provenance[0]?.uri
+  const pointer = token?.provenance[0]?.pointer
+  return uri && pointer ? { file: uri, pointer } : null
+}
+
+export function authoredValue(path: string): unknown {
+  const value = tokensByPath.get(path)?.values[0]?.value
+  if (!value) return null
+  if (value.kind === 'literal') return value.value
+  return `{${pathById.get(value.target) ?? ''}}`
 }
 
 const graphs = new Map<string, TokenGraph>()
@@ -216,8 +238,10 @@ const graphs = new Map<string, TokenGraph>()
 /** The site's token graph with a visitor's edits applied. */
 export function editedGraph(edits: GraphEdits = {}): TokenGraph {
   const literals = edits.literals ?? null
+  const dimensions = edits.dimensions ?? null
+  const references = edits.references ?? null
   const frozen = edits.frozen ?? null
-  const key = JSON.stringify([literals, frozen])
+  const key = JSON.stringify([literals, dimensions, references, frozen])
   let graph = graphs.get(key)
   if (!graph) {
     const fragment: Fragment = {
@@ -226,6 +250,15 @@ export function editedGraph(edits: GraphEdits = {}): TokenGraph {
         const path = token.path.join('.')
         if (literals && path in literals) {
           return { ...token, values: token.values.map((authored) => ({ ...authored, value: { kind: 'literal' as const, value: literals[path] } })) }
+        }
+        if (dimensions && path in dimensions) {
+          return { ...token, values: token.values.map((authored) => ({ ...authored, value: { kind: 'literal' as const, value: dimensions[path] } })) }
+        }
+        if (references && path in references) {
+          const target = tokensByPath.get(references[path])?.id
+          if (target) {
+            return { ...token, values: token.values.map((authored) => ({ ...authored, value: { kind: 'reference' as const, target } })) }
+          }
         }
         if (frozen && path === BREAK_PATH) {
           return {
@@ -279,10 +312,19 @@ export function contextPermutations(): ContextSelection[] {
 export function editsCss(edits: GraphEdits): string {
   const graph = editedGraph(edits)
   const rules: string[] = []
+  const root: string[] = []
   if (edits.literals) {
-    const declarations = Object.entries(edits.literals).map(([path, value]) => `${cssVar(path)}: ${formatValue(typeOf(path)!, value, false).css};`)
+    root.push(...Object.entries(edits.literals).map(([path, value]) => `${cssVar(path)}: ${formatValue(typeOf(path)!, value, false).css};`))
+  }
+  if (edits.dimensions) {
+    root.push(...Object.entries(edits.dimensions).map(([path, value]) => `${cssVar(path)}: ${formatValue('dimension', value, false).css};`))
+  }
+  if (edits.references) {
+    root.push(...Object.entries(edits.references).map(([path, target]) => `${cssVar(path)}: var(${cssVar(target)});`))
+  }
+  if (root.length) {
     // Tripled so it outranks the compound context block, which restates every base variable.
-    rules.push(`:root:root:root { ${declarations.join(' ')} }`)
+    rules.push(`:root:root:root { ${root.join(' ')} }`)
   }
   if (edits.frozen) {
     for (const selection of contextPermutations()) {
@@ -293,5 +335,30 @@ export function editsCss(edits: GraphEdits): string {
       rules.push(`${selector || ':root'} { ${cssVar(BREAK_PATH)}: ${graph.chain(BREAK_PATH, selection)!.value.css}; }`)
     }
   }
+  const pin = pinInspectorCss(edits)
+  if (pin) rules.push(pin)
   return rules.join('\n')
+}
+
+/** Tokens the dock and Inspect chrome read. Restated as built so an edit cannot resize the tool. */
+function pinInspectorCss(edits: GraphEdits): string {
+  if (!edits.dimensions && !edits.references) return ''
+  const built = tokenGraph()
+  const paths = TOKEN_PATHS.filter((path) =>
+    path.startsWith('space.') || path.startsWith('radius.') || path.startsWith('font.size.') || /^semantic\.type\.[^.]+\.size$/.test(path),
+  )
+  const declarations: string[] = []
+  for (const path of paths) {
+    const chain = built.chain(path, DEFAULT_SELECTION)
+    const variable = cssVar(path)
+    if (!chain || !variable) continue
+    if (edits.references?.[path]) declarations.push(`${variable}: var(${cssVar(built.chain(path, DEFAULT_SELECTION)!.steps.at(-1)!.path)});`)
+    else declarations.push(`${variable}: ${chain.value.css};`)
+    for (const [alias, entry] of Object.entries(data.aliases)) {
+      if (entry.token !== path) continue
+      const css = entry.css ? entry.css.replace('{var}', `var(${variable})`) : `var(${variable})`
+      declarations.push(`${alias}: ${css};`)
+    }
+  }
+  return declarations.length ? `[data-inspector-ui] { ${declarations.join(' ')} }` : ''
 }

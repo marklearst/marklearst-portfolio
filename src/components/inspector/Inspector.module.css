@@ -370,6 +370,114 @@
   overflow-wrap: anywhere;
 }
 
+.source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.edit {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.editLabel {
+  color: var(--color-ink-muted);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.step {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--color-ink-primary);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.step:disabled {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.editValue {
+  display: grid;
+  margin: 0;
+  min-width: 0;
+  color: var(--color-ink-secondary);
+}
+
+.editValue code {
+  overflow-wrap: anywhere;
+}
+
+.was {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.changeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.changeBar p {
+  margin: 0;
+}
+
+.component {
+  margin-top: var(--space-3);
+}
+
+.component summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+
+.componentJsx {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.props {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.props dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.props dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.component a {
+  color: var(--color-ink-primary);
+}
+
 /* Its label says which state it is in. The edge only repeats it. */
 .pin {
   min-height: 28px;
@@ -1158,6 +1266,33 @@
     border-bottom: 0;
     border-radius: var(--radius-5) var(--radius-5) 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* The selected element comes first. The check is one line under it. */
+  .dock[data-inspector-dock='floating'] .body {
+    order: 1;
+  }
+
+  .dock[data-inspector-dock='floating'] .status {
+    order: 2;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .dock[data-inspector-dock='floating'] .footer {
+    order: 3;
+  }
+
+  .dock[data-inspector-dock='floating'] .traceBack {
+    order: 0;
+  }
+
+  .dock[data-inspector-dock='floating'] .meta,
+  .dock[data-inspector-dock='floating'] .command {
+    display: none;
+  }
+
+  .dock[data-inspector-dock='floating'] .statusLine {
+    flex-wrap: nowrap;
   }
 }
 

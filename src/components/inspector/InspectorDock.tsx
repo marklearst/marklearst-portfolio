@@ -14,6 +14,7 @@ import { useInspector, useInspectorController } from './InspectorProvider'
 import { Color, RowHint, TokenChain } from './InspectorTokenChain'
 import { observeChainPropagation } from './chain-propagation'
 import { LoadedInspectorDetails as Details } from './load-inspector-details'
+import { ChangeBar } from './InspectorEdits'
 import styles from './Inspector.module.css'
 
 // The inspector's dock, in parts. Compose the ones a placement needs:
@@ -405,6 +406,7 @@ export function InspectorControls({ ruleInPreview = false }: { ruleInPreview?: b
 
   return (
     <div className={styles.footer}>
+      <ChangeBar />
       <div className={styles.actions}>
         <Button variant='secondary' data-dock-verb='' data-dock-focus='inspect' onClick={(event) => void controller.toggleInspecting(event.currentTarget)}>
           {inspecting ? 'Stop inspecting' : 'Inspect this page'}

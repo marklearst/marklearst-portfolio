@@ -42,7 +42,10 @@ const GROUPS: readonly Group[] = [
   },
   { id: 'edge', label: 'Edge', props: ['box-shadow'], declared: /^box-shadow$/, inherited: false, family: 'paint' },
   { id: 'outline', label: 'Outline', props: ['outline-color'], declared: /^outline(-color)?$/, inherited: false, family: 'paint' },
-  { id: 'padding', label: 'Top padding', props: ['padding-top'], declared: /^padding(?:-|$)/, inherited: false, family: 'type' },
+  { id: 'padding', label: 'Padding', props: ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'], declared: /^padding(?:-|$)/, inherited: false, family: 'type' },
+  { id: 'gap', label: 'Gap', props: ['row-gap', 'column-gap'], declared: /^(gap|row-gap|column-gap)$/, inherited: false, family: 'type' },
+  { id: 'margin', label: 'Margin', props: ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'], declared: /^margin(?:-|$)/, inherited: false, family: 'type' },
+  { id: 'radius', label: 'Corner radius', props: ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'], declared: /^border(-radius|-.*-radius)?$/, inherited: false, family: 'type' },
   { id: 'size', label: 'Type size', props: ['font-size'], declared: /^font(-size)?$/, inherited: true, family: 'type' },
   { id: 'typeface', label: 'Typeface', props: ['font-family'], declared: /^font(-family)?$/, inherited: true, family: 'type' },
   { id: 'duration', label: 'Motion', props: ['transition-duration', 'animation-duration'], declared: /^(transition|animation)/, inherited: false, family: 'motion' },
@@ -263,6 +266,22 @@ export function createElementInspector(index: readonly IndexedRule[], excluded: 
       return durations.length ? durations.map((part) => `${Math.round(Number.parseFloat(part) * 1000)}ms`).join(', ') : null
     }
     if (group.id === 'size' && element.textContent?.trim()) return style.fontSize
+    if (group.id === 'padding') {
+      const sides = group.props.map((prop) => style.getPropertyValue(prop)).filter((value) => Number.parseFloat(value) > 0)
+      return sides.length ? [...new Set(sides)].join(', ') : null
+    }
+    if (group.id === 'gap') {
+      const gaps = group.props.map((prop) => style.getPropertyValue(prop)).filter((value) => value && value !== 'normal' && Number.parseFloat(value) > 0)
+      return gaps.length ? [...new Set(gaps)].join(', ') : null
+    }
+    if (group.id === 'margin') {
+      const sides = group.props.map((prop) => style.getPropertyValue(prop)).filter((value) => Number.parseFloat(value) !== 0)
+      return sides.length ? [...new Set(sides)].join(', ') : null
+    }
+    if (group.id === 'radius') {
+      const corners = group.props.map((prop) => style.getPropertyValue(prop)).filter((value) => Number.parseFloat(value) > 0)
+      return corners.length ? [...new Set(corners)].join(', ') : null
+    }
     return null
   }
 
