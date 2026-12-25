@@ -1,5 +1,5 @@
 import { durationMs, easing } from '@/lib/motion-tokens'
-import { swipeDestination } from './work-swipe-intent'
+import { previewOwnsPointer, swipeDestination } from './work-swipe-intent'
 
 interface Gesture {
   pointer: number
@@ -56,7 +56,7 @@ export function attachWorkSwipe(stage: HTMLElement, select: (id: string) => void
   function down(event: PointerEvent) {
     suppressClick = false
     if (!event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-    if (!(event.target instanceof Element) || !event.target.closest('[data-work-preview]')) return
+    if (!previewOwnsPointer(event.target)) return
     if (document.documentElement.hasAttribute('data-inspecting')) return
     clear()
     const index = panels.findIndex(panel => panel.dataset.active === 'true')

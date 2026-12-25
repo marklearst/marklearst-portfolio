@@ -1,3 +1,11 @@
+/** The preview owns a swipe. The seam grip owns its own drag. */
+export function previewOwnsPointer(target: EventTarget | null | undefined) {
+  if (!target || typeof target !== 'object' || !('closest' in target) || typeof (target as Element).closest !== 'function') return false
+  const element = target as Element
+  if (element.closest('[data-seam-control]')) return false
+  return Boolean(element.closest('[data-work-preview]'))
+}
+
 /** Input tolerances stay constant when presentation motion is slowed or reduced. */
 export function swipeDestination(index: number, count: number, width: number, offset: number, velocity: number, age: number) {
   const projected = offset + (age < 60 ? velocity * 140 : 0)

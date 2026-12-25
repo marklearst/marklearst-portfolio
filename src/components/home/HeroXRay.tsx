@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { SPECIMEN_SIZE } from './hero-spec'
 import { FINAL_TITLE, HERO_TITLES, RESTING_SPLIT, type TitlePhase } from './hero-titles'
+import { peelFromGuide, peelFromRange, rangeFromPeel } from './seam'
 import { useHeroTitles } from './useHeroTitles'
 import styles from './Hero.module.css'
 
@@ -57,10 +58,7 @@ export default function HeroXRay({ sourceToken }: { sourceToken: string }) {
 
   function takeGuide() {
     if ((frame.phase === 'entering' || frame.phase === 'docking' || mode === 'switch') && grip.current && stage.current) {
-      const sheet = stage.current.getBoundingClientRect()
-      const guide = grip.current.getBoundingClientRect()
-      const position = 100 * (guide.left + guide.width / 2 - sheet.left) / sheet.width
-      setPeel(Math.max(0, Math.min(100, position)))
+      setPeel(peelFromGuide(stage.current.getBoundingClientRect(), grip.current.getBoundingClientRect()))
     }
     setMode('drag')
     hold()
@@ -133,14 +131,14 @@ export default function HeroXRay({ sourceToken }: { sourceToken: string }) {
           </span>
         </div>
         <div className={styles.sliderTarget}>
-          <input type='range' className={styles.scan} min='0' max='100' dir='rtl' value={Math.round(100 - peel)}
-            aria-label='Blueprint reveal' aria-describedby={description} aria-valuetext={`${Math.round(100 - peel)}% blueprint`} data-inspector-ui=''
+          <input type='range' className={styles.scan} min='0' max='100' dir='rtl' value={rangeFromPeel(peel)}
+            aria-label='Blueprint reveal' aria-describedby={description} aria-valuetext={`${rangeFromPeel(peel)}% blueprint`} data-inspector-ui=''
             onFocus={takeGuide}
             onPointerDown={takeGuide}
             onChange={event => {
               hold()
               setMode('drag')
-              setPeel(100 - event.currentTarget.valueAsNumber)
+              setPeel(peelFromRange(event.currentTarget.valueAsNumber))
             }} />
         </div>
       </div>

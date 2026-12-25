@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
-import { swipeDestination } from './work-swipe-intent.ts'
+import { previewOwnsPointer, swipeDestination } from './work-swipe-intent.ts'
 
 // Load the actual implementation without rewriting its imports or gesture logic.
 // Only its DOM, motion token, and animation boundaries receive doubles.
@@ -75,8 +75,8 @@ class Element extends EventSurface {
   }
 
   closest(selector) {
-    assert.equal(selector, '[data-work-preview]')
-    if (this.hasAttribute('data-work-preview')) return this
+    assert.ok(selector === '[data-work-preview]' || selector === '[data-seam-control]')
+    if (this.hasAttribute(selector.slice(1, -1))) return this
     return this.parent?.closest(selector) ?? null
   }
 
@@ -121,6 +121,8 @@ function setup(t) {
   const preview = new Element(panels[0])
   preview.dataset.workPreview = ''
   const image = new Element(preview)
+  const grip = new Element(panels[0])
+  grip.dataset.seamControl = ''
   const textLink = new Element(panels[0])
   const animations = stage.animations
   const observers = []
@@ -136,7 +138,7 @@ function setup(t) {
       durationMs: () => 260,
       easing: () => 'cubic-bezier(0, 0, 1, 1)',
     },
-    './work-swipe-intent': { swipeDestination },
+    './work-swipe-intent': { previewOwnsPointer, swipeDestination },
   }
   const exports = {}
   runInNewContext(outputText, {
@@ -165,8 +167,21 @@ function setup(t) {
     for (const panel of panels) assert.equal(panel.hasAttribute('data-swipe-visible'), false)
   }
 
-  return { stage, window, panels, preview, image, textLink, animations, observers, selected, api, startDrag, assertClean }
+  return { stage, window, panels, preview, image, grip, textLink, animations, observers, selected, api, startDrag, assertClean }
 }
+
+test('a pointer on the seam grip does not start a project swipe', t => {
+  const h = setup(t)
+  h.stage.emit('pointerdown', { target: h.grip })
+  h.window.emit('pointermove', { target: h.grip, clientX: 100, timeStamp: 40 })
+  h.window.emit('pointerup', { target: h.grip, timeStamp: 50 })
+  const click = h.stage.emit('click', { target: h.grip })
+  assert.equal(click.defaultPrevented, false)
+  assert.equal(h.stage.hasPointerCapture(1), false)
+  assert.equal(h.stage.hasAttribute('data-swiping'), false)
+  assert.deepEqual(h.selected, [])
+  h.assertClean()
+})
 
 test('a tap keeps normal preview link activation', t => {
   const h = setup(t)
