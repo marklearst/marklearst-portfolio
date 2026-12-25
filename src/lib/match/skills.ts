@@ -94,6 +94,7 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'photoshop', label: 'Photoshop', aliases: ['photoshop'] },
   { id: 'radix', label: 'Radix', aliases: ['radix', 'radix ui'] },
   { id: 'motion', label: 'motion', aliases: ['motion and animation', 'animations', 'animation', 'motion'] },
+  { id: 'dense-layouts', label: 'dense layouts', aliases: ['dense layouts', 'dense layout'] },
   { id: 'roadmap', label: 'roadmap', aliases: ['roadmap', 'roadmaps'] },
   { id: 'prioritization', label: 'prioritization', aliases: ['prioritization', 'prioritisation', 'prioritize', 'prioritise'] },
   { id: 'success-metrics', label: 'success metrics', aliases: ['success metrics', 'success metric'] },
@@ -170,20 +171,22 @@ export function unrecognizedParts(text: string): string[] {
     rest = rest.replace(new RegExp(`(?:^| )${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= |$)`, 'g'), ' ')
   }
   const originalWords = text.split(/[^A-Za-z0-9.+#]+/).filter(Boolean)
+  const sentence = text.replace(/^[^A-Za-z]+/, '')
   const midCaps = new Set<string>()
-  for (const match of text.matchAll(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.+#]*)/g)) {
+  for (const match of sentence.matchAll(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.+#]*)/g)) {
     const prefix = match[1] ?? ''
     const word = match[2] ?? ''
-    const before = text.slice(0, match.index ?? 0).trimEnd()
+    const before = sentence.slice(0, match.index ?? 0).trimEnd()
     if (prefix === '' || before.endsWith(':') || before.endsWith('/')) continue
     if (/^[A-Z]/.test(word) || /[a-z][A-Z]/.test(word)) midCaps.add(normalizeTerm(word))
   }
+  const genericAcronyms = new Set(['ui', 'ux', 'api', 'apis', 'b2b', 'saas'])
   const onlyName = originalWords.length === 1
   return rest
     .split(' ')
     .map((word) => word.trim())
     .filter((word) => {
-      if (!word || /^\d+\+?$/.test(word)) return false
+      if (!word || /^\d+\+?$/.test(word) || genericAcronyms.has(word)) return false
       if (KNOWN_TECH.has(word)) return true
       if ((/[+#]/.test(word) && /[a-z]/.test(word)) || (/\d/.test(word) && /[a-z]/.test(word))) return true
       if (midCaps.has(word)) return true

@@ -97,9 +97,12 @@ function countLine(result: MatchResult): string {
   const partial = required.filter((item) => item.status === 'partial').length
   const missing = required.filter((item) => item.status === 'missing').length
   const basis = result.score ? `This rests on ${result.score.judged} of ${result.score.total} lines.` : ''
-  if (required.length === 0) return `No required needs were scored. ${basis}`.trim()
-  if (shown === required.length) return `All ${required.length} required needs are shown. ${basis}`.trim()
-  return `${shown} of ${required.length} required needs are shown, ${partial} partly shown, and ${missing} not shown. ${basis}`.trim()
+  if (required.length === 0) return `No needs were scored. ${basis}`.trim()
+  if (shown === required.length) return `All ${required.length} needs are shown. ${basis}`.trim()
+  const bits = [`${shown} of ${required.length} needs are shown`]
+  if (partial > 0) bits.push(`${partial} ${partial === 1 ? 'is' : 'are'} partly shown`)
+  if (missing > 0) bits.push(`${missing} ${missing === 1 ? 'is' : 'are'} not`)
+  return `${bits.join(' and ')}. ${basis}`.trim()
 }
 
 export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
@@ -155,7 +158,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     components.push({
       id: 'potential',
       component: 'Text',
-      text: `Potential ${result.score.potential}%. Close skills are explained on each row. This is not the main result.`,
+      text: `Potential ${result.score.potential}%, counting closely related work at half credit.`,
     })
   }
 
@@ -220,7 +223,12 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
         .filter((skill) => !skill.shown)
         .map((skill) => ADJACENCY.find((entry) => entry.skill === skill.id)?.reason)
         .filter((note) => typeof note === 'string')
-      components.push({ id: `${id}-reason`, component: 'Text', text: [requirement.reason, ...close].join(' ') })
+      const onlyClose = requirement.status === 'missing' && close.length > 0 && (requirement.skills ?? []).filter((skill) => !skill.shown).length <= 1
+      components.push({
+        id: `${id}-reason`,
+        component: 'Text',
+        text: onlyClose ? close.join(' ') : [requirement.reason, ...close].join(' '),
+      })
       if (requirement.href && requirement.evidenceId && isEvidenceHref(requirement.href)) {
         components.push({
           id: `${id}-link`,

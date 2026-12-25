@@ -100,7 +100,7 @@ function renderComponent(
           <div className={styles.row}>
             <div className={styles.rowText}>
               <p className={styles.reqText}>{component.text}</p>
-              {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
+              {reason?.text ? <p className={styles.reason}>{reason.text}</p> : null}
               {link?.href && isEvidenceHref(link.href) ? (
                 <a className={styles.link} href={link.href}>{link.label ?? 'Published work'}</a>
               ) : null}

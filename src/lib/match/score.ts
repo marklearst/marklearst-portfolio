@@ -3,6 +3,7 @@ import { ADJACENCY } from './adjacency'
 import { MATCH_WEIGHTS, POTENTIAL_CREDIT } from './config'
 import { importanceFor, mergeKey, readRole, type RoleReading } from './role'
 import { extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
+import { normalizeTerm } from './text'
 import type { ExtractedRequirement, Importance, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
 
 export const REQUIRED_WEIGHT = MATCH_WEIGHTS.standard
@@ -134,10 +135,13 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
     .join('; ')
   const missingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
   const notFound = [...missingSkills, ...leftovers]
-  let reason = 'This site does not show published work for that requirement.'
+  let reason = 'Not on this site yet.'
   if (status === 'backed') reason = shownText ? `Shown: ${shownText}.` : reason
   else if (status === 'partial' || notFound.length > 0) {
-    reason = `${shownText ? `Shown: ${shownText}.` : ''}${notFound.length > 0 ? ` Not found: ${notFound.join(', ')}.` : ''}`.trim()
+    const repeatsTitle = notFound.length === 1 && normalizeTerm(requirement.text) === normalizeTerm(notFound[0] ?? '')
+    reason = repeatsTitle
+      ? 'Not on this site yet.'
+      : `${shownText ? `Shown: ${shownText}.` : ''}${notFound.length > 0 ? ` Not found: ${notFound.join(', ')}.` : ''}`.trim()
   }
 
   const primarySkill = shown[0]?.id

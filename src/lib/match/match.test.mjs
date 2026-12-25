@@ -832,6 +832,33 @@ must write unit tests
   assert.ok(Math.max(...scores) - Math.min(...scores) <= 10, scores.join(','))
 })
 
+test('emoji, generic acronyms, and dense layouts do not create stray gaps', () => {
+  const react = matchRequirement({
+    text: '⚛️ Production React + TypeScript proficiency; comfortable shipping components for broad consumption.',
+    kind: 'required',
+  }, 0)
+  assert.equal(react.status, 'backed')
+  assert.doesNotMatch(react.reason, /Production|production/)
+
+  const systems = matchRequirement({
+    text: '🧩 Experience building design systems with component libraries, variant APIs, and documented stories.',
+    kind: 'required',
+  }, 0)
+  assert.equal(systems.status, 'backed')
+  assert.doesNotMatch(systems.reason, /APIs|Experience|apis/)
+
+  const dense = matchRequirement({
+    text: 'Portfolio showing high-craft visual/interaction design in complex B2B/SaaS, with dense layouts and strong keyboard/focus support.',
+    kind: 'required',
+  }, 0)
+  assert.equal(dense.status, 'partial')
+  assert.match(dense.reason, /dense layouts/i)
+  assert.doesNotMatch(dense.reason, /\bb2b\b|\bsaas\b/i)
+
+  const vue = matchRequirement({ text: 'Vue', kind: 'required' }, 0)
+  assert.equal(vue.reason, 'Not on this site yet.')
+})
+
 test('a created surface without components is still loading', () => {
   const surface = applyA2uiMessages([
     { version: '1.0', createSurface: { surfaceId: 'job-match', catalogId: 'https://marklearst.com/catalogs/match/v1/catalog.json' } },
