@@ -1,0 +1,38 @@
+---
+title: Grab it halfway
+slug: interruptible-motion
+summary: Two sheets open from the same press. Reverse them halfway, or grab the spring sheet, and watch which one keeps its speed.
+tags:
+  - motion
+  - frontend
+  - accessibility
+  - react
+published_at: 2026-12-25
+pinned: false
+---
+
+<InteractiveArticle demo={<InterruptibleMotion />}>
+
+Press Open. Before the sheets arrive, press Close. Do that as fast as you like. The left sheet is a CSS transition. The right sheet rides the spring in `src/lib/spring.ts`. You can also grab the spring sheet by its handle, including while it is still moving.
+
+### When a transition is reversed
+
+A CSS transition always starts its curve from rest. If you close a sheet halfway through opening, the browser throws away the speed it had and eases out from a standstill. On the graph that shows up as a drop. The dashed line falls toward zero at the mark, then builds again. Pause is there so you can stop both sheets in the middle and step one frame at a time.
+
+### What the spring keeps
+
+The spring stores position and velocity. A new target changes where it is heading. It keeps the speed it already had. Reverse it halfway and the solid line bends. Grab the handle and the sheet follows your finger from the place you caught it. There is no jump to put the handle under the pointer. Past open or closed, the sheet still moves, with a soft limit.
+
+### How a throw picks an end
+
+On release I read the last few pointer samples and turn them into a speed. A slow drag released near the middle goes to the nearest end. A fast throw is carried a fifth of a second further at that speed, and the sheet goes to the end that throw was heading for. You can throw it closed from near the top, or open from near the bottom. The duration control starts from `semantic.duration.handoff`. Bounce starts from `semantic.spring.land`. Slow matches the Slow setting in Inspect.
+
+### Reduced motion
+
+If the page is in the reduced motion context, both sheets arrive at once. Dragging still follows your finger, and the line under the demo says so. The release still picks an end. It just does not travel there over time.
+
+### When a transition is the better choice
+
+I still use a plain CSS transition for a hover color and for a tooltip. Those changes are short, they rarely reverse halfway, and they do not need to keep a throw. A spring earns its place when the same object can be sent somewhere new before it has arrived, or when a person can catch it. The excerpts under the demo are the running spring call and the release, with the current duration and bounce filled in.
+
+</InteractiveArticle>

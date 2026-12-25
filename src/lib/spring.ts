@@ -13,6 +13,10 @@ export interface Spring {
   /** Goes straight to the values and stops. */
   set(values: readonly number[]): void
   stop(): void
+  /** Where it is and how fast, per second. */
+  read(): { position: number[]; velocity: number[] }
+  /** Integrates one step of `elapsedMs` without waiting for a frame. Used to pause and to step. */
+  advance(elapsedMs: number): void
 }
 
 /** Closer than this to its target, and slower than this per second, a value counts as arrived. */
@@ -27,7 +31,11 @@ const STEPS = 8
  * @param duration  how long a move should seem to take, in milliseconds. Asked once at the start of each move
  * @param bounce    0 settles without passing its target, up to about 0.4 for something playful
  */
-export function createSpring(write: (values: number[]) => void, duration: () => number, bounce = 0): Spring {
+export function createSpring(
+  write: (values: number[]) => void,
+  duration: () => number,
+  bounce: number | (() => number) = 0,
+): Spring {
   let position: number[] = []
   let velocity: number[] = []
   let target: number[] = []
@@ -35,13 +43,14 @@ export function createSpring(write: (values: number[]) => void, duration: () => 
   let last = 0
   let seconds = 0
 
-  function tick(now: number) {
-    const elapsed = Math.min(Math.max(now - last, 0) / 1000, LONGEST_FRAME)
-    last = now
+  const bounceNow = () => (typeof bounce === 'function' ? bounce() : bounce)
+
+  function integrate(elapsedMs: number) {
+    const elapsed = Math.min(Math.max(elapsedMs, 0) / 1000, LONGEST_FRAME)
     if (seconds > 0) {
       // A spring that seems to take `seconds`: stiffness (2π / t)², damping 4π(1 - bounce) / t, unit mass.
       const stiffness = ((2 * Math.PI) / seconds) ** 2
-      const damping = (4 * Math.PI * (1 - bounce)) / seconds
+      const damping = (4 * Math.PI * (1 - bounceNow())) / seconds
       const step = elapsed / STEPS
       for (let n = 0; n < STEPS; n += 1) {
         for (let i = 0; i < position.length; i += 1) {
@@ -56,6 +65,13 @@ export function createSpring(write: (values: number[]) => void, duration: () => 
       velocity = target.map(() => 0)
     }
     write(position)
+    return arrived
+  }
+
+  function tick(now: number) {
+    const elapsed = Math.max(now - last, 0)
+    last = now
+    const arrived = integrate(elapsed)
     frame = arrived ? 0 : requestAnimationFrame(tick)
   }
 
@@ -85,6 +101,13 @@ export function createSpring(write: (values: number[]) => void, duration: () => 
     stop() {
       cancelAnimationFrame(frame)
       frame = 0
+    },
+    read() {
+      return { position: [...position], velocity: [...velocity] }
+    },
+    advance(elapsedMs) {
+      if (!position.length) return
+      integrate(elapsedMs)
     },
   }
 }

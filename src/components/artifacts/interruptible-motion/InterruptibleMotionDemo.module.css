@@ -1,0 +1,204 @@
+.demo {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-4);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.demo .title {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-subheading) / var(--leading-subheading) var(--font-body);
+}
+
+.lede,
+.reduced,
+.caption,
+.legend,
+.sheetCopy {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.reduced {
+  color: var(--color-ink-primary);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.stage {
+  --sheet-peek: calc(var(--space-12) + var(--space-3));
+  position: relative;
+  min-width: 0;
+  height: calc(var(--space-12) * 5);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--color-canvas);
+  touch-action: pan-y;
+}
+
+.transitionSheet,
+.springSheet {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+}
+
+.transitionSheet {
+  transform: translateY(calc(100% - var(--sheet-peek)));
+  transition: transform var(--sheet-duration, var(--duration-handoff)) var(--ease-out);
+}
+
+.transitionSheet[data-open] {
+  transform: translateY(0);
+}
+
+.springSheet {
+  transform: translateY(calc(100% - var(--sheet-peek)));
+  touch-action: pan-y;
+}
+
+.handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--space-12);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--color-canvas);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.handle:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
+.grip {
+  width: var(--space-8);
+  height: var(--space-1);
+  border-radius: var(--radius-1);
+  background: var(--color-ink-muted);
+}
+
+.actions,
+.controls,
+.speed,
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1 1 calc(var(--space-12) * 4);
+  min-width: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.tokenName {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+}
+
+.graphBlock {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  height: calc(var(--space-12) * 2);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-3);
+}
+
+.axis {
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+}
+
+.transitionLine {
+  stroke: var(--color-ink-muted);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.springLine {
+  stroke: var(--color-accent-primary);
+  stroke-width: 2;
+}
+
+.mark {
+  stroke: var(--color-ink-primary);
+  stroke-width: 1;
+}
+
+.legend {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+}
+
+.code {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 720px) {
+  .demo {
+    padding: var(--space-4);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .handle:hover {
+    border-color: var(--color-ink-primary);
+  }
+}

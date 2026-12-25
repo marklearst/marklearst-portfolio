@@ -388,6 +388,17 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     terms: ['motion', 'animation', 'web animations', 'reduced motion'],
     shows: ['motion'],
   },
+  {
+    id: 'interruptible-motion',
+    title: 'Grab it halfway',
+    claim:
+      'Two sheets open from one press. One uses a CSS transition. The other uses a spring that keeps its speed when reversed or grabbed halfway, and a throw picks the end it was heading for.',
+    href: '/artifacts/interruptible-motion',
+    source: 'Grab it halfway article',
+    kind: 'demo',
+    terms: ['interruptible motion', 'spring', 'css transition', 'gesture', 'reduced motion'],
+    shows: ['motion'],
+  },
 ]
 
 export const EVIDENCE_BY_ID = Object.fromEntries(EVIDENCE.map((item) => [item.id, item])) as Record<
