@@ -399,6 +399,17 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     terms: ['interruptible motion', 'spring', 'css transition', 'gesture', 'reduced motion'],
     shows: ['motion'],
   },
+  {
+    id: 'same-parts-three-brands',
+    title: 'Same parts, three brands',
+    claim:
+      'One booking screen runs three invented businesses through token swaps only, keeping form state intact while enforcing 4.5:1 ink contrast, 3:1 focus ring contrast, and 44px targets.',
+    href: '/artifacts/same-parts-three-brands',
+    source: 'Same parts, three brands article',
+    kind: 'demo',
+    terms: ['design tokens', 'theming', 'multi-brand', 'contrast', 'wcag', 'accessibility'],
+    shows: ['tokens', 'accessibility'],
+  },
 ]
 
 export const EVIDENCE_BY_ID = Object.fromEntries(EVIDENCE.map((item) => [item.id, item])) as Record<

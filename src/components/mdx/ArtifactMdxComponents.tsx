@@ -5,6 +5,7 @@ import { CodeExcerpt } from '@/components/artifacts/interactive/CodeExcerpt'
 import { InteractiveArticle } from '@/components/artifacts/interactive/InteractiveArticle'
 import ReviewQueue from '@/components/artifacts/review-queue/ReviewQueue'
 import InterruptibleMotion from '@/components/artifacts/interruptible-motion/InterruptibleMotion'
+import SamePartsThreeBrands from '@/components/artifacts/same-parts-three-brands/SamePartsThreeBrands'
 import { ProseList } from '@/components/content/Prose'
 import { proseMdxComponents } from './ProseMdxComponents'
 
@@ -36,5 +37,6 @@ export const artifactMdxComponents = {
   InteractiveArticle,
   ReviewQueue,
   InterruptibleMotion,
+  SamePartsThreeBrands,
   CodeExcerpt,
 } satisfies MDXComponents

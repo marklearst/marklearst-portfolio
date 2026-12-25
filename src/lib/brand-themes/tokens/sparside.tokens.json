@@ -1,0 +1,174 @@
+{
+  "$description": "Sparside Ferry (invented): cool maritime timetable theme.",
+  "surface": {
+    "$type": "color",
+    "canvas": {
+      "$value": "#EDF2F7",
+      "$description": "Outer booking frame surface"
+    },
+    "card": {
+      "$value": "#FFFFFF",
+      "$description": "Inner form surface"
+    },
+    "field": {
+      "$value": "#FFFFFF",
+      "$description": "Input and picker surface"
+    },
+    "subtle": {
+      "$value": "#F5F8FB",
+      "$description": "Secondary row and status surface"
+    },
+    "subtleHover": {
+      "$value": "#E6EEF5",
+      "$description": "Hover surface for secondary controls"
+    },
+    "scheme": {
+      "$type": "string",
+      "$value": "light",
+      "$description": "Native form control color scheme"
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "primary": {
+      "$value": "#0E1D2B",
+      "$description": "Headings, labels, and field values"
+    },
+    "secondary": {
+      "$value": "#334A5E",
+      "$description": "Descriptions and supporting copy"
+    },
+    "muted": {
+      "$value": "#496075",
+      "$description": "Meta details and helper captions"
+    },
+    "error": {
+      "$value": "#A61C1C",
+      "$description": "Validation and load error text"
+    },
+    "success": {
+      "$value": "#135D3A",
+      "$description": "Confirmation text"
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "fill": {
+      "$value": "#145374",
+      "$description": "Primary action and active selection fill"
+    }
+  },
+  "border": {
+    "color": {
+      "$type": "color",
+      "$value": "#C3D1DE",
+      "$description": "Default framing border"
+    },
+    "strong": {
+      "$type": "color",
+      "$value": "#6C8398",
+      "$description": "Interactive control border"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#A61C1C",
+      "$description": "Invalid field border"
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": "1px",
+      "$description": "Control border thickness"
+    },
+    "accentBar": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Top stripe on the booking card"
+    }
+  },
+  "font": {
+    "heading": {
+      "$type": "fontFamily",
+      "$value": "var(--font-sans)",
+      "$description": "Heading typeface"
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": "var(--font-sans)",
+      "$description": "Body and control typeface"
+    },
+    "headingSize": {
+      "$type": "dimension",
+      "$value": "1.375rem",
+      "$description": "Booking title size"
+    },
+    "headingWeight": {
+      "$type": "fontWeight",
+      "$value": 600,
+      "$description": "Booking title weight"
+    },
+    "headingTracking": {
+      "$type": "dimension",
+      "$value": "-0.02em",
+      "$description": "Booking title letter spacing"
+    },
+    "labelWeight": {
+      "$type": "fontWeight",
+      "$value": 600,
+      "$description": "Field label weight"
+    },
+    "buttonWeight": {
+      "$type": "fontWeight",
+      "$value": 600,
+      "$description": "Primary action weight"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "frame": {
+      "$value": "6px",
+      "$description": "Outer frame corner radius"
+    },
+    "card": {
+      "$value": "3px",
+      "$description": "Inner card corner radius"
+    },
+    "control": {
+      "$value": "3px",
+      "$description": "Input and stepper corner radius"
+    },
+    "button": {
+      "$value": "3px",
+      "$description": "Primary action corner radius"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "frame": {
+      "$value": "1.25rem",
+      "$description": "Outer frame padding"
+    },
+    "card": {
+      "$value": "1.25rem",
+      "$description": "Inner card padding"
+    },
+    "section": {
+      "$value": "1rem",
+      "$description": "Gap between form sections"
+    },
+    "field": {
+      "$value": "0.5rem",
+      "$description": "Gap between label and control"
+    },
+    "controlX": {
+      "$value": "0.75rem",
+      "$description": "Horizontal padding inside controls"
+    }
+  },
+  "control": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "44px",
+      "$description": "Fixed minimum target size across every brand"
+    }
+  }
+}

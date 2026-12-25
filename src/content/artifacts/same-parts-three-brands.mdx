@@ -1,0 +1,34 @@
+---
+title: Same parts, three brands
+slug: same-parts-three-brands
+summary: One booking screen, three invented businesses. Only the token values change, and the contrast rules stay on.
+tags:
+  - design-systems
+  - tokens
+  - accessibility
+  - react
+published_at: 2026-12-25
+pinned: false
+---
+
+<InteractiveArticle demo={<SamePartsThreeBrands />}>
+
+Type part of a name, open the time picker, or press Reserve, then switch brands. Your text, focus, open menu, and loading state stay right where they are.
+
+### What stays the same
+
+One React tree and one CSS module run all three screens. The DOM structure, labels, keyboard navigation, and state transitions never change when you pick a different business. Switching brands only swaps the CSS custom properties on the outer frame. Nothing remounts, so an open menu stays open and an in-flight request finishes normally.
+
+### What a brand may change
+
+A brand owns its surfaces, inks, accent fill, border thickness, corner shape, spacing, and heading typeface. Sparside Ferry uses a cool light surface, tight corners, and a 4px top bar. Briarpan Nursery uses warm parchment, serif headings, generous padding, and pill buttons. Nightband Radio uses a dark console surface, sharp square corners, and compact spacing. Every difference lives in each brand's token file.
+
+### What a brand may not change
+
+A brand cannot break contrast, shrink a touch target, hide a focus ring, or drop an accessible name. Every interactive control stays at least 44px tall across all three files. When you pick a brand color, the demo measures both white and dark ink against it. If white drops below 4.5:1, the label switches to dark ink. If neither ink reaches 4.5:1, the demo rejects the color and keeps the last safe one. If the chosen color drops below 3:1 against the canvas or card, the focus ring switches to primary ink.
+
+### Where tokens stop
+
+Tokens can change surface, type, shape, and density, and they can carry three very different visual identities on one layout. They cannot turn a single-column booking form into a two-step checkout or a seat map. When two brands need different flows, different information order, or different interactions, you need separate layouts built from the same primitives.
+
+</InteractiveArticle>

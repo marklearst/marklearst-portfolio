@@ -1,0 +1,174 @@
+{
+  "$description": "Briarpan Nursery (invented): warm daylight greenhouse workshop theme.",
+  "surface": {
+    "$type": "color",
+    "canvas": {
+      "$value": "#EFE9DC",
+      "$description": "Outer booking frame surface"
+    },
+    "card": {
+      "$value": "#FBF8F1",
+      "$description": "Inner form surface"
+    },
+    "field": {
+      "$value": "#FFFFFF",
+      "$description": "Input and picker surface"
+    },
+    "subtle": {
+      "$value": "#E7DFCE",
+      "$description": "Secondary row and status surface"
+    },
+    "subtleHover": {
+      "$value": "#DDD3BD",
+      "$description": "Hover surface for secondary controls"
+    },
+    "scheme": {
+      "$type": "string",
+      "$value": "light",
+      "$description": "Native form control color scheme"
+    }
+  },
+  "ink": {
+    "$type": "color",
+    "primary": {
+      "$value": "#212A1C",
+      "$description": "Headings, labels, and field values"
+    },
+    "secondary": {
+      "$value": "#434E3C",
+      "$description": "Descriptions and supporting copy"
+    },
+    "muted": {
+      "$value": "#525D4A",
+      "$description": "Meta details and helper captions"
+    },
+    "error": {
+      "$value": "#9E2A22",
+      "$description": "Validation and load error text"
+    },
+    "success": {
+      "$value": "#245736",
+      "$description": "Confirmation text"
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "fill": {
+      "$value": "#2D5A3D",
+      "$description": "Primary action and active selection fill"
+    }
+  },
+  "border": {
+    "color": {
+      "$type": "color",
+      "$value": "#CEC3AC",
+      "$description": "Default framing border"
+    },
+    "strong": {
+      "$type": "color",
+      "$value": "#7D7563",
+      "$description": "Interactive control border"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#9E2A22",
+      "$description": "Invalid field border"
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": "1.5px",
+      "$description": "Control border thickness"
+    },
+    "accentBar": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Top stripe on the booking card"
+    }
+  },
+  "font": {
+    "heading": {
+      "$type": "fontFamily",
+      "$value": "Georgia, 'Iowan Old Style', 'Palatino Linotype', serif",
+      "$description": "Heading typeface"
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": "var(--font-sans)",
+      "$description": "Body and control typeface"
+    },
+    "headingSize": {
+      "$type": "dimension",
+      "$value": "1.75rem",
+      "$description": "Booking title size"
+    },
+    "headingWeight": {
+      "$type": "fontWeight",
+      "$value": 400,
+      "$description": "Booking title weight"
+    },
+    "headingTracking": {
+      "$type": "dimension",
+      "$value": "-0.01em",
+      "$description": "Booking title letter spacing"
+    },
+    "labelWeight": {
+      "$type": "fontWeight",
+      "$value": 500,
+      "$description": "Field label weight"
+    },
+    "buttonWeight": {
+      "$type": "fontWeight",
+      "$value": 500,
+      "$description": "Primary action weight"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "frame": {
+      "$value": "22px",
+      "$description": "Outer frame corner radius"
+    },
+    "card": {
+      "$value": "16px",
+      "$description": "Inner card corner radius"
+    },
+    "control": {
+      "$value": "12px",
+      "$description": "Input and stepper corner radius"
+    },
+    "button": {
+      "$value": "999px",
+      "$description": "Primary action corner radius"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "frame": {
+      "$value": "1.75rem",
+      "$description": "Outer frame padding"
+    },
+    "card": {
+      "$value": "1.625rem",
+      "$description": "Inner card padding"
+    },
+    "section": {
+      "$value": "1.375rem",
+      "$description": "Gap between form sections"
+    },
+    "field": {
+      "$value": "0.625rem",
+      "$description": "Gap between label and control"
+    },
+    "controlX": {
+      "$value": "1.125rem",
+      "$description": "Horizontal padding inside controls"
+    }
+  },
+  "control": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "44px",
+      "$description": "Fixed minimum target size across every brand"
+    }
+  }
+}
