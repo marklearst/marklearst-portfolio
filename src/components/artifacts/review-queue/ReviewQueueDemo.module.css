@@ -98,7 +98,7 @@
   color: var(--color-ink-primary);
   font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-mono);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .sourceLine {
@@ -288,7 +288,7 @@
 
 .table td:nth-child(3),
 .table td:nth-child(4) {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .mobileTools,
