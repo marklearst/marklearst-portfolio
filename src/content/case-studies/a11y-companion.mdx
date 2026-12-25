@@ -43,39 +43,34 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
 <CaseStudySection title="When sign-off stops matching the design">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      a11y Companion is a widget for accessibility review in Figma and FigJam.
-      It helps product designers check their own page, and it helps reviewers
-      sign off sections, while the checklist and the evidence stay on the
-      canvas. I built it and I maintain it.
+      a11y Companion is a widget I built and maintain for accessibility review
+      in Figma and FigJam. Designers check their own page, reviewers sign off
+      on sections, and the evidence stays on the canvas with the design.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
-      Version 3.0.0 pairs The A11Y Project Checklist, 64 items in 16 sections,
-      with canvas audits, contrast inspection, reviewer sign-off, and handoff
-      records. The first version let teams complete the checklist in the
-      design file. Once a section was signed, though, it couldn't tell anyone
-      that changed items needed another look.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      In v3.0.0 a named reviewer's signature records item ids, completion
-      state, and checklist revision. If any of that changes, the stamp turns
-      amber and the section is marked for re-review. A sign-off belongs to
-      evidence.
+      The first version let teams complete the checklist in the design file.
+      Once a section was signed, though, it couldn't tell anyone that changed
+      items needed another look. In v3.0.0 a named reviewer's signature records
+      item ids, completion state, and checklist revision. If any of that
+      changes, the stamp turns amber and the section is marked for re-review.
     </CaseStudyParagraph>
 
     <A11yScenarioDemo />
+
+    <CaseStudyMutedText>
+      Version 3.0.0 pairs The A11Y Project Checklist, 64 items in 16 sections,
+      with canvas audits, contrast inspection, and handoff records.
+    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="A sign-off belongs to evidence">
+<CaseStudySection title="A full checklist can still need review">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      The central decision was to make missing or outdated evidence impossible
-      to mistake for readiness. A count of signed sections can miss a real
-      change, so the signature fingerprints item ids, completion, and
-      checklist revision. The cost is another review whenever that evidence
-      moves.
+      I wanted missing or outdated evidence to be impossible to mistake for
+      readiness. That has a cost: when signed work changes, someone has to
+      review it again.
     </CaseStudyParagraph>
 
     <EvidenceGallery
@@ -116,16 +111,11 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
 <CaseStudySection title="What the Geist file exposed">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      Early token pairing matched on names containing "text" and "bg". Testing
-      against Vercel's Geist file showed where that fell short, because
-      ramp-named systems use <code>gray/100</code> through <code>gray/1000</code>,
-      so the audit was only checking about twelve pairs.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      Now it infers role from the trailing numeric step. High steps read as
-      ink and pair against low steps and explicit surfaces in the same family,
-      and the pair cap went up to 800.
+      The contrast audit used to pair colors by looking for "text" and "bg" in
+      their names. Vercel's Geist file names its colors <code>gray/100</code>{' '}
+      through <code>gray/1000</code>, so the audit was only checking about
+      twelve pairs. Now it infers each color's role from the number at the
+      end, and the pair cap went up to 800.
     </CaseStudyParagraph>
   </div>
 </CaseStudySection>
@@ -134,8 +124,7 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
   <div className="space-y-6">
     <CaseStudyParagraph>
       Today the widget has 450+ users on Figma Community and runs in twenty
-      locales. The product site, the playground, and the source are linked on
-      this page.
+      locales.
     </CaseStudyParagraph>
 
     <CaseStudyMutedText>
@@ -145,7 +134,7 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
       <a href="https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=0-1">Figma file</a>.
     </CaseStudyMutedText>
 
-    <CaseStudyDetails summary="Audits, widget runtime, exports, and release checks">
+    <CaseStudyDetails summary="Audits and release checks">
     <CaseStudyMutedText>
       Version 3.0.0 also adds canvas checks and native Dev Mode annotations,
       which the first version didn't have. Targets, Text, and Tokens run
@@ -168,22 +157,6 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
         Jump on each finding selects and zooms to the offending layer
       </li>
     </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      The widget runtime clears module memory between interactions, so Watch
-      ownership uses the durable <code>sessionId</code>. Export and clipboard
-      access run through a hidden iframe bridge, since the widget sandbox has
-      neither. Empty spacer AutoLayouts default to 100px tall, so an explicit{' '}
-      <code>height=0</code> keeps them from inflating badge and chip rows.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      Exports come in six formats: Markdown, CSV, JSON, SVG, PDF, and plain
-      text for the clipboard, all built from the same page data as the Canvas
-      Record. The Markdown, CSV, and JSON reports carry run owner and time,
-      scope, full counts, grouped evidence, and a note whenever the rows are
-      only a representative sample.
-    </CaseStudyMutedText>
 
     <CaseStudyMutedText>
       Nine edge cases drive the widget, the product site's demo, the Canvas

@@ -33,10 +33,8 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
 <CaseStudySection title="Govern variables across brands">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      Variable Design Standard is a spec for governing design variables across
-      tools and teams. It helps designers and engineers keep names, files, and
-      versions in one contract, including when a product has more than one
-      brand. I wrote it.
+      Variable Design Standard (VDS) is a spec I wrote for naming, checking,
+      and versioning design variables.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
@@ -44,11 +42,6 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
       on an existing format that could handle multiple brands without piling on
       complexity. In VDS the JSON files are the API. File paths and variable
       names form the contract, so a rename is a breaking change.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      Brands are handled by selecting files, so three layers are enough and
-      there are no extra reference hops.
     </CaseStudyParagraph>
 
 <CodeBlock
@@ -66,25 +59,10 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="Treat variable names as an API">
+<CaseStudySection title="Three layers, with brands as files">
   <div className="space-y-6">
-    <CaseStudyParagraph>
-      Variable Design Standard (VDS) is built on the DTCG 2025.10 format. It
-      sets naming rules, validation requirements, a versioning strategy, and
-      adapter patterns for handoff as teams and products grow. VDS keeps the
-      format from the W3C Design Tokens Community Group as it is and adds
-      governance on top.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      A change to a variable name gets the same review as an API change,
-      before it merges. Naming rules are validated in CI. References are
-      validated for resolution and cycles. Breaking changes require a MAJOR
-      version bump, and deprecations come with a migration path.
-    </CaseStudyParagraph>
-
     <CaseStudyMutedText>
-      There are three layers. Implementations must not add a fourth between
+      There are three layers, and implementations must not add a fourth between
       Alias and Base:
     </CaseStudyMutedText>
     <CaseStudyMutedList className="space-y-2">
@@ -104,12 +82,22 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
     </CaseStudyMutedList>
 
     <CaseStudyParagraph>
-      Some setups add mapped collections between the base and semantic
-      layers to handle brand switching. As those collections multiply, it can
-      take a specialist to trace which value renders. VDS replaces mapped
-      layers with file selection. You pick a brand by putting its folder in
-      the build's file list. The values change and the semantic names stay
-      the same.
+      Some setups add mapped collections between the base and semantic layers
+      to handle brand switching. As those collections multiply, it can take a
+      specialist to trace which value renders. VDS picks a brand by putting
+      its folder in the build's file list. The values change and the semantic
+      names stay the same.
+    </CaseStudyParagraph>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="Review a rename like an API change">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      A change to a variable name gets reviewed before it merges. CI validates
+      the naming rules, and it checks that references resolve without cycles.
+      Breaking changes need a MAJOR version bump, and deprecations come with a
+      migration path.
     </CaseStudyParagraph>
   </div>
 </CaseStudySection>
@@ -117,23 +105,17 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
 <CaseStudySection title="Where the specification ends">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      I publish VDS as an independent spec. It's still evolving. It covers
-      naming, validation, versioning, and adapter patterns on DTCG 2025.10. The
-      contract lives in version control so it can outlast any one design tool.
+      I publish VDS as an independent spec, and it's still evolving. It keeps
+      the DTCG 2025.10 format from the W3C Design Tokens Community Group as it
+      is and adds governance on top. It isn't a runtime library or a design
+      system, and design decisions stay with the team.
     </CaseStudyParagraph>
 
-    <CaseStudyMutedText>
-      VDS doesn't define a new file format, and it isn't a runtime library or
-      a design system. It governs variables and how they change, and leaves
-      design decisions to the team.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedText>
-      The spec says what a conforming workflow has to check.{' '}
+    <CaseStudyParagraph>
       <a href="/work/primitree">Primitree</a> is my implementation, with token
       architecture checks, build output, and change reports. I keep the two
       separate so each one can be reviewed on its own terms.
-    </CaseStudyMutedText>
+    </CaseStudyParagraph>
 
     <CaseStudyMutedText>
       Types, versioning, and deprecation are in the{' '}
@@ -146,8 +128,7 @@ gradient: from-purple-500/20 via-indigo-500/10 to-transparent
     <CaseStudyMutedText>
       Adapters normalize exports from Figma, Tokens Studio, and other tools
       into VDS. The export is an input, and the normalized JSON is what the
-      contract covers. A change to a variable name gets the same review as an
-      API change, before it merges.
+      contract covers.
     </CaseStudyMutedText>
 
 <CodeBlock

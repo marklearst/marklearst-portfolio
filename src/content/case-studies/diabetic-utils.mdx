@@ -31,16 +31,10 @@ gradient: from-orange-500/20 via-yellow-500/10 to-transparent
 <CaseStudySection title="Extract the calculations I kept rewriting">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      Diabetic Utils is a TypeScript library of calculations for glucose
-      monitoring, A1C estimation, and Time in Range. It helps diabetes
-      developers reuse published formulas with typed inputs, so each app
-      doesn't rewrite the same conversions. I built it and I maintain it.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
       While working on the GlucoseIQ Apple Watch app, I kept rewriting the same
       utility functions. I wanted those calculations in one tested TypeScript
-      library that other diabetes developers could use too.
+      library that other diabetes developers could use too, so I built Diabetic
+      Utils for glucose monitoring, A1C estimation, and Time in Range.
     </CaseStudyParagraph>
 
     <CaseStudyMutedText>
@@ -76,46 +70,30 @@ gradient: from-orange-500/20 via-yellow-500/10 to-transparent
 <CaseStudySection title="Use published formulas and typed inputs">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      Each formula is checked against a published clinical source. A1C uses
-      the ADAG Study consensus formula. TIR ranges follow the ADA/ATTD 2019
-      guidelines. Conversion factors match international standards. Test cases
-      come from published medical examples.
+      A1C uses the ADAG Study consensus formula, and TIR ranges follow the
+      ADA/ATTD 2019 guidelines. Conversion factors match international
+      standards, and test cases come from published medical examples.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
-      The Vitest suite covers every formula, checked against known medical
-      values, edge cases like boundary values, negative numbers, and zero,
-      input validation and error handling, and precision and rounding
-      behavior. The API is typed throughout, with explicit mg/dL and mmol/L
-      units.
+      The Vitest suite covers every formula, plus input validation, rounding,
+      and edge cases like boundary values, negative numbers, and zero. The API
+      is typed throughout, with explicit mg/dL and mmol/L units.
     </CaseStudyParagraph>
-
-    <CaseStudyMutedText>
-      It's written for CGM companion apps, diabetes management dashboards,
-      and Apple Watch and wearable health apps, like the GlucoseIQ watch app
-      I'm building.
-    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
 <CaseStudySection title="Where it stands">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      It's open source, so other diabetes developers don't have to write these
-      calculations again. It has 100% test coverage on the calculation
-      formulas and their edge cases, a typed API with explicit mg/dL and
-      mmol/L units, and zero dependencies. It was featured in Google AI
-      Overview for diabetes developer tools. It's pure TypeScript.
-    </CaseStudyParagraph>
-    <CaseStudyParagraph>
-      The 1.5.x line stays on npm. New work happens in{' '}
-      <a href="/work/glucoseiq">GlucoseIQ</a>, which grew out of this library.
-      The package ships tree-shakeable exports, JSDoc throughout, and semantic
-      versioning on npm.
+      It's open source with zero dependencies, and it was featured in Google
+      AI Overview for diabetes developer tools. The 1.5.x line stays on npm.
+      New work happens in <a href="/work/glucoseiq">GlucoseIQ</a>, which grew
+      out of this library.
     </CaseStudyParagraph>
 
     <CaseStudyMutedText>
-      Function names and the full API are on{' '}
+      The full API is on{' '}
       <a href="https://www.npmjs.com/package/diabetic-utils">npm</a>
       {' '}and{' '}
       <a href="https://github.com/marklearst/diabetic-utils">GitHub</a>.

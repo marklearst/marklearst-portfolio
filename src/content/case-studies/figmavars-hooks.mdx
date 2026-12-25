@@ -34,17 +34,16 @@ gradient: from-cyan-500/20 via-teal-500/10 to-transparent
 <CaseStudySection title="Bring Figma Variables into React">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      FigmaVars Hooks is a React library for reading Figma Variables. It helps
-      design systems teams keep token data in React apps, Storybook, and
-      dashboards without copying values by hand. I built it.
+      FigmaVars Hooks is a React library I built for reading Figma Variables,
+      the colors, spacing, and other values a team keeps in its design files.
+      Design systems teams were copying them into code by hand, and the
+      versions drifted between the two.
     </CaseStudyParagraph>
+  </div>
+</CaseStudySection>
 
-    <CaseStudyParagraph>
-      Design systems teams were copying tokens from Figma into code by hand,
-      and the variable versions drifted between the two. I built FigmaVars
-      Hooks so React apps could read Figma Variables from the official API.
-    </CaseStudyParagraph>
-
+<CaseStudySection title="Keep credentials out of the browser">
+  <div className="space-y-6">
     <CaseStudyParagraph>
       In the browser, the hooks read approved token data exported as JSON in
       the Figma Variables API response format. Authentication stays on the
@@ -52,11 +51,11 @@ gradient: from-cyan-500/20 via-teal-500/10 to-transparent
       browser.
     </CaseStudyParagraph>
 
-    <CaseStudyMutedText>
+    <CaseStudyParagraph>
       Teams without Enterprise can export the JSON once and pass it to{' '}
-      <code>fallbackFile</code> for static or local environments. Storybook and
-      design system dashboards stay in sync that way, with no live API calls.
-    </CaseStudyMutedText>
+      <code>fallbackFile</code>. Storybook and design system dashboards can run
+      from that file with no live API calls.
+    </CaseStudyParagraph>
 
     <CaseStudySubheading>Offline fallback</CaseStudySubheading>
 
@@ -78,54 +77,32 @@ gradient: from-cyan-500/20 via-teal-500/10 to-transparent
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="Keep credentials out of the browser">
+<CaseStudySection title="What's in the package">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      FigmaVars Hooks is a React 19 hooks library with typed access to the
-      Figma Variables REST API, plus a CLI that exports variables in CI/CD
-      pipelines. The hard decision was to keep authentication on the server
-      or in the build and export step, so credentials never reach the
-      browser. The hooks read approved exported JSON. Teams without
-      Enterprise can export the JSON once and pass it to{' '}
-      <code>fallbackFile</code>.
+      Typed hooks cover the Variables REST API, and a CLI exports variables in
+      CI/CD pipelines. Type guards and error helpers let apps validate the data
+      and handle API failures by status code. A separate core build gives
+      server scripts, TanStack Query, and custom fetchers the same data
+      contracts without React.
     </CaseStudyParagraph>
-
-    <CaseStudyMutedText>
-      Type guards and error helpers let apps validate the data and handle API
-      failures by status code. A separate core build covers non-React use,
-      such as server scripts, TanStack Query, or custom fetchers, with the
-      same data contracts.
-    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="Package capabilities and status">
+<CaseStudySection title="Where it stands">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      The library is on npm and I still maintain it. It's meant for token
-      pipelines, Storybook dashboards, and Figma-to-code workflows.
+      The library is on npm and I still maintain it. It became the starting
+      point for <a href="/work/primitree">Primitree</a>, which adds architecture
+      rules, a token graph, generated output, and change reports on top of the
+      variable data.
     </CaseStudyParagraph>
-    <CaseStudyMutedText>
-      It became the starting point for <a href="/work/primitree">Primitree</a>,
-      which adds architecture rules, a token graph, generated output, and change
-      reports on top of the variable data.
-    </CaseStudyMutedText>
 
     <CaseStudyMutedText>
-      Hook names, CLI flags, React 19 notes, and the security helpers are in
-      the <a href="https://www.npmjs.com/package/@figma-vars/hooks">npm package</a>
-      {' '}and the <a href="https://github.com/marklearst/figma-vars">GitHub repository</a>.
+      Hook names, CLI flags, and React 19 notes are in the{' '}
+      <a href="https://www.npmjs.com/package/@figma-vars/hooks">npm package</a>
+      {' '}and the{' '}
+      <a href="https://github.com/marklearst/figma-vars">GitHub repository</a>.
     </CaseStudyMutedText>
-
-    <CaseStudyDetails summary="Hooks, CLI, Storybook, and validation examples">
-    <CaseStudyMutedText>
-      <code>useVariables()</code>, <code>useVariableById()</code>, and{' '}
-      <code>useVariableCollections()</code> read the exported data. The{' '}
-      <code>figma-vars-export</code> CLI writes JSON in CI/CD pipelines. A
-      separate core build covers non-React use with the same data contracts.
-      The Vitest suite covers the hooks, API errors, runtime validation, and
-      CLI output.
-    </CaseStudyMutedText>
-    </CaseStudyDetails>
   </div>
 </CaseStudySection>

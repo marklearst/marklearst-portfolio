@@ -40,17 +40,16 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
 <CaseStudySection title="The data layer for glucose products">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      GlucoseIQ is a TypeScript toolkit for glucose products. It helps
-      developers turn continuous glucose monitor readings into a typed report
-      with metrics, chart-ready series, and SVG. I designed and built it.
+      GlucoseIQ is a TypeScript toolkit I designed and built for glucose
+      products. You hand it readings from a continuous glucose monitor and get
+      back a typed report with metrics, chart-ready series, and SVG.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
       A week of patchy readings can still produce a Time in Range number, even
       when there isn't enough data to meet the consensus minimum of 14 days
       at 70% wear. GlucoseIQ reports validity and data sufficiency in separate
-      fields, so an app can show the difference. Readings can be usable and
-      still be incomplete.
+      fields, so an app can show the difference.
     </CaseStudyParagraph>
 
     <GlucoseDemo />
@@ -66,35 +65,34 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
   <div className="space-y-6">
     <CaseStudyParagraph>
       <code>valid</code> only means at least one usable reading survived
-      filtering. Whether that data is adequate is a separate question, and it
-      gets a separate field. Callers check for usable readings first and
-      sufficient coverage second. Report blocks are nullable, so the caller
-      has to handle a percentage that might not exist.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      A continuous glucose monitor produces a reading every five minutes.
-      Summarizing that stream takes metrics from the clinical literature, and
-      most diabetes software ends up reimplementing them. GlucoseIQ grew out
-      of <a href="/work/diabetic-utils">Diabetic Utils</a>. The headless core
-      computes and returns data, and the other packages sit on top of it.
-      Nothing in the core renders to a screen or makes a network call. The
-      app keeps credentials, consent, transport, and storage, and GlucoseIQ
-      normalizes the supported payloads and analyzes them.
-    </CaseStudyParagraph>
-
-    <CaseStudyParagraph>
-      Five packages cover the path from raw readings to pixels: the analytics
-      core, React hooks and components, design tokens, synthetic test data,
-      and a CLI. The docs at glucoseiq.dev run the library during the build
-      to draw their own homepage report. Vendor formats from Dexcom, Libre,
-      and Nightscout normalize into one reading shape. FHIR and Open mHealth
-      output is there for systems that speak those standards.
+      filtering. Whether that's enough data is a separate question, so it gets
+      its own field. Report blocks are nullable, so the caller has to handle a
+      percentage that might not exist. That's more work for whoever calls the
+      library.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
       I'm not a clinician. The library has to be clear about its limits,
       especially when the readings don't support a broader summary.
+    </CaseStudyParagraph>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="What stays out of the core">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      GlucoseIQ grew out of <a href="/work/diabetic-utils">Diabetic Utils</a>.
+      The headless core computes and returns data. Nothing in it renders to a
+      screen or makes a network call. The app keeps credentials, consent,
+      transport, and storage.
+    </CaseStudyParagraph>
+
+    <CaseStudyParagraph>
+      React hooks and components, design tokens, synthetic test data, and a
+      CLI are separate packages on top of it. Vendor formats from Dexcom,
+      Libre, and Nightscout normalize into one reading shape. The docs at
+      glucoseiq.dev run the library during the build to draw their own
+      homepage report on synthetic data.
     </CaseStudyParagraph>
   </div>
 </CaseStudySection>
@@ -121,15 +119,7 @@ gradient: from-pink-500/20 via-rose-500/10 to-transparent
       <a href="https://www.npmjs.com/package/@glucoseiq/core">npm</a>.
     </CaseStudyMutedText>
 
-    <CaseStudyDetails summary="API example, package reference, and input contracts">
-    <CaseStudyMutedText>
-      Five packages cover the path from raw readings to pixels: the analytics
-      core, React hooks and components, design tokens, synthetic test data,
-      and a CLI. The docs at glucoseiq.dev run the library during the build
-      to draw their own homepage report, on a seeded 14-day synthetic fixture
-      labeled as synthetic.
-    </CaseStudyMutedText>
-
+    <CaseStudyDetails summary="API example, metrics, and input contracts">
     <CodeBlock
       language="typescript"
       analyticsLabel="glucoseiq_analyze"
