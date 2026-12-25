@@ -17,6 +17,8 @@ export const ORBIT_PARTS = {
 /** Visible marks inside those boxes, measured on the same story. */
 export const ORBIT_MARKS = {
   statusType: { x: 569, y: 330, w: 102, h: 20, size: 13, line: 20 },
+  /* raw: outlined Orbiting ink starts below the type box; measured on the plate. */
+  statusInkTop: 4.35,
   timeType: { x: 533.2, y: 335, w: 22.11, h: 10, size: 10, line: 10 },
   collapseIcon: { x: 687, y: 332, w: 16, h: 16 },
   pauseIcon: { x: 727, y: 332, w: 16, h: 16 },

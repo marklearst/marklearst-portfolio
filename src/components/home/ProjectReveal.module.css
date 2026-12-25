@@ -15,6 +15,7 @@
   overflow: clip;
   border-radius: var(--radius-2);
   pointer-events: none;
+  container-type: inline-size;
 }
 
 .behind {
@@ -22,14 +23,18 @@
   inset: 0;
   clip-path: inset(0 0 0 var(--reveal));
   overflow: clip;
+  border-radius: var(--radius-2);
 }
 
+.behind[data-covered] { clip-path: none; }
+
 .blueprint {
+  --label-size: var(--text-caption);
+  --label-line: calc(var(--label-size) * var(--leading-caption));
   position: absolute;
   inset: 0;
   color: var(--color-on-accent);
   background: var(--color-accent-primary);
-  container-type: inline-size;
 }
 
 .drawing {
@@ -49,7 +54,15 @@
 /* raw: SVG mask channels are coverage, not palette colors. */
 .maskCut { fill: black; stroke: none; }
 
-.leader { stroke-width: 1; opacity: .82; }
+.stopPlain { display: none; }
+
+.leader {
+  position: absolute;
+  width: 1px;
+  background: currentColor;
+  opacity: .82;
+  translate: -50% 0;
+}
 
 .glyph {
   position: absolute;
@@ -72,17 +85,33 @@
   position: absolute;
   margin: 0;
   color: var(--color-on-accent);
-  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  font: var(--font-weight-medium) var(--label-size)/var(--leading-caption) var(--font-body);
   white-space: nowrap;
-  translate: -50% 0;
 }
 
-.labelTime { top: 3%; left: var(--label-time); }
-.labelStatus { top: 3%; left: var(--label-status); translate: 0 0; }
-.labelSlider { bottom: 16%; left: var(--label-slider); translate: 0 0; }
-.labelProgress { bottom: 4%; left: var(--label-progress); translate: 0 0; }
-.narrowOnly { display: none; }
-.phoneBreak { display: inline; }
+.labelTime, .labelStatus { top: var(--space-2); }
+.labelProgress { bottom: var(--space-2); }
+.labelSlider { bottom: calc(var(--space-2) + var(--label-line) + var(--space-2)); }
+.labelTime { left: var(--time-x); translate: -50% 0; }
+.labelStatus { left: var(--status-x); translate: -50% 0; }
+.labelSlider { left: var(--track-x); }
+.labelProgress { left: var(--handle-x); }
+
+.leaderTime, .leaderStatus {
+  top: calc(var(--space-2) + var(--label-line) + var(--space-1));
+}
+.leaderTime { left: var(--time-x); height: calc(var(--time-edge) - var(--space-2) - var(--label-line) - var(--space-1)); }
+.leaderStatus { left: var(--status-x); height: calc(var(--status-edge) - var(--space-2) - var(--label-line) - var(--space-1)); }
+.leaderSlider {
+  left: var(--track-x);
+  top: var(--track-edge);
+  bottom: calc(var(--space-2) + var(--label-line) + var(--space-2) + var(--label-line) + var(--space-1));
+}
+.leaderProgress {
+  left: var(--handle-x);
+  top: var(--handle-edge);
+  bottom: calc(var(--space-2) + var(--label-line) + var(--space-1));
+}
 
 .seam {
   position: absolute;
@@ -92,21 +121,12 @@
   pointer-events: none;
 }
 
-.seam::before, .seam::after {
+.seam::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-}
-
-.seam::before {
   width: 1px;
   background: currentColor;
-}
-
-.seam::after {
-  width: var(--space-3);
-  translate: -50% 0;
-  border-block: 1px solid currentColor;
 }
 
 .grip {
@@ -200,10 +220,18 @@
 /* raw: container queries cannot read tokens; below this width the preview holds two labels. */
 @container (max-width: 36rem) {
   .wideOnly { display: none; }
-  .narrowOnly { display: inline; }
-  .phoneBreak { display: block; }
-  .labelStatus { left: auto; right: 50%; translate: 0 0; }
-  .labelProgress { left: auto; right: var(--space-1); translate: 0 0; text-align: end; }
+  .stopDetail { display: none; }
+  .stopPlain { display: inline; }
+  .labelStatus { left: var(--space-2); translate: 0 0; }
+  .leaderStatus { left: var(--status-x); }
+  .labelProgress { left: auto; right: var(--space-2); }
+  .leaderProgress { left: var(--handle-x); }
+}
+
+/* raw: container queries cannot read tokens; below this plate width the 14px progress label is wider than the blueprint left at rest. */
+@container (max-width: 18rem) {
+  /* raw: 12px keeps state: orbitProgress whole and inset from the plate edge at 360. */
+  .blueprint { --label-size: 0.75rem; }
 }
 
 @media (forced-colors: active) {
@@ -211,7 +239,7 @@
   .blueprint { background: Canvas; color: Highlight; }
   .seam { forced-color-adjust: none; }
   .seam::before { background: Highlight; }
-  .seam::after, .grip { border-color: Highlight; }
+  .grip { border-color: Highlight; }
   .grip { background: Highlight; color: HighlightText; }
   .stage:has(.scan:focus-visible) .grip { outline-color: CanvasText; }
 }

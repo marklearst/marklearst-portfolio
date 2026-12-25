@@ -175,6 +175,8 @@
 .figure { margin: 0; min-width: 0; }
 
 .revealHost { --reveal-inset: var(--space-5); }
+.revealHost .imageViewport,
+.revealHost .imageViewport img { border-radius: var(--radius-2); }
 .revealHost .imageLink img { transition: none; }
 .revealHost .imageAction { display: none; }
 

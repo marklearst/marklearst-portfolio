@@ -21,10 +21,18 @@ export default function ProjectReveal({
   const grip = useRef<HTMLSpanElement>(null)
   const [peel, setPeel] = useState(pair.rest)
   const [mode, setMode] = useState<'rest' | 'drag' | 'switch'>('rest')
+  const [covered, setCovered] = useState(pair.rest <= 0)
+
+  function motionIsInstant() {
+    return document.documentElement.dataset.motion === 'reduced'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
 
   function takeGuide() {
     if (mode === 'switch' && grip.current && sheet.current) {
-      setPeel(peelFromGuide(sheet.current.getBoundingClientRect(), grip.current.getBoundingClientRect()))
+      const next = peelFromGuide(sheet.current.getBoundingClientRect(), grip.current.getBoundingClientRect())
+      setCovered(next <= 0)
+      setPeel(next)
     }
     setMode('drag')
   }
@@ -39,10 +47,11 @@ export default function ProjectReveal({
         className={styles.stage}
         style={{ '--reveal': `${peel}%` } as CSSProperties}
         data-mode={mode}
+        onTransitionEnd={() => setCovered(peel <= 0)}
       >
         {children}
         <div ref={sheet} className={styles.overlay} data-inspector-ui=''>
-          <div className={styles.behind} aria-hidden='true'>
+          <div className={styles.behind} data-covered={peel <= 0 && (covered || mode !== 'switch') ? '' : undefined} aria-hidden='true'>
             <SkydioOrbitBlueprint />
           </div>
           <div className={styles.seam} aria-hidden='true'>
@@ -70,7 +79,9 @@ export default function ProjectReveal({
               onKeyDown={stopTabKeys}
               onChange={event => {
                 setMode('drag')
-                setPeel(clampPercent(peelFromRange(event.currentTarget.valueAsNumber)))
+                const next = clampPercent(peelFromRange(event.currentTarget.valueAsNumber))
+                setCovered(next <= 0)
+                setPeel(next)
               }}
             />
           </div>
@@ -83,8 +94,10 @@ export default function ProjectReveal({
           data-inspector-ui=''
           aria-describedby={captionId}
           onClick={() => {
+            const next = peel > 0 ? 0 : 100
             setMode('switch')
-            setPeel(peel > 0 ? 0 : 100)
+            setCovered(next <= 0 && motionIsInstant())
+            setPeel(next)
           }}
         >
           <span className={styles.splitIcon} aria-hidden='true' />

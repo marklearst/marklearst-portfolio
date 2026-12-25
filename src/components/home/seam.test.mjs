@@ -59,7 +59,10 @@ test('reveal copy names the widget and the blueprint without Storybook or waypoi
   }
   assert.match(REVEAL_BLUEPRINT_TEXT, /displayName/)
   assert.match(REVEAL_BLUEPRINT_TEXT, /orbit-slider/)
-  assert.match(REVEAL_BLUEPRINT_TEXT, /orbitProgress 80/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /state: orbitProgress/)
+  assert.equal(REVEAL_BLUEPRINT_TEXT.includes('80'), false)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /config: displayName/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /state: time/)
   assert.match(REVEAL_BLUEPRINT_TEXT, /\btime\b/)
   assert.equal(REVEAL_BLUEPRINT_TEXT.includes('expanded'), false)
   assert.equal(REVEAL_CAPTION.includes('Drag'), false)
