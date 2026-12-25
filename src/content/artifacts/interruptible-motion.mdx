@@ -1,7 +1,7 @@
 ---
 title: Grab it halfway
 slug: interruptible-motion
-summary: Press Reverse it halfway. The transition snaps the other way in one frame. The spring slows, turns, and comes back.
+summary: Two sheets, the same press. One snaps back. One turns around.
 tags:
   - motion
   - frontend
@@ -13,7 +13,7 @@ pinned: false
 
 <InteractiveArticle demo={<InterruptibleMotion />}>
 
-Press Reverse it halfway first. Both sheets start closed, open together, and reverse at the same moment. The left sheet is a CSS transition. The right sheet rides the spring in `src/lib/spring.ts`. After that, Open and Close still work, and you can grab the spring sheet while it moves.
+The left sheet is a CSS transition. The right sheet rides the spring in `src/lib/spring.ts`. Both start closed and take the same press. After the first reverse, Open and Close still work, and you can grab the spring sheet while it moves.
 
 ### When a transition is reversed
 
@@ -21,7 +21,7 @@ The site ease-out starts at its fastest. Reverse a sheet that is moving up and t
 
 ### What the spring keeps
 
-The spring stores position and velocity. A new target changes where it is heading. It keeps the speed it already had, so it slows, runs a little further, turns, and comes back. The trace draws a round turn. Grab the grip and the sheet follows your finger from the place you caught it. Past the top, the sheet lifts and a gap shows under it. The grip stays in view.
+The spring stores position and velocity. A new target changes where it is heading. It keeps the speed it already had, so it slows, runs a little further, turns, and comes back. The trace draws a round turn. Grab the grip and the sheet follows your finger from the place you caught it. Past the top, it resists, and the grip stays in view.
 
 ### How a throw picks an end
 
