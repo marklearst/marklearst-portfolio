@@ -126,9 +126,9 @@ export const PROJECTS: ProjectMeta[] = [
     category: 'DEVELOPER TOOLS',
     categoryColor: 'cyan',
     summary:
-      'Token architecture rules, Figma-export diffs that preserve identity, and DTCG, CSS, Tailwind, and TypeScript output from one pipeline.',
+      'Stops a build when a design token breaks the rules. Figma-export diffs that preserve identity, and DTCG, CSS, Tailwind, and TypeScript output from one pipeline.',
     description:
-      "DTCG token pipeline that checks a design system's token architecture in the build. Six packages cover a CLI, a token graph, emitters for CSS, Tailwind, and TypeScript, React hooks, and an MCP server agents can use to query and diff tokens.",
+      "Stops a build when a design token breaks the rules, before the mistake ships. A DTCG token pipeline that checks a design system's token architecture in the build. Six packages cover a CLI, a token graph, emitters for CSS, Tailwind, and TypeScript, React hooks, and an MCP server agents can use to query and diff tokens.",
     role: 'Creator & Maintainer',
     timeline: '2025 to present',
     publishedAt: '2026-08-25',
