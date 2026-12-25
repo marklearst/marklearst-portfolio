@@ -228,18 +228,23 @@
   white-space: nowrap;
 }
 
+.mobileTools {
+  display: none;
+}
+
 /* raw: viewport breakpoints cannot read tokens */
 @media (max-width: 720px) {
   .demo {
     padding: var(--space-4);
   }
 
+  .mobileTools {
+    display: grid;
+    gap: var(--space-3);
+  }
+
   .table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    display: none;
   }
 
   .table,

@@ -67,14 +67,18 @@ export default function ReviewQueueDemo() {
   const [editCategory, setEditCategory] = useState('')
   const [editNote, setEditNote] = useState('')
   const [announcement, setAnnouncement] = useState('Select a row to review a simulated suggestion.')
+  const [announceSeq, setAnnounceSeq] = useState(0)
   const [reviewTicket, setReviewTicket] = useState(0)
   const request = useRef(0)
+  const announceGen = useRef(0)
   const retryRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const editSelectRef = useRef<HTMLSelectElement>(null)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
   const undoRef = useRef<HTMLButtonElement>(null)
   const editingRef = useRef(false)
   const failRef = useRef(false)
+  const editStarted = useRef<{ confidence: ConfidenceMode; speed: Speed; chunkSize: number } | null>(null)
 
   const rows = useMemo(
     () => visibleItems(SAMPLE_ITEMS, query, status, snapshot.decisions, confidence, sortKey, sortDirection),
@@ -83,6 +87,12 @@ export default function ReviewQueueDemo() {
   const activeItem = SAMPLE_ITEMS.find((item) => item.id === activeId) ?? null
   const selectedVisible = selected.filter((itemId) => rows.some((row) => row.id === itemId))
   const allVisibleSelected = rows.length > 0 && rows.every((row) => selected.includes(row.id))
+
+  function announce(message: string) {
+    announceGen.current += 1
+    setAnnouncement(message)
+    setAnnounceSeq(announceGen.current)
+  }
 
   useEffect(() => {
     editingRef.current = editing
@@ -96,6 +106,7 @@ export default function ReviewQueueDemo() {
     if (!activeItem || editingRef.current) return
 
     const ticket = ++request.current
+    const startedAnnounce = announceGen.current
     const controller = new AbortController()
     const nextSuggestion = suggestionFor(activeItem, confidence)
 
@@ -110,7 +121,9 @@ export default function ReviewQueueDemo() {
         if (ticket !== request.current) return
         if (failRef.current) {
           setPhase('error')
-          setAnnouncement(`The suggestion for ${activeItem.merchant} failed. Retry, or turn the fail switch off.`)
+          if (announceGen.current === startedAnnounce) {
+            announce(`The suggestion for ${activeItem.merchant} failed. Retry, or turn the fail switch off.`)
+          }
           return
         }
 
@@ -130,11 +143,13 @@ export default function ReviewQueueDemo() {
         if (ticket !== request.current) return
         const person = needsPerson(nextSuggestion.confidence)
         setPhase(person ? 'needs-person' : 'ready')
-        setAnnouncement(
-          person
-            ? `Suggestion ready for ${activeItem.merchant}. Confidence ${formatConfidence(nextSuggestion.confidence)}. A person should decide.`
-            : `Suggestion ready for ${activeItem.merchant}. ${nextSuggestion.category}, confidence ${formatConfidence(nextSuggestion.confidence)}.`,
-        )
+        if (announceGen.current === startedAnnounce) {
+          announce(
+            person
+              ? `Suggestion ready for ${activeItem.merchant}. Confidence ${formatConfidence(nextSuggestion.confidence)}. A person should decide.`
+              : `Suggestion ready for ${activeItem.merchant}. ${nextSuggestion.category}, confidence ${formatConfidence(nextSuggestion.confidence)}.`,
+          )
+        }
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return
         throw error
@@ -156,7 +171,7 @@ export default function ReviewQueueDemo() {
   function remember(next: QueueSnapshot, message: string) {
     setUndoStack((stack) => [...stack, snapshot])
     setSnapshot(next)
-    setAnnouncement(message)
+    announce(message)
   }
 
   function decide(kind: Decision['kind'], edited?: { category: string; note: string }) {
@@ -170,7 +185,7 @@ export default function ReviewQueueDemo() {
           ? `Saved an edited category for ${activeItem.merchant}.`
           : `Dismissed the suggestion for ${activeItem.merchant}.`,
     )
-    setEditing(false)
+    endEdit()
     queueMicrotask(() => undoRef.current?.focus())
   }
 
@@ -180,7 +195,7 @@ export default function ReviewQueueDemo() {
     const remaining = undoStack.length - 1
     setUndoStack((stack) => stack.slice(0, -1))
     setSnapshot(previous)
-    setAnnouncement('Undid the last decision.')
+    announce('Undid the last decision.')
     if (remaining === 0) queueMicrotask(() => panelRef.current?.focus())
   }
 
@@ -204,7 +219,7 @@ export default function ReviewQueueDemo() {
     if (kind === 'accepted') {
       const { accept, held } = partitionBulkAccept(selectedVisible, confidence, snapshot.decisions)
       if (accept.length === 0) {
-        setAnnouncement('Those rows need a person. Review them one at a time.')
+        announce('Those rows need a person. Review them one at a time.')
         return
       }
       remember(
@@ -239,6 +254,27 @@ export default function ReviewQueueDemo() {
     const next = clampChunkSize(Number(chunkDraft))
     setChunkSize(next)
     setChunkDraft(String(next))
+  }
+
+  function beginEdit() {
+    if (!suggestion || !activeItem) return
+    const decision = snapshot.decisions[activeItem.id]
+    editStarted.current = { confidence, speed, chunkSize }
+    setEditCategory(decision?.category ?? suggestion.category)
+    setEditNote(decision?.note || suggestion.summary)
+    setEditing(true)
+  }
+
+  function endEdit() {
+    const started = editStarted.current
+    editStarted.current = null
+    setEditing(false)
+    if (
+      started
+      && (started.confidence !== confidence || started.speed !== speed || started.chunkSize !== chunkSize)
+    ) {
+      setReviewTicket((ticket) => ticket + 1)
+    }
   }
 
   const shownPhase = activeItem ? phase : 'idle'
@@ -343,6 +379,7 @@ export default function ReviewQueueDemo() {
             {currentDecision && (
               <p className={styles.decision}>
                 {statusLabel(currentDecision.kind)} · {currentDecision.category}
+                {currentDecision.note ? ` · ${currentDecision.note}` : ''}
               </p>
             )}
             {editing ? (
@@ -369,21 +406,27 @@ export default function ReviewQueueDemo() {
                 </label>
                 <div className={styles.actions}>
                   <Button size="sm" type="submit">Save edit</Button>
-                  <Button size="sm" variant="ghost" onClick={() => { setEditing(false); queueMicrotask(() => undoRef.current?.focus()) }}>Cancel</Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      endEdit()
+                      queueMicrotask(() => editButtonRef.current?.focus() ?? panelRef.current?.focus())
+                    }}
+                  >
+                    Cancel
+                  </Button>
                 </div>
               </form>
             ) : (
               <div className={styles.actions}>
                 <Button size="sm" disabled={!canDecide} onClick={() => decide('accepted')}>Accept</Button>
                 <Button
+                  ref={editButtonRef}
                   size="sm"
                   variant="secondary"
                   disabled={!canDecide}
-                  onClick={() => {
-                    setEditCategory(suggestion.category)
-                    setEditNote(suggestion.summary)
-                    setEditing(true)
-                  }}
+                  onClick={beginEdit}
                 >
                   Edit
                 </Button>
@@ -398,6 +441,36 @@ export default function ReviewQueueDemo() {
             <Button ref={undoRef} size="sm" variant="ghost" onClick={undo}>Undo</Button>
           </div>
         )}
+      </div>
+
+      <div className={styles.mobileTools}>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={allVisibleSelected}
+            disabled={rows.length === 0}
+            onChange={() => setSelected(allVisibleSelected ? [] : rows.map((row) => row.id))}
+          />
+          Select all visible rows
+        </label>
+        <label className={styles.field}>
+          <span>Sort</span>
+          <select
+            value={`${sortKey}:${sortDirection}`}
+            onChange={(event) => {
+              const [nextKey, nextDirection] = event.currentTarget.value.split(':') as [SortKey, SortDirection]
+              setSortKey(nextKey)
+              setSortDirection(nextDirection)
+            }}
+          >
+            <option value="merchant:asc">Merchant A to Z</option>
+            <option value="merchant:desc">Merchant Z to A</option>
+            <option value="amount:asc">Amount low to high</option>
+            <option value="amount:desc">Amount high to low</option>
+            <option value="submitted:asc">Submitted oldest</option>
+            <option value="submitted:desc">Submitted newest</option>
+          </select>
+        </label>
       </div>
 
       <div className={styles.workspace}>
@@ -495,7 +568,7 @@ export default function ReviewQueueDemo() {
         <p>This value is the same <code>chunkSize</code> the running demo uses. The next suggestion streams in steps of that length.</p>
       </details>
 
-      <p className={styles.live} role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <p key={announceSeq} className={styles.live} role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
     </section>
   )
 }

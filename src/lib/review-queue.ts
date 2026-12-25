@@ -251,10 +251,11 @@ export function filterItems(
 ): SampleItem[] {
   const needle = query.trim().toLowerCase()
   return items.filter((item) => {
+    const decided = decisions[item.id]?.category.toLowerCase() ?? ''
     const matchesQuery = !needle
       || item.merchant.toLowerCase().includes(needle)
       || item.receiptLine.toLowerCase().includes(needle)
-      || item.category.toLowerCase().includes(needle)
+      || decided.includes(needle)
     if (!matchesQuery) return false
     if (status === 'all') return true
     return itemStatus(item, decisions, mode) === status

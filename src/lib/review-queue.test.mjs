@@ -62,6 +62,8 @@ test('filter can empty the queue and status uses the current decision', () => {
   assert.deepEqual(empty, [])
   const meals = filterItems(SAMPLE_ITEMS, 'cafe', 'all', {}, 'mixed')
   assert.deepEqual(meals.map((item) => item.id), ['exp-109'])
+  assert.deepEqual(filterItems(SAMPLE_ITEMS, 'uncat', 'all', {}, 'mixed'), [])
+  assert.deepEqual(filterItems(SAMPLE_ITEMS, 'category', 'all', {}, 'mixed'), [])
 
   const snapshot = applyDecision(emptySnapshot(), {
     itemId: 'exp-104',
@@ -72,6 +74,10 @@ test('filter can empty the queue and status uses the current decision', () => {
   assert.equal(itemStatus(SAMPLE_ITEMS[0], snapshot.decisions, 'mixed'), 'accepted')
   assert.deepEqual(
     filterItems(SAMPLE_ITEMS, '', 'accepted', snapshot.decisions, 'mixed').map((item) => item.id),
+    ['exp-104'],
+  )
+  assert.deepEqual(
+    filterItems(SAMPLE_ITEMS, 'office supplies', 'all', snapshot.decisions, 'mixed').map((item) => item.id),
     ['exp-104'],
   )
 })
