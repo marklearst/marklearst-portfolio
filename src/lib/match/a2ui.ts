@@ -83,7 +83,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       id: 'score',
       component: 'MatchScore',
       percent: result.score.percent,
-      explanation: `${result.score.percent}% of the scored requirements are backed by published work on this site. Required items count twice as much as nice-to-haves. A partial match counts half.`,
+      explanation: 'This is the share of scored requirements backed by published work on this site.',
     })
   } else {
     components.push({
