@@ -10,6 +10,8 @@ import {
   OPEN,
   interruptionLine,
   pointerVelocity,
+  recordInterruption,
+  recordPaintedFrame,
   releaseTarget,
   resist,
   withLiveSpringValues,
@@ -165,10 +167,6 @@ export default function InterruptibleMotionDemo({
   const reverseTimer = useRef(0)
   const pendingReport = useRef<{ transition: number; spring: number } | null>(null)
   const dragged = useRef(false)
-  const driving = useRef(false)
-  const lastTick = useRef(0)
-  const lastAnim = useRef<Animation | null>(null)
-  const lastAnimTime = useRef(0)
 
   useEffect(() => {
     openRef.current = open
@@ -247,15 +245,18 @@ export default function InterruptibleMotionDemo({
   function markInterruption() {
     const before = speedsNow()
     if (Math.abs(before.transition) < 8 && Math.abs(before.spring) < 8) return
-    const now = performance.now()
-    if (recording.current) {
-      samples.current = [...samples.current, {
-        t: now,
-        transition: progressOf(readTranslateY(transitionRef.current)),
-        spring: progressOf(springY()),
-      }]
+    const frame = {
+      t: lastY.current.time,
+      transition: progressOf(lastY.current.transition),
+      spring: progressOf(lastY.current.spring),
     }
-    marks.current = [...marks.current, now].slice(-12)
+    if (recording.current) {
+      const next = recordInterruption(samples.current, marks.current, frame)
+      samples.current = next.samples
+      marks.current = next.marks.slice(-12)
+    } else {
+      marks.current = [...marks.current, frame.t].slice(-12)
+    }
     pendingReport.current = before
     requestAnimationFrame(() => {
       const start = pendingReport.current
@@ -269,24 +270,6 @@ export default function InterruptibleMotionDemo({
 
   function pauseTransition() {
     transitionRef.current?.getAnimations().forEach((animation) => animation.pause())
-  }
-
-  function sendSpring(target: number, velocity?: number) {
-    const spring = springRef.current
-    if (!spring) return
-    if (velocity == null) spring.to([target])
-    else spring.to([target], [velocity])
-    spring.stop()
-    driving.current = true
-  }
-
-  function readTransitionAt(animation: Animation | undefined, time: number | null) {
-    if (!animation || time == null) return readTranslateY(transitionRef.current)
-    const saved = animation.currentTime
-    animation.currentTime = time
-    const y = readTranslateY(transitionRef.current)
-    animation.currentTime = saved
-    return y
   }
 
   function playTransition() {
@@ -316,7 +299,7 @@ export default function InterruptibleMotionDemo({
     // excerpt:release-start
     const end = releaseTarget({ position, velocity })
     const target = end === OPEN ? 0 : travel()
-    sendSpring(target, pixelSpeed)
+    springRef.current?.to([target], [pixelSpeed])
     // excerpt:release-end
     return end
   }
@@ -330,19 +313,17 @@ export default function InterruptibleMotionDemo({
     pendingRelease.current = null
     const target = next ? 0 : travel()
     if (reducedRef.current) {
-      driving.current = false
       springRef.current?.set([target])
       return
     }
     if (pausedRef.current) {
-      driving.current = false
       springRef.current?.stop()
       springRef.current?.to([target])
       springRef.current?.stop()
       requestAnimationFrame(() => pauseTransition())
       return
     }
-    sendSpring(target)
+    springRef.current?.to([target])
   }
 
   function bothAtRest() {
@@ -378,8 +359,8 @@ export default function InterruptibleMotionDemo({
     markGroup.replaceChildren(
       ...marks.current.map((time) => {
         const node = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        node.setAttribute('x1', String(x(time)))
-        node.setAttribute('x2', String(x(time)))
+        node.setAttribute('x1', x(time).toFixed(1))
+        node.setAttribute('x2', x(time).toFixed(1))
         node.setAttribute('y1', '0')
         node.setAttribute('y2', String(height))
         node.setAttribute('class', styles.mark)
@@ -443,7 +424,6 @@ export default function InterruptibleMotionDemo({
         }
       }
       if (nextReduced && !drag.current) {
-        driving.current = false
         springRef.current?.set([openRef.current ? 0 : travel()])
       }
     }
@@ -472,53 +452,20 @@ export default function InterruptibleMotionDemo({
       if (previous === next) return
       const current = spring.read().position[0] ?? previous
       const openAmount = 1 - current / previous
-      driving.current = false
       spring.set([(1 - openAmount) * next])
     }
     window.addEventListener('resize', onResize)
 
     const tick = (now: number) => {
-      const elapsed = Math.max(now - (lastTick.current || now), 0)
-      lastTick.current = now
-      const animation = transitionRef.current?.getAnimations()[0]
-      const animTime = animation ? Number(animation.currentTime ?? 0) : null
-      const sameAnim = animation != null && animation === lastAnim.current
-      const slices = recording.current && (!pausedRef.current || drag.current) ? 4 : 1
-      if (driving.current && !pausedRef.current && !drag.current && elapsed > 0) {
-        for (let slice = 1; slice <= slices; slice += 1) {
-          spring.advance(elapsed / slices)
-          if (slice < slices && recording.current) {
-            const springYNow = spring.read().position[0] ?? travel()
-            const transitionYNow = animation && animTime != null
-              ? readTransitionAt(
-                animation,
-                sameAnim
-                  ? lastAnimTime.current + (animTime - lastAnimTime.current) * (slice / slices)
-                  : animTime * (slice / slices),
-              )
-              : readTranslateY(transitionRef.current)
-            samples.current = [...samples.current, {
-              t: now - elapsed + elapsed * (slice / slices),
-              transition: progressOf(transitionYNow),
-              spring: progressOf(springYNow),
-            }]
-          }
-        }
-        const arrived = Math.abs((spring.read().position[0] ?? 0) - (openRef.current ? 0 : travel())) < 0.25
-          && Math.abs(spring.read().velocity[0] ?? 0) < 2
-        if (arrived) driving.current = false
-      }
-      lastAnim.current = animation ?? null
-      lastAnimTime.current = animTime ?? 0
       const transitionY = readTranslateY(transitionRef.current)
       const currentSpring = spring.read().position[0] ?? travel()
       paintProgress(transitionY, currentSpring)
       if (recording.current && (!pausedRef.current || drag.current)) {
-        samples.current = [...samples.current, {
+        samples.current = recordPaintedFrame(samples.current, {
           t: now,
           transition: progressOf(transitionY),
           spring: progressOf(currentSpring),
-        }]
+        })
         if (bothAtRest() && samples.current.length > 2) {
           recording.current = false
           frozenEnd.current = now
@@ -536,7 +483,6 @@ export default function InterruptibleMotionDemo({
       if (!current || current.pointer !== event.pointerId) return
       const raw = current.startPos + (event.clientY - current.startY)
       const y = (1 - resist(1 - raw / travel())) * travel()
-      driving.current = false
       spring.set([y])
       dragged.current = true
       current.samples.push({ time: event.timeStamp, y: event.clientY })
@@ -563,14 +509,13 @@ export default function InterruptibleMotionDemo({
       if (pendingRelease.current) {
         const pending = pendingRelease.current
         pendingRelease.current = null
-        sendSpring(pending.target, pending.velocity)
+        springRef.current?.to([pending.target], [pending.velocity])
       } else if (!drag.current && !reducedRef.current) {
-        sendSpring(openRef.current ? 0 : travel())
+        springRef.current?.to([openRef.current ? 0 : travel()])
       }
       playTransition()
       return
     }
-    driving.current = false
     springRef.current?.stop()
     pauseTransition()
   }, [paused])
@@ -613,7 +558,6 @@ export default function InterruptibleMotionDemo({
       void sheet.offsetHeight
       sheet.style.transition = ''
     }
-    driving.current = false
     springRef.current?.set([travel()])
   }
 
@@ -649,7 +593,6 @@ export default function InterruptibleMotionDemo({
     const landValue = numberToken('--spring-land') || 0.2
     setBounce(landValue)
     bounceRef.current = landValue
-    driving.current = false
     springRef.current?.set([travel()])
     if (announce) setReport('Press Reverse it halfway.')
     handleRef.current?.blur()
@@ -662,11 +605,14 @@ export default function InterruptibleMotionDemo({
       animation.currentTime = Number(animation.currentTime ?? 0) + FRAME_MS
     })
     const now = performance.now()
-    samples.current = [...samples.current, {
+    const transitionY = readTranslateY(transitionRef.current)
+    const currentSpring = springY()
+    samples.current = recordPaintedFrame(samples.current, {
       t: now,
-      transition: progressOf(readTranslateY(transitionRef.current)),
-      spring: progressOf(springY()),
-    }]
+      transition: progressOf(transitionY),
+      spring: progressOf(currentSpring),
+    })
+    lastY.current = { transition: transitionY, spring: currentSpring, time: now }
     recording.current = true
     drawGraph()
   }
@@ -687,7 +633,6 @@ export default function InterruptibleMotionDemo({
     if (!handle) return
     event.preventDefault()
     handle.setPointerCapture(event.pointerId)
-    driving.current = false
     springRef.current?.stop()
     dragged.current = false
     beginTrace()
