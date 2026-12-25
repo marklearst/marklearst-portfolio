@@ -41,7 +41,7 @@ const JOB_HINTS =
   /\b(required|requirements|responsibilities|qualifications|nice to have|preferred|you will|we're looking|we are looking|job description|role|hiring|tech stack|core responsibilities)\b/i
 
 export const SKILL_HINTS =
-  /\b(react|typescript|javascript|css|html|figma|storybook|wcag|accessibility|design system|tokens?|node|python|swift|kotlin|java|testing|playwright|vitest)\b/i
+  /\b(react|typescript|javascript|css|html|figma|storybook|wcag|accessibility|design system|tokens?|node|python|swift|kotlin|java|testing|playwright|vitest|vue|angular|svelte|graphql|sql|aws|motion)\b/i
 
 export function looksLikeJobText(text: string): boolean {
   const clipped = clipJobText(text)

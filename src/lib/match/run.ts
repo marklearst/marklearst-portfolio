@@ -1,6 +1,6 @@
 import { MATCH_LIMITS } from './config'
 import { extractRequirementsDeterministic, sanitizeExtractedRequirements, type Extraction } from './extract'
-import { scoreExtracted } from './score'
+import { potentialNotes, scoreExtracted } from './score'
 import { clipJobText, jobTextIssue, looksLikeJobText } from './text'
 import type { MatchMode, MatchResult } from './types'
 
@@ -43,7 +43,7 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
       requirements: scored,
       excluded: extraction.excluded,
       score: null,
-      message: 'Too little of this posting could be judged to score it fairly. The lines I could not judge are set aside.',
+      message: 'Too little of this posting could be judged to score it fairly.',
       roleLine: role.line,
       roleFamily: role.family,
     }
@@ -70,6 +70,7 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
     score,
     roleLine: role.line,
     roleFamily: role.family,
+    potentialNotes: score?.potential != null ? potentialNotes(scored) : [],
     message: score
       ? `${score.percent}% of the scored requirements are backed by published work on this site.${
           extraction.omitted > 0

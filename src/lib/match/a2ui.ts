@@ -95,25 +95,28 @@ function countLine(result: MatchResult): string {
   const shown = required.filter((item) => item.status === 'backed').length
   const partial = required.filter((item) => item.status === 'partial').length
   const missing = required.filter((item) => item.status === 'missing').length
-  if (required.length === 0) return 'No required needs were scored.'
-  if (shown === required.length) return `All ${required.length} required needs are shown.`
-  return `${shown} of ${required.length} required needs are shown, ${partial} partly shown, and ${missing} not shown.`
+  const basis = result.score ? `This rests on ${result.score.judged} of ${result.score.total} lines.` : ''
+  if (required.length === 0) return `No required needs were scored. ${basis}`.trim()
+  if (shown === required.length) return `All ${required.length} required needs are shown. ${basis}`.trim()
+  return `${shown} of ${required.length} required needs are shown, ${partial} partly shown, and ${missing} not shown. ${basis}`.trim()
 }
 
 export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
   if (!result.score) {
+    const asideIds: string[] = []
+    const components: A2uiComponent[] = [
+      { id: 'root', component: 'Column', children: ['score', 'aside'] },
+      { id: 'score', component: 'Notice', text: result.message },
+    ]
+    result.requirements.forEach((requirement, index) => {
+      const id = `aside-${index + 1}`
+      asideIds.push(id)
+      components.push({ id, component: 'Text', text: `${requirement.text} ${requirement.reason}` })
+    })
+    components.push({ id: 'aside', component: 'Column', children: asideIds })
     return [
       { version: '1.0', createSurface: { surfaceId: MATCH_SURFACE_ID, catalogId: MATCH_CATALOG_ID } },
-      {
-        version: '1.0',
-        updateComponents: {
-          surfaceId: MATCH_SURFACE_ID,
-          components: [
-            { id: 'root', component: 'Column', children: ['score'] },
-            { id: 'score', component: 'Notice', text: result.message },
-          ],
-        },
-      },
+      { version: '1.0', updateComponents: { surfaceId: MATCH_SURFACE_ID, components } },
     ]
   }
   const strongest = strongestWork(result)
@@ -121,7 +124,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     {
       id: 'root',
       component: 'Column',
-      children: ['role', 'score', 'potential', 'split', 'strongest', 'core', 'rest', 'confirm', 'more'],
+      children: ['role', 'score', 'potential', 'split', 'strongest', 'core', 'rest', 'confirm', 'more'].filter((id) => (id !== 'potential' || result.score?.potential != null) && (id !== 'confirm' || result.excluded.length > 0)),
     },
     { id: 'role', component: 'Text', text: result.roleLine ?? 'I read the posting as written.' },
     { id: 'notice', component: 'Notice', text: result.message },
@@ -146,14 +149,13 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     })
   }
 
-  components.push({
-    id: 'potential',
-    component: 'Text',
-    text:
-      result.score.potential == null
-        ? 'No potential number is shown for this role.'
-        : `Potential ${result.score.potential}%. This adds limited credit for close skills. It is not the main result.`,
-  })
+  if (result.score.potential != null) {
+    components.push({
+      id: 'potential',
+      component: 'Text',
+      text: `Potential ${result.score.potential}%. ${(result.potentialNotes ?? []).join(' ')}`.trim(),
+    })
+  }
 
   const scored = result.requirements.filter((item) => !item.conversation && !item.aside)
   components.push({
@@ -190,7 +192,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
 
   const groups: Array<{ id: string; label: string; pick: (requirement: (typeof result.requirements)[number]) => boolean }> = [
     { id: 'core', label: 'Core needs', pick: (requirement) => requirement.importance === 'core' && !requirement.aside },
-    { id: 'rest', label: 'Everything else', pick: (requirement) => requirement.importance !== 'core' && !requirement.aside && !requirement.conversation },
+    { id: 'rest', label: 'Everything else', pick: (requirement) => requirement.importance !== 'core' && !requirement.conversation },
   ]
 
   for (const group of groups) {
@@ -207,9 +209,9 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
         id,
         component: 'Requirement',
         text: requirement.text,
-        status: STATUS_LABEL[requirement.status],
+        status: requirement.aside ? 'Not scored' : STATUS_LABEL[requirement.status],
         reason: requirement.reason,
-        kind: requirement.kind === 'required' ? 'Required' : 'Nice to have',
+        kind: requirement.importance === 'core' ? 'Core' : requirement.importance === 'nice-to-have' ? 'Nice to have' : 'Standard',
         children,
       })
       components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
@@ -265,14 +267,13 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     text: 'These lines are not part of the percentage.',
   })
 
-  components.push({
-    id: 'confirm',
-    component: 'Notice',
-    text:
-      result.excluded.length === 0
-        ? 'Nothing else needs confirming from this posting.'
-        : `Confirm with me: ${result.excluded.map((item) => item.text).join('; ')}`,
-  })
+  if (result.excluded.length > 0) {
+    components.push({
+      id: 'confirm',
+      component: 'Notice',
+      text: `Confirm with me: ${result.excluded.map((item) => item.text).join('; ')}`,
+    })
+  }
 
   components.push({
     id: 'more',

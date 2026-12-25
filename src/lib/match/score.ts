@@ -2,7 +2,7 @@ import { EVIDENCE, EVIDENCE_BY_ID, type EvidenceItem } from '../../data/evidence
 import { ADJACENCY } from './adjacency'
 import { MATCH_WEIGHTS, POTENTIAL_CREDIT } from './config'
 import { importanceFor, mergeKey, readRole, type RoleReading } from './role'
-import { extractNamedSkills, skillLabel, unrecognizedParts } from './skills'
+import { extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
 import type { ExtractedRequirement, Importance, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
 
 export const REQUIRED_WEIGHT = MATCH_WEIGHTS.standard
@@ -83,8 +83,8 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
   const leftovers = unrecognizedParts(requirement.text)
   const professionBlock = OTHER_PROFESSION.test(requirement.text)
 
-  const concrete = /\b(licen[cs]e|nurse|nursing|patient|clinical|medication|charting|keyboard|go|kubernetes|postgres)\b/i.test(requirement.text)
-  if (skills.length === 0 && leftovers.length === 0 && !concrete) {
+  const genericOnly = (GENERIC_TRAITS.test(requirement.text) || /\bcollaborat/i.test(requirement.text)) && skills.length === 0
+  if (genericOnly || (skills.length === 0 && !looksConcrete(requirement.text))) {
     return {
       id: `req-${index + 1}`,
       text: requirement.text,
@@ -115,10 +115,11 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
   })
 
   const shown = skillRows.filter((row) => row.shown)
-  const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock)
+  const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock && !(id === 'glucose' && /\b(keyboard|clinical|nurse|patient)\b/i.test(requirement.text)))
   let status: MatchStatus = 'missing'
   if (skills.length > 0 && shown.length === skills.length && leftovers.length === 0) status = 'backed'
   else if (shown.length > 0 || related.length > 0) status = 'partial'
+  if (skills.length === 0 && leftovers.length > 0) status = 'missing'
 
   const shownText = skillRows
     .filter((row) => row.shown && row.evidenceTitle)
@@ -192,10 +193,25 @@ export function scoreRequirements(
     possible,
     requiredWeight: MATCH_WEIGHTS.core,
     preferredWeight: MATCH_WEIGHTS.niceToHave,
-    potential: potential !== null && potential > percent ? potential : allowPotential ? percent : null,
+    potential: potential !== null && potential > percent ? potential : null,
+    judged: scored.length,
+    total: requirements.length,
     explanation:
       'Core needs weigh 4, standard needs weigh 2, and nice-to-haves weigh 1. Shown counts fully, partly shown counts half, and a gap counts as zero. If most core needs are missing, the main number cannot rise above the core result. Potential adds at most half credit for close skills and never changes the main number.',
   }
+}
+
+export function potentialNotes(requirements: ScoredRequirement[]): string[] {
+  const notes: string[] = []
+  for (const requirement of requirements) {
+    if (requirement.aside || requirement.status === 'backed') continue
+    for (const skill of requirement.skills ?? []) {
+      if (skill.shown) continue
+      const entry = ADJACENCY.find((item) => item.skill === skill.id && EVIDENCE_BY_ID[item.evidenceId])
+      if (entry && !notes.includes(entry.reason)) notes.push(`${skill.skill}: ${entry.reason}`)
+    }
+  }
+  return notes
 }
 
 export function scoreExtracted(requirements: ExtractedRequirement[], posting = ''): {
@@ -207,5 +223,12 @@ export function scoreExtracted(requirements: ExtractedRequirement[], posting = '
   const prepared = prepareRequirements(requirements, posting, role)
   const scored = prepared.map((requirement, index) => matchRequirement(requirement, index))
   const licenceMissing = requirements.some((item) => LICENCE.test(item.text)) && scored.some((item) => LICENCE.test(item.text) && item.status !== 'backed')
-  return { scored, score: scoreRequirements(scored, { family: role.family, licenceMissing }), role }
+  let score = scoreRequirements(scored, { family: role.family, licenceMissing })
+  const judged = scored.filter((item) => !item.aside).length
+  if (score && judged < scored.length / 2) score = null
+  if (score) {
+    score.judged = judged
+    score.total = scored.length
+  }
+  return { scored, score, role }
 }

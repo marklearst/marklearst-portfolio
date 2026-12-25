@@ -9,7 +9,7 @@ import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
 import { buildMatchSurface } from '@/lib/match/a2ui'
 import { scoreRequirements } from '@/lib/match/score'
-import type { Importance, MatchResult } from '@/lib/match/types'
+import type { MatchResult } from '@/lib/match/types'
 import { A2uiSurface } from './A2uiSurface'
 import { readJobFile } from './parse-file'
 import styles from './MatchPage.module.css'
@@ -83,6 +83,7 @@ export default function MatchApp() {
   const [messageOverride, setMessageOverride] = useState<unknown[] | null>(null)
   const [result, setResult] = useState<MatchResult | null>(null)
   const [original, setOriginal] = useState<MatchResult | null>(null)
+  const [editing, setEditing] = useState(true)
   const [eventOverride, setEventOverride] = useState<AgUiEvent[] | null>(null)
   const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
   const messages = messageOverride ?? saved?.messages ?? []
@@ -144,6 +145,7 @@ export default function MatchApp() {
         }
       })
       setStatusOverride('The match is ready.')
+      setEditing(false)
       try {
         sessionStorage.setItem(
           'ml:match-result',
@@ -163,6 +165,12 @@ export default function MatchApp() {
 
   return (
     <div className={styles.layout}>
+      {!editing && result ? (
+        <div className={styles.summary}>
+          <p className={styles.copy}>{jobText.trim().split('\n').find(Boolean) ?? 'Posting'}</p>
+          <Button type='button' variant='secondary' onClick={() => setEditing(true)}>Edit posting</Button>
+        </div>
+      ) : (
       <form
         className={styles.form}
         onSubmit={(event) => {
@@ -250,6 +258,7 @@ export default function MatchApp() {
           </Button>
         </div>
       </form>
+      )}
 
       <div className={styles.statusLine}>
         <LiveStatus>{status}</LiveStatus>
@@ -265,45 +274,39 @@ export default function MatchApp() {
         {!busy && messages.length === 0 && !error && (
           <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
         )}
-        {messages.length > 0 && <A2uiSurface messages={messages} />}
-        {result?.score && (
-          <section className={styles.group} aria-labelledby={`${formId}-importance`}>
-            <h3 id={`${formId}-importance`} className={styles.groupTitle}>Change importance</h3>
-            <p className={styles.copy}>The first reading stays the default. Changing a line updates both numbers.</p>
-            {result.requirements.filter((item) => !item.aside).map((item) => (
-              <label key={item.id} className={styles.importance}>
-                <span>{item.text}</span>
-                <select
-                  value={item.importance ?? 'standard'}
-                  onChange={(event) => {
-                    const importance = event.target.value as Importance
-                    const requirements = result.requirements.map((row) => (row.id === item.id ? { ...row, importance } : row))
-                    const score = scoreRequirements(requirements, { family: result.roleFamily })
-                    const next = { ...result, requirements, score }
-                    setResult(next)
-                    setMessageOverride(buildMatchSurface(next))
-                    setStatusOverride(`Updated ${item.text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
-                  }}
-                >
-                  <option value='core'>Core</option>
-                  <option value='standard'>Standard</option>
-                  <option value='nice-to-have'>Nice to have</option>
-                </select>
-              </label>
-            ))}
-            <Button
-              type='button'
-              variant='secondary'
-              onClick={() => {
-                if (!original) return
-                setResult(original)
-                setMessageOverride(buildMatchSurface(original))
-                setStatusOverride('Restored the original reading.')
-              }}
-            >
-              Reset importance
-            </Button>
-          </section>
+        {messages.length > 0 && (
+          <A2uiSurface
+            messages={messages}
+            controls={
+              result?.score && original
+                ? {
+                    importanceFor: (text) => result.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+                    originalFor: (text) => original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+                    onChange: (text, importance) => {
+                      const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
+                      const score = scoreRequirements(requirements, { family: result.roleFamily })
+                      const next = { ...result, requirements, score }
+                      setResult(next)
+                      setMessageOverride(buildMatchSurface(next))
+                      setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+                    },
+                  }
+                : undefined
+            }
+          />
+        )}
+        {result?.score && original && (
+          <Button
+            type='button'
+            variant='secondary'
+            onClick={() => {
+              setResult(original)
+              setMessageOverride(buildMatchSurface(original))
+              setStatusOverride('Restored the original reading.')
+            }}
+          >
+            Reset importance
+          </Button>
         )}
       </div>
 

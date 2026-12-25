@@ -73,6 +73,29 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'specs', label: 'specs', aliases: ['writing specs', 'product specs', 'specifications'] },
   { id: 'product-scoping', label: 'product scoping', aliases: ['product scoping', 'scope a product'] },
   { id: 'webpack', label: 'Webpack', aliases: ['webpack'] },
+  { id: 'vue', label: 'Vue', aliases: ['vue', 'vue.js'] },
+  { id: 'nuxt', label: 'Nuxt', aliases: ['nuxt', 'nuxt.js'] },
+  { id: 'angular', label: 'Angular', aliases: ['angular'] },
+  { id: 'svelte', label: 'Svelte', aliases: ['svelte'] },
+  { id: 'swiftui', label: 'SwiftUI', aliases: ['swiftui'] },
+  { id: 'graphql', label: 'GraphQL', aliases: ['graphql'] },
+  { id: 'sql', label: 'SQL', aliases: ['sql'] },
+  { id: 'kafka', label: 'Kafka', aliases: ['kafka'] },
+  { id: 'terraform', label: 'Terraform', aliases: ['terraform'] },
+  { id: 'aws', label: 'AWS', aliases: ['aws'] },
+  { id: 'turborepo', label: 'Turborepo', aliases: ['turborepo'] },
+  { id: 'monorepo', label: 'monorepo', aliases: ['monorepo', 'monorepos'] },
+  { id: 'nx', label: 'Nx', aliases: ['nx'] },
+  { id: 'jquery', label: 'jQuery', aliases: ['jquery'] },
+  { id: 'php', label: 'PHP', aliases: ['php'] },
+  { id: 'photoshop', label: 'Photoshop', aliases: ['photoshop'] },
+  { id: 'radix', label: 'Radix', aliases: ['radix', 'radix ui'] },
+  { id: 'motion', label: 'motion', aliases: ['motion and animation', 'animations', 'animation', 'motion'] },
+  { id: 'roadmap', label: 'roadmap', aliases: ['roadmap', 'roadmaps'] },
+  { id: 'prioritization', label: 'prioritization', aliases: ['prioritization', 'prioritisation', 'prioritize', 'prioritise'] },
+  { id: 'success-metrics', label: 'success metrics', aliases: ['success metrics', 'success metric'] },
+  { id: 'idea-to-launch', label: 'idea to launch', aliases: ['idea to launch', 'idea to release', 'idea-to-launch', 'from idea to release'] },
+  { id: 'js', label: 'JavaScript', aliases: ['js'] },
 ]
 
 /** Phrases that plainly mean a skill already in the list. */
@@ -81,6 +104,11 @@ export const SKILL_SYNONYMS: ReadonlyArray<{ phrase: string; skill: string }> = 
   { phrase: 'reusable ui components', skill: 'component-library' },
   { phrase: 'ui building blocks', skill: 'component-library' },
   { phrase: 'shared component library', skill: 'component-library' },
+  { phrase: 'colors spacing and fonts', skill: 'design-tokens' },
+  { phrase: 'colours spacing and fonts', skill: 'design-tokens' },
+  { phrase: 'people with disabilities', skill: 'accessibility' },
+  { phrase: 'everybody can use', skill: 'accessibility' },
+  { phrase: 'next graphql', skill: 'nextjs' },
 ]
 
 const SKILL_BY_ID = Object.fromEntries(SKILLS.map((skill) => [skill.id, skill])) as Record<string, SkillDef>
@@ -112,6 +140,8 @@ export function extractNamedSkills(text: string): string[] {
   if (skills.includes('react-native')) skills = skills.filter((id) => id !== 'react')
   if (skills.includes('figma-variables')) skills = skills.filter((id) => id !== 'figma')
   if (skills.includes('tailwind')) skills = skills.filter((id) => id !== 'css')
+  if (skills.includes('js') && !skills.includes('javascript')) skills = skills.map((id) => (id === 'js' ? 'javascript' : id))
+  if (/\bnext\b/i.test(text) && /\bgraphql\b/i.test(text) && !skills.includes('nextjs')) skills.push('nextjs')
   if (
     skills.includes('keyboard') &&
     !/\b(wcag|accessib|a11y|focus|screen reader|aria|voiceover|keyboard navigation|keyboard accessibility|keyboard checks)\b/i.test(text)
@@ -131,11 +161,37 @@ export function unrecognizedParts(text: string): string[] {
     if (!phrase) continue
     rest = rest.replace(new RegExp(`(?:^| )${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= |$)`, 'g'), ' ')
   }
+  const stop = new Set([
+    'and', 'the', 'for', 'with', 'from', 'that', 'this', 'your', 'you', 'our', 'are', 'was', 'will', 'have', 'has',
+    'must', 'need', 'plus', 'using', 'into', 'able', 'work', 'working', 'build', 'built', 'write', 'maintain',
+    'strong', 'experience', 'skills', 'skill', 'other', 'including', 'across', 'about', 'their', 'them', 'they',
+    'good', 'great', 'solid', 'deep', 'etc', 'role', 'team', 'teams', 'years', 'make', 'sure', 'keep', 'our',
+    'screens', 'products', 'product', 'use', 'can', 'everybody', 'people', 'also', 'such', 'well', 'consistent', 'across',
+  ])
+  const capitals = new Set(
+    text
+      .split(/[^A-Za-z0-9.+#]+/)
+      .slice(1)
+      .filter((word) => /^[A-Z]/.test(word))
+      .map((word) => word.toLowerCase()),
+  )
+  const list = /[,/]/.test(text)
   const meaningful = new Set(['libraries', 'library', 'documentation', 'layouts', 'layout', 'b2b', 'saas', 'dense', 'handoff'])
   return rest
     .split(' ')
     .map((word) => word.trim())
-    .filter((word) => meaningful.has(word))
+    .filter((word) => word.length >= 2 && !stop.has(word) && (capitals.has(word) || list || meaningful.has(word)))
+}
+
+export const GENERIC_TRAITS =
+  /\b(self[- ]starter|communication|teamwork|team player|attention to detail|detail[- ]oriented|great teammate|care about quality)\b/i
+
+export function looksConcrete(text: string): boolean {
+  if (extractNamedSkills(text).length > 0) return true
+  if (text.includes(',')) return true
+  if (/\b(build|write|maintain|administer|chart|charting|assess|license|roadmap|research|prioriti[sz]e|train|scope|ship|medication|patient|clinical|keyboard|nurse|nursing)\b/i.test(text)) return true
+  const words = text.split(/\s+/).slice(1)
+  return words.some((word) => /^[A-Z][A-Za-z0-9.+#/-]{1,}$/.test(word.replace(/[^A-Za-z0-9.+#/-]/g, '')))
 }
 
 export function isPitchText(text: string): boolean {

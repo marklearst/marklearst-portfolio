@@ -55,6 +55,8 @@ export interface MatchScore {
   requiredWeight: number
   preferredWeight: number
   potential: number | null
+  judged: number
+  total: number
   explanation: string
 }
 
@@ -68,4 +70,5 @@ export interface MatchResult {
   message: string
   roleLine?: string
   roleFamily?: RoleFamily
+  potentialNotes?: string[]
 }

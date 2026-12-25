@@ -32,6 +32,12 @@
   text-wrap: pretty;
 }
 
+.summary {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .layout,
 .form,
 .stack,
@@ -110,7 +116,6 @@
 .splitShown,
 .splitPartial,
 .splitMissing {
-  min-width: var(--space-2);
   border-radius: var(--radius-1);
 }
 
@@ -185,6 +190,12 @@
 .percent {
   margin: 0 0 var(--space-3);
   color: var(--color-ink-primary);
+}
+
+.potential {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
 }
 
 .percentValue {

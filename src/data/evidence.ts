@@ -364,6 +364,17 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     terms: ['claude', 'cursor', 'ai', 'mcp', 'agent', 'workflow'],
     shows: ['mcp', 'specs'],
   },
+  {
+    id: 'terminal-motion',
+    title: 'Terminal navigation motion',
+    claim:
+      'Page transitions use the Web Animations API, and reduced motion skips the fade.',
+    href: '/artifacts/terminal-navigation',
+    source: 'Terminal navigation article',
+    kind: 'article',
+    terms: ['motion', 'animation', 'web animations', 'reduced motion'],
+    shows: ['motion'],
+  },
 ]
 
 export const EVIDENCE_BY_ID = Object.fromEntries(EVIDENCE.map((item) => [item.id, item])) as Record<

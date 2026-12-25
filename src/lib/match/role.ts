@@ -22,37 +22,45 @@ export interface RoleReading {
 }
 
 const FAMILY_SKILLS: Record<RoleFamily, readonly string[]> = {
-  frontend: ['react', 'typescript', 'javascript', 'css', 'component-library', 'accessibility', 'nextjs'],
-  'design-engineering': ['react', 'typescript', 'design-system', 'component-library', 'design-tokens', 'figma', 'storybook'],
+  frontend: ['react', 'typescript', 'javascript', 'css', 'html', 'component-library', 'accessibility', 'nextjs', 'vue', 'angular'],
+  'design-engineering': ['react', 'typescript', 'design-system', 'component-library', 'design-tokens', 'figma', 'storybook', 'motion'],
   'design-systems': ['design-system', 'design-tokens', 'component-library', 'storybook', 'theming'],
   'product-design': ['figma', 'figma-prototyping', 'design-tokens'],
   'product-engineering': ['react', 'typescript', 'node', 'nextjs'],
-  backend: ['go', 'kubernetes', 'postgresql', 'node', 'python'],
-  mobile: ['swift', 'ios', 'react-native'],
-  'product-management': ['specs', 'product-scoping'],
+  backend: ['go', 'kubernetes', 'postgresql', 'node', 'python', 'sql', 'kafka', 'aws'],
+  mobile: ['swift', 'ios', 'react-native', 'swiftui'],
+  'product-management': ['specs', 'product-scoping', 'roadmap', 'prioritization', 'user-research', 'success-metrics', 'idea-to-launch'],
   other: [],
 }
 
 const GENERIC =
   /\b(communication|team player|fast[- ]paced|self[- ]starter|detail[- ]oriented|problem solving|collaborat|stakeholder|passionate|excellent)\b/i
 
+const ROLE_WORD = /\b(engineer|designer|manager|developer|lead|architect|director|scientist)\b/i
+
 export function readRole(text: string): RoleReading {
   const title = findTitle(text)
-  if (title) {
-    const family = familyFromText(title)
-    if (family !== 'other') {
-      return { title, family, fromTitle: true, line: `I read this as ${labelFamily(family)}, from the title “${title}”.` }
-    }
-  }
-  const family = familyFromText(text)
-  if (family !== 'other') {
+  const titleFamily = title ? familyFromTitle(title) : 'other'
+  const dutyFamily = familyFromDuties(text, title)
+  if (title && titleFamily !== 'other' && dutyFamily !== 'other' && titleFamily !== dutyFamily && dutyScore(text, title, dutyFamily) > dutyScore(text, title, titleFamily)) {
     return {
       title,
-      family,
+      family: dutyFamily,
+      fromTitle: false,
+      line: `The title says ${labelFamily(titleFamily)}, but the duties read as ${labelFamily(dutyFamily)}. I weighed the duties.`,
+    }
+  }
+  if (title && titleFamily !== 'other') {
+    return { title, family: titleFamily, fromTitle: true, line: `I read this as ${labelFamily(titleFamily)}, from the title “${title}”.` }
+  }
+  if (dutyFamily !== 'other') {
+    return {
+      title,
+      family: dutyFamily,
       fromTitle: false,
       line: title
-        ? `The title “${title}” was not enough, so I read the role as ${labelFamily(family)} from the duties.`
-        : `There was no clear title, so I read the role as ${labelFamily(family)} from the duties.`,
+        ? `The title “${title}” was not enough, so I read the role as ${labelFamily(dutyFamily)} from the duties.`
+        : `There was no clear title, so I read the role as ${labelFamily(dutyFamily)} from the duties.`,
     }
   }
   return {
@@ -64,7 +72,7 @@ export function readRole(text: string): RoleReading {
 }
 
 export function labelFamily(family: RoleFamily): string {
-  return family.replace('-', ' ')
+  return family.replaceAll('-', ' ')
 }
 
 export function importanceFor(
@@ -78,7 +86,7 @@ export function importanceFor(
   const familySkills = FAMILY_SKILLS[role.family]
   const related = skills.some((skill) => familySkills.includes(skill))
   const specific = skills.length > 0 && !GENERIC.test(text)
-  const recurs = skills.some((skill) => countSkill(posting, skill) >= 2) || (role.title ? skills.some((skill) => extractNamedSkills(role.title ?? '').includes(skill)) : false)
+  const recurs = skills.some((skill) => countSkill(posting, skill) >= 2)
   if (specific && (related || recurs)) return 'core'
   return 'standard'
 }
@@ -90,22 +98,23 @@ export function mergeKey(text: string): string {
 }
 
 function findTitle(text: string): string | null {
-  const hiring = text.match(/\bhiring (?:a|an) ([A-Z][A-Za-z0-9+/#& -]{2,60}?)(?:\.|,|\n|$)/)
-  if (hiring) return hiring[1].trim()
   const labeled = text.match(/^(?:job title|role|title)\s*[:：]\s*(.+)$/im)
-  if (labeled) return labeled[1].trim()
-  for (const raw of text.split(/\n+/)) {
+  if (labeled && ROLE_WORD.test(labeled[1])) return labeled[1].trim()
+  const looking = text.match(/\b(?:looking for|hiring) (?:a|an) ([A-Za-z0-9+/#& -]{2,60}?)(?:\.|,|\n|$)/i)
+  if (looking && ROLE_WORD.test(looking[1])) return looking[1].trim()
+  const lines = text.split(/\n+/).slice(0, 6)
+  for (const raw of lines) {
     const line = raw.replace(/^[\s>*\-•]+/, '').trim()
-    if (line.length < 4 || line.length > 48) continue
+    if (line.length < 4 || line.length > 60) continue
     if (/[.!?]$/.test(line)) continue
-    if (/^(build|write|own|meet|document|must|required)\b/i.test(line)) continue
-    if (familyFromText(line) !== 'other') return line
+    if (ROLE_WORD.test(line) && familyFromTitle(line) !== 'other') return line
   }
   return null
 }
 
-function familyFromText(text: string): RoleFamily {
+function familyFromTitle(text: string): RoleFamily {
   const value = text.toLowerCase()
+  if (!ROLE_WORD.test(value) && !/\b(design systems?|product design|product management)\b/.test(value)) return 'other'
   if (/\bdesign engineer/.test(value)) return 'design-engineering'
   if (/\bdesign systems?\b/.test(value)) return 'design-systems'
   if (/\bproduct designer|\bproduct design\b/.test(value)) return 'product-design'
@@ -114,17 +123,36 @@ function familyFromText(text: string): RoleFamily {
   if (/\bfront[- ]?end\b/.test(value)) return 'frontend'
   if (/\bback[- ]?end\b/.test(value)) return 'backend'
   if (/\bmobile\b|\bios\b|\bandroid\b/.test(value)) return 'mobile'
-  if (/\b(react|typescript|component library|design tokens)\b/.test(value)) return 'frontend'
-  if (/\b(kubernetes|golang|postgres)\b/.test(value)) return 'backend'
   return 'other'
 }
 
+function familyFromDuties(text: string, title: string | null): RoleFamily {
+  const body = title ? text.replace(title, ' ') : text
+  const skills = extractNamedSkills(body)
+  const scores: Array<[RoleFamily, number]> = [
+    ['product-management', countFamily(skills, 'product-management') + (/roadmap|prioriti|user research|success metric/i.test(body) ? 2 : 0)],
+    ['backend', countFamily(skills, 'backend')],
+    ['mobile', countFamily(skills, 'mobile')],
+    ['design-engineering', countFamily(skills, 'design-engineering')],
+    ['frontend', countFamily(skills, 'frontend')],
+    ['design-systems', countFamily(skills, 'design-systems')],
+  ]
+  scores.sort((a, b) => b[1] - a[1])
+  if (scores[0][1] >= 2) return scores[0][0]
+  return 'other'
+}
+
+function countFamily(skills: string[], family: RoleFamily): number {
+  return skills.filter((skill) => FAMILY_SKILLS[family].includes(skill)).length
+}
+
+function dutyScore(text: string, title: string | null, family: RoleFamily): number {
+  const body = title ? text.replace(title, ' ') : text
+  return countFamily(extractNamedSkills(body), family)
+}
+
 function countSkill(posting: string, skill: string): number {
-  const aliases: Record<string, string> = {
-    react: 'react',
-    typescript: 'typescript',
-  }
-  const needle = aliases[skill] ?? skill.replace(/-/g, ' ')
+  const needle = skill.replace(/-/g, ' ')
   const haystack = normalizeTerm(posting)
   const escaped = normalizeTerm(needle).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return haystack.match(new RegExp(`(?:^| )${escaped}(?: |$)`, 'g'))?.length ?? 0

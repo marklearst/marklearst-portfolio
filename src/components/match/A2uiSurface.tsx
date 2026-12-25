@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Importance } from '@/lib/match/types'
 import { isEvidenceHref } from '@/data/evidence'
 import { applyA2uiMessages, type A2uiComponent } from '@/lib/match/a2ui'
 import DisclosureSummary from '@/components/ui/DisclosureSummary'
@@ -16,13 +17,22 @@ function shortStatus(status: string | undefined): string {
   if (status === 'Backed by evidence') return 'Shown'
   if (status === 'Partly backed') return 'Partly shown'
   if (status === 'Not shown on this site') return 'Not shown'
+  if (status === 'Not scored') return 'Not scored'
   return status ?? 'Not shown'
 }
 
-function renderComponent(component: A2uiComponent, byId: Map<string, A2uiComponent>): ReactNode {
+function renderComponent(
+  component: A2uiComponent,
+  byId: Map<string, A2uiComponent>,
+  controls?: {
+    importanceFor: (text: string) => Importance
+    originalFor: (text: string) => Importance
+    onChange: (text: string, importance: Importance) => void
+  },
+): ReactNode {
   const children = (component.children ?? []).map((id) => {
     const child = byId.get(id)
-    return child ? <div key={id}>{renderComponent(child, byId)}</div> : null
+    return child ? <div key={id}>{renderComponent(child, byId, controls)}</div> : null
   })
 
   switch (component.component) {
@@ -49,7 +59,7 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
       if (component.id?.endsWith('-label')) {
         return <h3 className={styles.groupTitle}>{component.text}</h3>
       }
-      return <p className={styles.copy}>{component.text}</p>
+      return <p className={component.id === 'potential' ? styles.potential : styles.copy}>{component.text}</p>
     case 'Notice':
       return <p className={styles.notice}>{component.text}</p>
     case 'MatchScore':
@@ -74,9 +84,9 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
             Shown {shown}, partly shown {partial}, not shown {missing}.
           </p>
           <div className={styles.splitBar} aria-hidden='true'>
-            <span className={styles.splitShown} style={{ flexGrow: shown / total }} />
-            <span className={styles.splitPartial} style={{ flexGrow: partial / total }} />
-            <span className={styles.splitMissing} style={{ flexGrow: missing / total }} />
+            {shown > 0 ? <span className={styles.splitShown} style={{ flexGrow: shown }} /> : null}
+            {partial > 0 ? <span className={styles.splitPartial} style={{ flexGrow: partial }} /> : null}
+            {missing > 0 ? <span className={styles.splitMissing} style={{ flexGrow: missing }} /> : null}
           </div>
         </div>
       )
@@ -85,17 +95,43 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
       const reason = (component.children ?? [])
         .map((id) => byId.get(id))
         .find((child) => child?.component === 'Text')
+      const link = (component.children ?? [])
+        .map((id) => byId.get(id))
+        .find((child) => child?.component === 'EvidenceLink')
       return (
-        <details className={styles.requirement}>
-          <summary className={styles.row}>
-            <span className={styles.rowText}>
-              {component.text}
-              {component.kind === 'Nice to have' ? <span className={styles.nice}>Nice to have</span> : null}
-            </span>
-            <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
-          </summary>
-          {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
-        </details>
+        <div className={styles.requirement}>
+          <details>
+            <summary className={styles.row}>
+              <span className={styles.rowText}>
+                {component.text}
+                {component.kind ? <span className={styles.nice}>{component.kind}</span> : null}
+              </span>
+              <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
+            </summary>
+            {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
+            {link?.href && isEvidenceHref(link.href) ? (
+              <p className={styles.work}>
+                <a className={styles.link} href={link.href}>{link.label ?? 'Published work'}</a>
+              </p>
+            ) : null}
+          </details>
+          {controls && component.status !== 'Not scored' ? (
+            <label className={styles.importance}>
+              <span className={styles.nice}>Importance</span>
+              <select
+                value={controls.importanceFor(component.text ?? '')}
+                onChange={(event) => controls.onChange(component.text ?? '', event.target.value as Importance)}
+              >
+                <option value='core'>Core</option>
+                <option value='standard'>Standard</option>
+                <option value='nice-to-have'>Nice to have</option>
+              </select>
+              {controls.importanceFor(component.text ?? '') !== controls.originalFor(component.text ?? '') ? (
+                <span className={styles.nice}>Original reading: {controls.originalFor(component.text ?? '')}</span>
+              ) : null}
+            </label>
+          ) : null}
+        </div>
       )
     }
     case 'EvidenceLink':
@@ -115,7 +151,17 @@ function renderComponent(component: A2uiComponent, byId: Map<string, A2uiCompone
   }
 }
 
-export function A2uiSurface({ messages }: { messages: unknown[] }) {
+export function A2uiSurface({
+  messages,
+  controls,
+}: {
+  messages: unknown[]
+  controls?: {
+    importanceFor: (text: string) => Importance
+    originalFor: (text: string) => Importance
+    onChange: (text: string, importance: Importance) => void
+  }
+}) {
   const surface = applyA2uiMessages(messages)
   if (!surface.ok) {
     return <p className={styles.notice}>{surface.error}</p>
@@ -126,5 +172,5 @@ export function A2uiSurface({ messages }: { messages: unknown[] }) {
   const byId = new Map(surface.components.map((component) => [component.id, component]))
   const root = byId.get('root')
   if (!root) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div className={styles.result}>{renderComponent(root, byId)}</div>
+  return <div className={styles.result}>{renderComponent(root, byId, controls)}</div>
 }

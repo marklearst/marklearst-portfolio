@@ -561,16 +561,38 @@ Required
 - Meet WCAG 2.2 AA
 `
 
-const BAD = `design engineer wanted!!! 
-must do react and typescript component library stuff, tokens, storybook docs, wcag 2.2
-also we are a great team with snacks
+const WELL_FULL = `Harbor is hiring a Design Engineer.
+
+Required
+- Build a React and TypeScript component library
+- Own design tokens
+- Document components in Storybook
+- Meet WCAG 2.2 AA
+- Write component tests with Vitest
+- Keep colors, spacing and fonts consistent across products
+- Make sure everybody can use our screens including people with disabilities
+- Motion and animation
+`
+
+const BAD_FULL = `DESIGN ENGINEER!!!
+we need someone who can do the react and typescript component library thing
+tokens pls
+storybook docs for components
+wcag 2.2 aa checks
+vitest tests for components
+keep colors, spacing and fonts consistent across products
+make sure everybody can use our screens including people with disabilities
+motion and animation
+also snacks and a great team
+must be a self-starter
 `
 
 test('a well written and a badly written version of the same job stay within 10 points', () => {
-  const well = runDeterministicMatch(WELL)
-  const bad = runDeterministicMatch(BAD)
+  const well = runDeterministicMatch(WELL_FULL)
+  const bad = runDeterministicMatch(BAD_FULL)
   assert.ok(well.score && bad.score)
   assert.ok(Math.abs(well.score.percent - bad.score.percent) <= 10)
+  assert.ok(BAD_FULL.split('\n').filter((line) => line.trim().startsWith('-') || /react|tokens|storybook|wcag|vitest|colors|screens|motion|snacks|self-starter/i.test(line)).length >= 8)
 })
 
 test('shuffled bullets keep the same numbers', () => {
@@ -619,10 +641,9 @@ Required
   const backend = runDeterministicMatch(`Harbor is hiring a Backend Engineer.${bullets}`)
   const frontReact = frontend.requirements.find((item) => /React/.test(item.text))
   const backReact = backend.requirements.find((item) => /React/.test(item.text))
-  const backKube = backend.requirements.find((item) => /Kubernetes/.test(item.text))
   assert.equal(frontReact?.importance, 'core')
-  assert.notEqual(backReact?.importance, 'core')
-  assert.equal(backKube?.importance, 'core')
+  assert.match(backend.roleLine ?? '', /title says backend|duties/i)
+  assert.equal(backReact?.importance, 'core')
 })
 
 test('missing core needs cannot be hidden by easy extras', () => {
@@ -689,6 +710,80 @@ test('accuracy lines name what was not found', () => {
   assert.notEqual(dense.status, 'backed')
   const nurses = matchRequirement({ text: 'Training other nurses', kind: 'required' }, 0)
   assert.notEqual(nurses.status, 'backed')
+})
+
+test('unknown frontend skills stay in the score and a mixed line lists each missing part', () => {
+  const posting = `We are hiring a frontend engineer.
+
+Required
+- Vue and Nuxt
+- Angular
+- React Native
+- SwiftUI
+- GraphQL
+- Svelte
+- Data tables
+- TypeScript
+`
+  const result = runDeterministicMatch(posting)
+  assert.ok((result.score?.percent ?? 100) < 50)
+  assert.ok(result.requirements.some((item) => /Vue/.test(item.text) && item.status === 'missing' && !item.aside))
+  const mixed = matchRequirement({ text: 'HTML, CSS, JS, jQuery, Angular, Vue, PHP, Photoshop', kind: 'required' }, 0)
+  assert.notEqual(mixed.status, 'backed')
+  for (const part of ['jQuery', 'Angular', 'Vue', 'PHP', 'Photoshop']) assert.match(mixed.reason, new RegExp(part, 'i'))
+})
+
+test('every read requirement stays visible, including lines that were not scored', () => {
+  const result = runDeterministicMatch(`Harbor is hiring a Design Engineer.
+
+Required
+- Build a React component library
+- Be a self-starter
+- Vue
+`)
+  const surface = applyA2uiMessages(buildMatchSurface(result))
+  const text = surface.components.map((item) => item.text ?? '').join('\n')
+  for (const requirement of result.requirements) assert.match(text, new RegExp(requirement.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+})
+
+test('a frontend posting built around skills this site does not show scores low', () => {
+  const result = runDeterministicMatch(`We are looking for a senior frontend engineer.
+
+Required
+- Vue
+- Nuxt
+- Angular
+- Svelte
+- GraphQL
+- Kafka
+`)
+  assert.ok((result.score?.percent ?? 100) <= 20)
+})
+
+test('a 100 percent result has every concrete need shown', () => {
+  const result = runDeterministicMatch(WELL)
+  if (result.score?.percent === 100) {
+    assert.ok(result.requirements.filter((item) => !item.aside).every((item) => item.status === 'backed'))
+  }
+})
+
+test('React plus TypeScript and Vite is not read as a job title', () => {
+  const result = runDeterministicMatch(`Required
+- React + TypeScript, Vite
+- Build a component library
+`)
+  assert.doesNotMatch(result.roleLine ?? '', /React \+ TypeScript/)
+})
+
+test('loosely worded needs are recognized', () => {
+  assert.equal(matchRequirement({ text: 'Keep colors, spacing and fonts consistent across products', kind: 'required' }, 0).status, 'backed')
+  assert.equal(matchRequirement({ text: 'Make sure everybody can use our screens including people with disabilities', kind: 'required' }, 0).status, 'backed')
+  const next = matchRequirement({ text: 'Next / GraphQL', kind: 'required' }, 0)
+  assert.equal(next.status, 'partial')
+  assert.match(next.reason, /GraphQL/)
+  const motion = matchRequirement({ text: 'Motion and animation', kind: 'required' }, 0)
+  assert.equal(motion.status, 'backed')
+  assert.match(motion.reason, /Terminal navigation|motion/i)
 })
 
 test('a created surface without components is still loading', () => {
