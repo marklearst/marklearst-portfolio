@@ -6,6 +6,7 @@ import { extractRequirementsDeterministic, sanitizeExtractedRequirements } from 
 import { runDeterministicMatch, runMatch } from './run.ts'
 import { SAMPLE_JOB } from './sample.ts'
 import { matchRequirement, scoreExtracted, scoreRequirements } from './score.ts'
+import { extractNamedSkills } from './skills.ts'
 import { exclusionReason } from './text.ts'
 
 test('core items weigh more than nice-to-haves', () => {
@@ -784,6 +785,51 @@ test('loosely worded needs are recognized', () => {
   const motion = matchRequirement({ text: 'Motion and animation', kind: 'required' }, 0)
   assert.equal(motion.status, 'backed')
   assert.match(motion.reason, /Terminal navigation|motion/i)
+})
+
+const SECTION_ONE = [
+  'You need to know design tokens and Figma.',
+  'Must be able to build reusable UI building blocks in React/TS that all of our teams share',
+  'Write accessible, production-quality React components, ensuring correct ARIA, keyboard, and focus management.',
+  'Accessibility: Focus/keyboard support and ARIA semantics in shared components',
+  'You have 8+ years of experience with TypeScript, Next.js and Tailwind CSS.',
+  'You must write unit tests.',
+]
+
+test('ordinary words and sentence punctuation do not lower a shown line', () => {
+  for (const text of SECTION_ONE) {
+    const match = matchRequirement({ text, kind: 'required' }, 0)
+    assert.equal(match.status, 'backed', text)
+    assert.doesNotMatch(match.reason, /Not found: .*\b(be|to|in|all|of|share|accessible|production|quality|components|focus|css|figma\.)\b/)
+  }
+  assert.deepEqual(extractNamedSkills('You need to know design tokens and Figma.'), ['design-tokens', 'figma'])
+  assert.ok(extractNamedSkills('Must be able to build reusable UI building blocks in React/TS that all of our teams share').includes('typescript'))
+  assert.equal(matchRequirement({ text: 'You must write unit tests.', kind: 'required' }, 0).status, 'backed')
+  for (const text of ['COBOL', 'Kafka', 'Terraform', 'Ruby on Rails', 'Zorblax']) {
+    const match = matchRequirement({ text, kind: 'required' }, 0)
+    assert.equal(match.aside, undefined, text)
+    assert.equal(match.status, 'missing', text)
+  }
+})
+
+test('the same posting in bullets, messy lines, and paragraphs stays within 10 points', () => {
+  const clean = `We are hiring a frontend engineer.
+
+Required
+- React and TypeScript.
+- Design tokens and Figma.
+- Storybook.
+- Unit tests.
+`
+  const messy = `frontend engineer wanted
+react and typescript stuff
+tokens and figma
+storybook docs
+must write unit tests
+`
+  const prose = `We are hiring a frontend engineer. You need to know React and TypeScript. You need to know design tokens and Figma. You should document components in Storybook. You must write unit tests.`
+  const scores = [clean, messy, prose].map((text) => runDeterministicMatch(text).score?.percent ?? -1)
+  assert.ok(Math.max(...scores) - Math.min(...scores) <= 10, scores.join(','))
 })
 
 test('a created surface without components is still loading', () => {

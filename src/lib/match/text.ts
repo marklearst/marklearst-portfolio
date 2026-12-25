@@ -16,7 +16,12 @@ export function jobTextIssue(input: string): 'empty' | 'too-large' | null {
 export function normalizeTerm(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9.+#]+/g, ' ')
+    .replace(/\bc\+\+/g, ' cpp ')
+    .replace(/\bc#/g, ' csharp ')
+    .replace(/(^|[^a-z0-9])\.net\b/g, '$1 dotnet ')
+    .replace(/([a-z0-9])\.([a-z])/g, '$1dotmark$2')
+    .replace(/[^a-z0-9+#]+/g, ' ')
+    .replace(/dotmark/g, '.')
     .replace(/\s+/g, ' ')
     .trim()
 }

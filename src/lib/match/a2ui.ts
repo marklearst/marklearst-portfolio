@@ -1,4 +1,5 @@
 import { EVIDENCE, EVIDENCE_BY_ID, isEvidenceHref } from '../../data/evidence'
+import { ADJACENCY } from './adjacency'
 import { A2UI_EVENT_NAME, MATCH_CATALOG_ID, MATCH_SURFACE_ID } from './config'
 import type { MatchResult } from './types'
 
@@ -111,7 +112,8 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     result.requirements.forEach((requirement, index) => {
       const id = `aside-${index + 1}`
       asideIds.push(id)
-      components.push({ id, component: 'Text', text: `${requirement.text} ${requirement.reason}` })
+      components.push({ id, component: 'Requirement', text: requirement.text, status: 'Not scored', reason: requirement.reason, children: [`${id}-reason`] })
+      components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
     })
     components.push({ id: 'aside', component: 'Column', children: asideIds })
     return [
@@ -153,7 +155,7 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
     components.push({
       id: 'potential',
       component: 'Text',
-      text: `Potential ${result.score.potential}%. ${(result.potentialNotes ?? []).join(' ')}`.trim(),
+      text: `Potential ${result.score.potential}%. Close skills are explained on each row. This is not the main result.`,
     })
   }
 
@@ -214,7 +216,11 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
         kind: requirement.importance === 'core' ? 'Core' : requirement.importance === 'nice-to-have' ? 'Nice to have' : 'Standard',
         children,
       })
-      components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
+      const close = (requirement.skills ?? [])
+        .filter((skill) => !skill.shown)
+        .map((skill) => ADJACENCY.find((entry) => entry.skill === skill.id)?.reason)
+        .filter((note) => typeof note === 'string')
+      components.push({ id: `${id}-reason`, component: 'Text', text: [requirement.reason, ...close].join(' ') })
       if (requirement.href && requirement.evidenceId && isEvidenceHref(requirement.href)) {
         components.push({
           id: `${id}-link`,

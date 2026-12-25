@@ -4,8 +4,9 @@
   color: var(--color-ink-secondary);
 }
 
+/* raw: match the site header container, which uses the same 1280px width and gutters */
 .container {
-  width: min(calc(100% - var(--space-12)), calc(var(--space-16) * 22));
+  width: min(calc(100% - 80px), 1280px);
   margin-inline: auto;
   padding-block: calc(var(--space-16) * 2) var(--space-16);
 }
@@ -138,17 +139,38 @@
   min-height: var(--space-10);
   color: var(--color-ink-primary);
   font: var(--font-weight-regular) var(--text-body) / var(--leading-body) var(--font-body);
-  cursor: pointer;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.reqText {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-regular) var(--text-body) / var(--leading-body) var(--font-body);
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--space-1);
+  height: var(--space-1);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .importance {
-  display: grid;
-  gap: var(--space-2);
+  display: block;
   min-width: 0;
 }
 
 .importance select {
-  min-height: var(--space-10);
+  min-height: var(--space-8);
+  width: auto;
   max-width: 100%;
   color: var(--color-ink-primary);
   background: var(--color-canvas);
@@ -243,15 +265,30 @@
 }
 
 /* raw: viewport breakpoints cannot read tokens */
+/* raw: match the site header gutter breakpoints */
+@media (max-width: 1060px) {
+  .container { width: calc(100% - 56px); }
+}
+
+/* raw: match the site header gutter breakpoints */
+@media (max-width: 800px) {
+  .container { width: calc(100% - 48px); }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
 @media (max-width: 640px) {
   .container {
-    width: calc(100% - var(--space-10));
     padding-block: calc(var(--space-16) + var(--space-12)) var(--space-12);
   }
 
   .row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* raw: match the site header gutter breakpoints */
+@media (max-width: 479px) {
+  .container { width: calc(100% - 32px); }
 }
 
 /* raw: viewport breakpoints cannot read tokens */
@@ -272,6 +309,6 @@
   }
 
   .events {
-    grid-column: 1 / -1;
+    grid-column: 2;
   }
 }

@@ -71,11 +71,6 @@ export const ADJACENCY = [
     reason: 'Hailstorm local development runs on Vite, which is close to other frontend bundlers.',
   },
   {
-    skill: 'javascript',
-    evidenceId: 'about-frontend',
-    reason: 'The About page lists TypeScript, which is close to JavaScript work.',
-  },
-  {
     skill: 'jquery',
     evidenceId: 'about-frontend',
     reason: 'The About page lists React and TypeScript, which are close to earlier JavaScript UI libraries.',

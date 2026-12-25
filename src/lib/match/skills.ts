@@ -10,7 +10,7 @@ export interface SkillDef {
 export const SKILLS: readonly SkillDef[] = [
   { id: 'react-native', label: 'React Native', aliases: ['react native'] },
   { id: 'react', label: 'React', aliases: ['react 19', 'react.js', 'react'] },
-  { id: 'typescript', label: 'TypeScript', aliases: ['typescript'] },
+  { id: 'typescript', label: 'TypeScript', aliases: ['typescript', 'ts'] },
   { id: 'javascript', label: 'JavaScript', aliases: ['javascript'] },
   { id: 'nextjs', label: 'Next.js', aliases: ['next.js', 'nextjs'] },
   { id: 'tailwind', label: 'Tailwind CSS', aliases: ['tailwind css', 'tailwind'] },
@@ -20,7 +20,7 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'wcag-22', label: 'WCAG 2.2', aliases: ['wcag 2.2 aa', 'wcag 2.2'] },
   { id: 'wcag-21', label: 'WCAG 2.1', aliases: ['wcag 2.1 aa', 'wcag 2.1'] },
   { id: 'wcag', label: 'WCAG', aliases: ['wcag'] },
-  { id: 'accessibility', label: 'accessibility', aliases: ['accessibility', 'a11y'] },
+  { id: 'accessibility', label: 'accessibility', aliases: ['accessibility', 'accessible', 'a11y'] },
   { id: 'aria', label: 'ARIA', aliases: ['aria'] },
   { id: 'keyboard', label: 'keyboard', aliases: ['keyboard navigation', 'keyboard accessibility', 'keyboard checks', 'keyboard and focus', 'keyboard'] },
   { id: 'screen-reader', label: 'screen reader', aliases: ['screen reader', 'screen readers'] },
@@ -70,7 +70,10 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'component-docs', label: 'component documentation', aliases: ['component documentation', 'documented in storybook'] },
   { id: 'figma-libraries', label: 'Figma libraries', aliases: ['figma libraries', 'figma library'] },
   { id: 'user-research', label: 'user research', aliases: ['user research'] },
-  { id: 'specs', label: 'specs', aliases: ['writing specs', 'product specs', 'specifications'] },
+  { id: 'specs', label: 'specs', aliases: ['writing specs', 'product specs', 'product requirements', 'requirements and specs', 'specifications'] },
+  { id: 'ai-products', label: 'AI products', aliases: ['ai products', 'ai product'] },
+  { id: 'ruby', label: 'Ruby', aliases: ['ruby'] },
+  { id: 'rails', label: 'Rails', aliases: ['ruby on rails', 'rails'] },
   { id: 'product-scoping', label: 'product scoping', aliases: ['product scoping', 'scope a product'] },
   { id: 'webpack', label: 'Webpack', aliases: ['webpack'] },
   { id: 'vue', label: 'Vue', aliases: ['vue', 'vue.js'] },
@@ -151,6 +154,11 @@ export function extractNamedSkills(text: string): string[] {
   return skills
 }
 
+const KNOWN_TECH = new Set([
+  'cobol', 'kafka', 'terraform', 'ruby', 'rails', 'zorblax', 'graphql', 'aws', 'sql', 'php', 'jquery',
+  'vue', 'angular', 'svelte', 'nuxt', 'swiftui', 'webpack', 'photoshop',
+])
+
 export function unrecognizedParts(text: string): string[] {
   let rest = ` ${normalizeTerm(text)} `
   const phrases = [
@@ -161,26 +169,27 @@ export function unrecognizedParts(text: string): string[] {
     if (!phrase) continue
     rest = rest.replace(new RegExp(`(?:^| )${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?= |$)`, 'g'), ' ')
   }
-  const stop = new Set([
-    'and', 'the', 'for', 'with', 'from', 'that', 'this', 'your', 'you', 'our', 'are', 'was', 'will', 'have', 'has',
-    'must', 'need', 'plus', 'using', 'into', 'able', 'work', 'working', 'build', 'built', 'write', 'maintain',
-    'strong', 'experience', 'skills', 'skill', 'other', 'including', 'across', 'about', 'their', 'them', 'they',
-    'good', 'great', 'solid', 'deep', 'etc', 'role', 'team', 'teams', 'years', 'make', 'sure', 'keep', 'our',
-    'screens', 'products', 'product', 'use', 'can', 'everybody', 'people', 'also', 'such', 'well', 'consistent', 'across',
-  ])
-  const capitals = new Set(
-    text
-      .split(/[^A-Za-z0-9.+#]+/)
-      .slice(1)
-      .filter((word) => /^[A-Z]/.test(word))
-      .map((word) => word.toLowerCase()),
-  )
-  const list = /[,/]/.test(text)
-  const meaningful = new Set(['libraries', 'library', 'documentation', 'layouts', 'layout', 'b2b', 'saas', 'dense', 'handoff'])
+  const originalWords = text.split(/[^A-Za-z0-9.+#]+/).filter(Boolean)
+  const midCaps = new Set<string>()
+  for (const match of text.matchAll(/(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9.+#]*)/g)) {
+    const prefix = match[1] ?? ''
+    const word = match[2] ?? ''
+    const before = text.slice(0, match.index ?? 0).trimEnd()
+    if (prefix === '' || before.endsWith(':') || before.endsWith('/')) continue
+    if (/^[A-Z]/.test(word) || /[a-z][A-Z]/.test(word)) midCaps.add(normalizeTerm(word))
+  }
+  const onlyName = originalWords.length === 1
   return rest
     .split(' ')
     .map((word) => word.trim())
-    .filter((word) => word.length >= 2 && !stop.has(word) && (capitals.has(word) || list || meaningful.has(word)))
+    .filter((word) => {
+      if (!word || /^\d+\+?$/.test(word)) return false
+      if (KNOWN_TECH.has(word)) return true
+      if ((/[+#]/.test(word) && /[a-z]/.test(word)) || (/\d/.test(word) && /[a-z]/.test(word))) return true
+      if (midCaps.has(word)) return true
+      if (onlyName && /^[A-Z]/.test(originalWords[0] ?? '')) return true
+      return false
+    })
 }
 
 export const GENERIC_TRAITS =
@@ -190,8 +199,9 @@ export function looksConcrete(text: string): boolean {
   if (extractNamedSkills(text).length > 0) return true
   if (text.includes(',')) return true
   if (/\b(build|write|maintain|administer|chart|charting|assess|license|roadmap|research|prioriti[sz]e|train|scope|ship|medication|patient|clinical|keyboard|nurse|nursing)\b/i.test(text)) return true
-  const words = text.split(/\s+/).slice(1)
-  return words.some((word) => /^[A-Z][A-Za-z0-9.+#/-]{1,}$/.test(word.replace(/[^A-Za-z0-9.+#/-]/g, '')))
+  const words = text.trim().split(/\s+/)
+  if (words.length === 1 && /^[A-Z]/.test(words[0] ?? '')) return true
+  return words.slice(1).some((word) => /^[A-Z][A-Za-z0-9.+#/-]{1,}$/.test(word.replace(/[^A-Za-z0-9.+#/-]/g, '')))
 }
 
 export function isPitchText(text: string): boolean {

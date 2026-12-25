@@ -10,6 +10,7 @@ export type RoleFamily =
   | 'backend'
   | 'mobile'
   | 'product-management'
+  | 'engineering-management'
   | 'other'
 
 export type Importance = 'core' | 'standard' | 'nice-to-have'
@@ -30,6 +31,7 @@ const FAMILY_SKILLS: Record<RoleFamily, readonly string[]> = {
   backend: ['go', 'kubernetes', 'postgresql', 'node', 'python', 'sql', 'kafka', 'aws'],
   mobile: ['swift', 'ios', 'react-native', 'swiftui'],
   'product-management': ['specs', 'product-scoping', 'roadmap', 'prioritization', 'user-research', 'success-metrics', 'idea-to-launch'],
+  'engineering-management': ['training', 'mentoring'],
   other: [],
 }
 
@@ -42,7 +44,9 @@ export function readRole(text: string): RoleReading {
   const title = findTitle(text)
   const titleFamily = title ? familyFromTitle(title) : 'other'
   const dutyFamily = familyFromDuties(text, title)
-  if (title && titleFamily !== 'other' && dutyFamily !== 'other' && titleFamily !== dutyFamily && dutyScore(text, title, dutyFamily) > dutyScore(text, title, titleFamily)) {
+  const neighbours = new Set(['frontend', 'design-engineering', 'design-systems', 'product-engineering'])
+  const unrelated = !(neighbours.has(titleFamily) && neighbours.has(dutyFamily))
+  if (title && titleFamily !== 'other' && dutyFamily !== 'other' && titleFamily !== dutyFamily && unrelated && dutyScore(text, title, dutyFamily) > dutyScore(text, title, titleFamily)) {
     return {
       title,
       family: dutyFamily,
@@ -115,6 +119,7 @@ function findTitle(text: string): string | null {
 function familyFromTitle(text: string): RoleFamily {
   const value = text.toLowerCase()
   if (!ROLE_WORD.test(value) && !/\b(design systems?|product design|product management)\b/.test(value)) return 'other'
+  if (/\bengineering manager/.test(value)) return 'engineering-management'
   if (/\bdesign engineer/.test(value)) return 'design-engineering'
   if (/\bdesign systems?\b/.test(value)) return 'design-systems'
   if (/\bproduct designer|\bproduct design\b/.test(value)) return 'product-design'

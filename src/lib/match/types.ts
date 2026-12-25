@@ -9,6 +9,7 @@ export type RoleFamily =
   | 'backend'
   | 'mobile'
   | 'product-management'
+  | 'engineering-management'
   | 'other'
 export type MatchStatus = 'backed' | 'partial' | 'missing'
 export type MatchMode = 'ai' | 'fallback'
@@ -41,6 +42,7 @@ export interface ScoredRequirement {
   aside?: boolean
   importance?: Importance
   skills?: SkillEvidence[]
+  credit?: number
 }
 
 export interface ExcludedItem {

@@ -43,7 +43,7 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
       requirements: scored,
       excluded: extraction.excluded,
       score: null,
-      message: 'Too little of this posting could be judged to score it fairly.',
+      message: 'Too little of this posting could be judged to score it fairly. Paste more of the role, or try the invented sample.',
       roleLine: role.line,
       roleFamily: role.family,
     }

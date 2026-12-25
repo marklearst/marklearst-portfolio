@@ -32,6 +32,7 @@ function showsSkill(item: EvidenceItem, skillId: string): boolean {
   if (item.shows.includes(skillId)) return true
   if (skillId === 'wcag' && (item.shows.includes('wcag-21') || item.shows.includes('wcag-22'))) return true
   if (skillId === 'filter-sort' && item.shows.includes('filter') && item.shows.includes('sort')) return true
+  if (skillId === 'javascript' && (item.shows.includes('typescript') || item.shows.includes('react'))) return true
   return false
 }
 
@@ -116,14 +117,20 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
 
   const shown = skillRows.filter((row) => row.shown)
   const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock && !(id === 'glucose' && /\b(keyboard|clinical|nurse|patient)\b/i.test(requirement.text)))
+  const parts = skills.length + leftovers.length
+  const credit = parts === 0 ? 0 : shown.length / parts
   let status: MatchStatus = 'missing'
-  if (skills.length > 0 && shown.length === skills.length && leftovers.length === 0) status = 'backed'
+  if (parts > 0 && shown.length === parts) status = 'backed'
   else if (shown.length > 0 || related.length > 0) status = 'partial'
   if (skills.length === 0 && leftovers.length > 0) status = 'missing'
 
   const shownText = skillRows
     .filter((row) => row.shown && row.evidenceTitle)
-    .map((row) => `${row.skill} (${row.evidenceTitle})`)
+    .map((row) =>
+      row.id === 'javascript' && row.evidenceTitle
+        ? `JavaScript (shown because ${row.evidenceTitle} demonstrates TypeScript and React work)`
+        : `${row.skill} (${row.evidenceTitle})`,
+    )
     .join('; ')
   const missingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
   const notFound = [...missingSkills, ...leftovers]
@@ -147,6 +154,7 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
     evidenceTitle: status === 'missing' ? null : primary?.title ?? null,
     importance: requirement.importance,
     skills: skillRows,
+    credit: status === 'backed' ? 1 : status === 'missing' ? 0 : shown.length === 0 ? 0.5 : credit,
   }
 }
 
@@ -171,8 +179,9 @@ export function scoreRequirements(
   for (const requirement of scored) {
     const weight = weightFor(requirement.importance)
     possible += weight
-    earned += weight * STATUS_VALUE[requirement.status]
-    potentialEarned += weight * STATUS_VALUE[requirement.status] + closeCredit(requirement)
+    const value = requirement.credit ?? STATUS_VALUE[requirement.status]
+    earned += weight * value
+    potentialEarned += weight * value + closeCredit(requirement)
   }
   let percent = Math.round((earned / possible) * 100)
   const core = scored.filter((requirement) => requirement.importance === 'core')

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/Button'
+import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import { FileField } from '@/components/ui/FileField'
 import { LiveStatus } from '@/components/ui/LiveStatus'
 import { TextArea } from '@/components/ui/TextArea'
@@ -260,7 +261,7 @@ export default function MatchApp() {
       </form>
       )}
 
-      <div className={styles.statusLine}>
+      <div className={messages.length > 0 ? styles.srOnly : styles.statusLine}>
         <LiveStatus>{status}</LiveStatus>
       </div>
       {error && (
@@ -311,7 +312,7 @@ export default function MatchApp() {
       </div>
 
       <details className={styles.events} open={showEvents} onToggle={(event) => setShowEvents(event.currentTarget.open)}>
-        <summary>Show the event stream</summary>
+        <DisclosureSummary>Show the event stream</DisclosureSummary>
         <p className={styles.copy}>This is the AG-UI stream for the last match.</p>
         <pre className={styles.code}>{events.length ? JSON.stringify(events, null, 2) : 'No events yet.'}</pre>
       </details>

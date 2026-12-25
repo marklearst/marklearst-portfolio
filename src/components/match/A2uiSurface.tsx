@@ -77,12 +77,9 @@ function renderComponent(
       const partial = component.partial ?? 0
       const missing = component.missing ?? 0
       const total = shown + partial + missing
-      if (total === 0) return null
+      if (total === 0 || shown + partial === 0) return null
       return (
         <div className={styles.split}>
-          <p className={styles.copy}>
-            Shown {shown}, partly shown {partial}, not shown {missing}.
-          </p>
           <div className={styles.splitBar} aria-hidden='true'>
             {shown > 0 ? <span className={styles.splitShown} style={{ flexGrow: shown }} /> : null}
             {partial > 0 ? <span className={styles.splitPartial} style={{ flexGrow: partial }} /> : null}
@@ -100,37 +97,35 @@ function renderComponent(
         .find((child) => child?.component === 'EvidenceLink')
       return (
         <div className={styles.requirement}>
-          <details>
-            <summary className={styles.row}>
-              <span className={styles.rowText}>
-                {component.text}
-                {component.kind ? <span className={styles.nice}>{component.kind}</span> : null}
-              </span>
-              <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
-            </summary>
-            {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
-            {link?.href && isEvidenceHref(link.href) ? (
-              <p className={styles.work}>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <p className={styles.reqText}>{component.text}</p>
+              {reason?.text ? <p className={styles.copy}>{reason.text}</p> : null}
+              {link?.href && isEvidenceHref(link.href) ? (
                 <a className={styles.link} href={link.href}>{link.label ?? 'Published work'}</a>
-              </p>
-            ) : null}
-          </details>
-          {controls && component.status !== 'Not scored' ? (
-            <label className={styles.importance}>
-              <span className={styles.nice}>Importance</span>
-              <select
-                value={controls.importanceFor(component.text ?? '')}
-                onChange={(event) => controls.onChange(component.text ?? '', event.target.value as Importance)}
-              >
-                <option value='core'>Core</option>
-                <option value='standard'>Standard</option>
-                <option value='nice-to-have'>Nice to have</option>
-              </select>
-              {controls.importanceFor(component.text ?? '') !== controls.originalFor(component.text ?? '') ? (
+              ) : null}
+            </div>
+            <div className={styles.rowMeta}>
+              <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
+              {controls && component.status !== 'Not scored' ? (
+                <label className={styles.importance}>
+                  <span className={styles.srOnly}>Importance for {component.text}</span>
+                  <select
+                    aria-label={`Importance for ${component.text}`}
+                    value={controls.importanceFor(component.text ?? '')}
+                    onChange={(event) => controls.onChange(component.text ?? '', event.target.value as Importance)}
+                  >
+                    <option value='core'>Core</option>
+                    <option value='standard'>Standard</option>
+                    <option value='nice-to-have'>Nice to have</option>
+                  </select>
+                </label>
+              ) : null}
+              {controls && controls.importanceFor(component.text ?? '') !== controls.originalFor(component.text ?? '') ? (
                 <span className={styles.nice}>Original reading: {controls.originalFor(component.text ?? '')}</span>
               ) : null}
-            </label>
-          ) : null}
+            </div>
+          </div>
         </div>
       )
     }

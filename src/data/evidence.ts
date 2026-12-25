@@ -329,7 +329,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['wcag 2.2', 'wcag', 'accessibility', 'axe', 'voiceover', 'keyboard'],
-    shows: ['wcag-22', 'wcag', 'accessibility', 'keyboard', 'screen-reader'],
+    shows: ['wcag-22', 'wcag', 'accessibility', 'keyboard', 'screen-reader', 'html'],
   },
   {
     id: 'about-testing',
@@ -351,7 +351,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'AI review queue article',
     kind: 'demo',
     terms: ['data table', 'selection', 'filter', 'sort', 'bulk actions', 'ai review', 'review queue'],
-    shows: ['data-table', 'row-selection', 'filter', 'sort', 'filter-sort', 'bulk-actions', 'ai-review'],
+    shows: ['data-table', 'row-selection', 'filter', 'sort', 'filter-sort', 'bulk-actions', 'ai-review', 'ai-products'],
   },
   {
     id: 'agentic-workflows',
