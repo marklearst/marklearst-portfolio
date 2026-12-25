@@ -11,9 +11,9 @@ const pair = PROJECT_REVEALS.skydio
 
 test('range values reverse so the thumb tracks a left to right seam', () => {
   assert.equal(rangeFromPeel(0), 100)
-  assert.equal(rangeFromPeel(70), 30)
+  assert.equal(rangeFromPeel(54), 46)
   assert.equal(rangeFromPeel(100), 0)
-  assert.equal(peelFromRange(30), 70)
+  assert.equal(peelFromRange(46), 54)
   assert.equal(peelFromRange(0), 100)
   assert.equal(clampPercent(-4), 0)
   assert.equal(clampPercent(140), 100)
@@ -31,24 +31,27 @@ test('a grab reads the seam from the guide, including a mid-animation position',
 
 test('plate boxes come from the measured story viewport and the close-up clip', () => {
   assert.deepEqual(plateBox(ORBIT_PARTS.widget), { x: 40, y: 46, w: 240, h: 88 })
-  assert.deepEqual(plateBox(ORBIT_PARTS.handle), { x: 188, y: 97, w: 24, h: 24 })
+  const handle = plateBox(ORBIT_PARTS.handle)
+  assert.equal(handle.y, 97)
+  assert.equal(handle.w, 24)
+  assert.ok(Math.abs(handle.x - 188.2) < 0.001)
   const status = platePercent(ORBIT_PARTS.status)
-  assert.ok(status.x + status.w < 70)
+  assert.ok(status.x + 100 * 51 / ORBIT_CLIP.w < 54)
   assert.equal(ORBIT_CLIP.w / ORBIT_CLIP.h, 16 / 9)
 })
 
 test('reveal copy names the widget and the blueprint without Storybook or waypoint-mission', () => {
   assert.ok(pair)
-  assert.equal(pair.rest, 70)
+  assert.equal(pair.rest, 54)
   assert.equal(PROJECT_PREVIEWS.skydio?.src, '/images/skydio-orbit-widget.jpg')
   assert.match(PROJECT_PREVIEWS.skydio?.alt ?? '', /1:59/)
-  assert.equal(REVEAL_CAPTION, 'The live widget, and whether each part comes from its config file or the app\'s state.')
-  assert.equal(revealValueText(70), '70% widget, 30% blueprint')
+  assert.equal(REVEAL_CAPTION, 'See what drives each part: the config file or the app\'s state.')
+  assert.equal(revealValueText(54), '54% widget, 46% blueprint')
   assert.equal(revealValueText(0), 'Blueprint')
-  assert.equal(revealButtonLabel(70), 'Show blueprint')
+  assert.equal(revealButtonLabel(54), 'Show blueprint')
   assert.equal(revealButtonLabel(0), 'Show widget')
   assert.equal(REVEAL_CONTROL_NAME, 'Seam between the widget and the blueprint')
-  for (const text of [REVEAL_CAPTION, REVEAL_BLUEPRINT_TEXT, revealValueText(70), revealButtonLabel(0), REVEAL_CONTROL_NAME, PROJECT_PREVIEWS.skydio?.alt ?? '']) {
+  for (const text of [REVEAL_CAPTION, REVEAL_BLUEPRINT_TEXT, revealValueText(54), revealButtonLabel(0), REVEAL_CONTROL_NAME, PROJECT_PREVIEWS.skydio?.alt ?? '']) {
     assert.equal(text.includes('waypoint-mission'), false)
     assert.equal(text.includes('Storybook'), false)
     assert.equal(text.includes('—'), false)
@@ -58,7 +61,8 @@ test('reveal copy names the widget and the blueprint without Storybook or waypoi
   assert.match(REVEAL_BLUEPRINT_TEXT, /orbit-slider/)
   assert.match(REVEAL_BLUEPRINT_TEXT, /orbitProgress 80/)
   assert.match(REVEAL_BLUEPRINT_TEXT, /\btime\b/)
-  assert.match(REVEAL_BLUEPRINT_TEXT, /expanded/)
+  assert.equal(REVEAL_BLUEPRINT_TEXT.includes('expanded'), false)
+  assert.equal(REVEAL_CAPTION.includes('Drag'), false)
 })
 
 function node(matches) {

@@ -1,4 +1,4 @@
-@property --reveal { syntax: '<percentage>'; inherits: true; initial-value: 70%; }
+@property --reveal { syntax: '<percentage>'; inherits: true; initial-value: 54%; }
 
 .reveal { min-width: 0; }
 
@@ -38,10 +38,35 @@
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
+.drawing :is(rect, circle, line, path) { vector-effect: non-scaling-stroke; }
+/* raw: SVG mask channels are coverage, not palette colors. */
+.maskKeep { fill: white; stroke: none; }
+/* raw: SVG mask channels are coverage, not palette colors. */
+.maskCut { fill: black; stroke: none; }
+
 .leader { stroke-width: 1; opacity: .82; }
+
+.glyph {
+  position: absolute;
+  margin: 0;
+  color: currentColor;
+  /* raw: the photo's status and timer are Inter SemiBold, subset for these two words. */
+  font-family: 'Orbit Widget', sans-serif;
+  /* raw: Inter SemiBold, matching the photo. */
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+  -webkit-text-stroke: max(1px, .009em) currentColor;
+  -webkit-text-fill-color: transparent;
+}
+
+.glyphStatus { display: flex; align-items: center; }
+.glyphTime { display: flex; align-items: center; justify-content: center; }
 
 .label {
   position: absolute;
@@ -49,18 +74,15 @@
   color: var(--color-on-accent);
   font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
   white-space: nowrap;
+  translate: -50% 0;
 }
 
-.label span { font-weight: var(--font-weight-regular); }
-.label code {
-  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-mono);
-}
-
-.labelTime { top: 3%; left: 4%; }
-.labelStatus { top: 3%; left: 28%; }
-.labelExpanded { top: 3%; right: 3%; }
-.labelSlider { bottom: 4%; left: 28%; }
-.labelProgress { bottom: 4%; right: 3%; }
+.labelTime { top: 3%; left: var(--label-time); }
+.labelStatus { top: 3%; left: var(--label-status); translate: 0 0; }
+.labelSlider { bottom: 16%; left: var(--label-slider); translate: 0 0; }
+.labelProgress { bottom: 4%; left: var(--label-progress); translate: 0 0; }
+.narrowOnly { display: none; }
+.phoneBreak { display: inline; }
 
 .seam {
   position: absolute;
@@ -175,12 +197,13 @@
   .flip:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
 }
 
-/* raw: container queries cannot read tokens; below this width the preview cannot hold five labels. */
+/* raw: container queries cannot read tokens; below this width the preview holds two labels. */
 @container (max-width: 36rem) {
-  .labelSlider, .labelStatus, .leader { display: none; }
-  .labelTime { left: 4%; }
-  .labelExpanded, .labelProgress { right: 3%; }
-  .labelExpanded code, .labelProgress code, .labelProgress span, .labelTime span { display: none; }
+  .wideOnly { display: none; }
+  .narrowOnly { display: inline; }
+  .phoneBreak { display: block; }
+  .labelStatus { left: auto; right: 50%; translate: 0 0; }
+  .labelProgress { left: auto; right: var(--space-1); translate: 0 0; text-align: end; }
 }
 
 @media (forced-colors: active) {
