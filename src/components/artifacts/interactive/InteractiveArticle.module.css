@@ -1,0 +1,17 @@
+.shell {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.demo {
+  min-width: 0;
+}
+
+.explanation {
+  min-width: 0;
+}
+
+.explanation > :first-child {
+  margin-top: 0;
+}
