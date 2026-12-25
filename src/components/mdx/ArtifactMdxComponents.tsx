@@ -25,7 +25,7 @@ export const artifactMdxComponents = {
         width={1600}
         height={900}
         sizes='100vw'
-        className={`mt-6 mb-2 h-auto w-full rounded-[8px] ${className ?? ''}`}
+        className={`mt-6 mb-2 h-auto w-full rounded-[var(--radius-3)] ${className ?? ''}`}
       />
     )
   },

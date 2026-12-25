@@ -52,10 +52,14 @@
   align-items: start;
 }
 
+/* A bar like the nav: its radius is the scale's, and the tabs inside take that radius less the padding. */
 .projectList {
   position: relative;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-4);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
 }
 
 .selectionClip {
@@ -66,10 +70,19 @@
   visibility: hidden;
 }
 
+/* The same selected state as the nav's current page: a raised fill inside a 2px accent outline. */
 .selectionSurface {
   position: absolute;
-  inset: 0;
-  background: var(--color-surface);
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent-primary);
+  background: var(--color-surface-raised);
+}
+
+/* Keyboard focus draws its own ring, so the outline steps aside the way it does in the nav. */
+.projectList:has(.projectChoice:focus-visible) .selectionSurface {
+  border-color: transparent;
 }
 
 .projectList[data-selection-ready] .selectionClip { visibility: visible; }
@@ -85,17 +98,21 @@
   width: 100%;
   padding: var(--space-6);
   border: 0;
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-3);
   background: transparent;
   color: var(--color-ink-muted);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--duration-hover) var(--ease-out), background-color var(--duration-hover) var(--ease-out);
+  transition: color var(--duration-hover) var(--ease-out), background-color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
+}
+
+.projectChoice:active {
+  scale: .97;
 }
 
 .projectChoice[aria-selected='true'] {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   color: var(--color-ink-primary);
 }
 
@@ -174,9 +191,13 @@
 
 .figure { margin: 0; min-width: 0; }
 
-.revealHost { --reveal-inset: var(--space-5); }
+.revealHost {
+  --reveal-inset: var(--space-5);
+  /* The frame's radius less the padding inside it, so the screen and its frame share a corner. */
+  --reveal-radius: max(0px, calc(var(--radius-4) - var(--reveal-inset)));
+}
 .revealHost .imageViewport,
-.revealHost .imageViewport img { border-radius: var(--radius-2); }
+.revealHost .imageViewport img { border-radius: var(--reveal-radius); }
 .revealHost .imageLink img { transition: none; }
 .revealHost .imageAction { display: none; }
 
@@ -231,10 +252,11 @@
   animation: preview-arrive var(--duration-handoff) var(--ease-out) both;
 }
 
+/* Concentric with the frame: radius-4 outside, space-5 of padding, so the screen's corner is the difference. */
 .imageViewport {
   display: block;
   overflow: hidden;
-  border-radius: var(--radius-2);
+  border-radius: max(0px, calc(var(--radius-4) - var(--space-5)));
 }
 
 .imageLink img {
@@ -299,7 +321,7 @@
 .projectChoice:focus-visible {
   outline: 2px solid var(--color-ink-primary);
   outline-offset: var(--space-1);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-3);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -329,6 +351,7 @@
   .imageLink { padding: var(--space-3); }
   .livePreview { padding: var(--space-3); }
   .revealHost { --reveal-inset: var(--space-3); }
+  .imageViewport { border-radius: max(0px, calc(var(--radius-4) - var(--space-3))); }
   .imageAction { bottom: var(--space-5); right: var(--space-5); }
   .projectFoot { gap: var(--space-2); }
 }
@@ -337,3 +360,9 @@
 :global([data-motion='reduced']) .imageLink:active img { transform: none; }
 
 :global([data-motion='reduced']) .liveStage { animation: none; }
+
+:global([data-motion='reduced']) .projectChoice:active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .projectChoice:active { scale: none; }
+}

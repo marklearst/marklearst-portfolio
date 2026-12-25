@@ -49,13 +49,7 @@
     border-radius: var(--radius-3);
     background: var(--color-surface-raised);
   }
-  .menu[open][data-input='pointer'][data-floating] nav {
-    transform-origin: center bottom;
-    animation: open-chapters var(--duration-reveal) var(--ease-out);
-  }
-  @keyframes open-chapters {
-    from { opacity: 0; transform: translateY(var(--space-1)) scale(.985); }
-  }
+  /* A menu opened many times a visit appears at once, so it never lags behind the tap. */
   .menu[data-floating] ol { padding-block: var(--space-2); }
   :global(html[data-inspecting]) .menu[data-floating] { visibility: hidden; }
 }

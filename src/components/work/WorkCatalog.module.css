@@ -32,41 +32,34 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-4);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
 }
 
+/* Each filter is a nav-sized slot: the bar's radius less its padding, with the nav's 2px accent outline on the chosen one. */
 .filters button {
   position: relative;
   min-width: 44px;
-  min-height: 48px;
-  padding: 12px 0;
-  border: 0;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-3);
   background: transparent;
   color: var(--color-ink-muted);
-  font: 500 var(--text-ui)/1.5 var(--font-body);
+  font: var(--font-weight-medium) var(--text-ui)/var(--font-leading-200) var(--font-body);
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--duration-hover) var(--ease-out);
-}
-
-.filters button::after {
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--color-accent-primary);
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-hover) var(--ease-out);
+  transition: color var(--duration-hover) var(--ease-out), background-color var(--duration-hover) var(--ease-out), border-color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
 }
 
 .filters button[aria-pressed='true'] {
+  border-color: var(--color-accent-primary);
+  background: var(--color-surface-raised);
   color: var(--color-ink-primary);
-}
-
-.filters button[aria-pressed='true']::after {
-  transform: scaleX(1);
 }
 
 .resultCount {
@@ -178,7 +171,7 @@
   display: block;
   overflow: hidden;
   padding: 14px 14px 44px;
-  border-radius: 10px;
+  border-radius: var(--radius-4);
   background: var(--color-surface);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink-primary) 8%, transparent);
   transition: background-color var(--duration-hover) var(--ease-out);
@@ -187,7 +180,7 @@
 .previewViewport {
   display: block;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius-1);
 }
 
 .preview img {
@@ -241,12 +234,23 @@
 
 .filters button:focus-visible, .project a:focus-visible {
   outline: 2px solid var(--color-ink-primary);
-  outline-offset: 5px;
-  border-radius: 2px;
+  outline-offset: 3px;
+  border-radius: var(--radius-3);
+}
+
+.filters button:focus-visible {
+  border-color: transparent;
 }
 
 .filters button:active {
   color: var(--color-ink-primary);
+  scale: .97;
+}
+
+:global([data-motion='reduced']) .filters button:active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .filters button:active { scale: none; }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -314,13 +318,9 @@
     font-size: var(--text-body);
   }
 
+  /* Wrapped, every filter stays in view; a scrolling row hid the later ones past the edge. */
   .filters {
-    flex-wrap: nowrap;
-    column-gap: 20px;
-    overflow-x: auto;
-    margin-inline: -4px;
-    padding: 4px;
-    scrollbar-width: thin;
+    width: 100%;
   }
 
   .filters button {

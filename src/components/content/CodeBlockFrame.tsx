@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { CheckIcon, CopyIcon } from '@/components/ui/Icon'
 import { trackCodeBlockView } from '@/lib/analytics'
 import styles from './CodeBlock.module.css'
+import { IconSwap } from '@/components/ui/IconSwap'
 
 interface CodeBlockFrameProps {
   code: string
@@ -76,7 +77,7 @@ export default function CodeBlockFrame({ code, language, analyticsLabel, childre
       <div className={styles.header}>
         <span>{language}</span>
         <button type='button' onClick={copyCode} aria-label='Copy code'>
-          {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+          <IconSwap swapped={copyState === 'copied'} from={<CopyIcon />} to={<CheckIcon />} />
           <span>{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</span>
         </button>
       </div>

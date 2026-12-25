@@ -93,3 +93,10 @@
     --button-text: var(--color-ink-primary);
   }
 }
+
+/* Pressed toggles already wear the accent edge; reduced motion keeps the press from moving. */
+:global([data-motion='reduced']) .button:active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .button:active { scale: none; }
+}

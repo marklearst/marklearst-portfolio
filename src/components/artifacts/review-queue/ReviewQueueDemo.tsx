@@ -47,6 +47,7 @@ import { REVIEW_QUEUE_EXCERPTS, type ReviewQueueExcerpt } from '@/lib/review-que
 import type { CodeLines } from './highlight'
 import { useReviewQueueBoot } from './ReviewQueueBoot'
 import styles from './ReviewQueueDemo.module.css'
+import { IconSwap } from '@/components/ui/IconSwap'
 
 const STATUS_FILTERS: StatusFilter[] = ['all', 'open', 'needs-person', 'accepted', 'edited', 'dismissed']
 
@@ -576,7 +577,7 @@ export default function ReviewQueueDemo({ excerpts, highlighted }: ReviewQueueDe
                     tabIndex={active ? undefined : -1}
                     onClick={() => void copySource()}
                   >
-                    {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+                    <IconSwap swapped={copyState === 'copied'} from={<CopyIcon />} to={<CheckIcon />} />
                     <span>{copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy code'}</span>
                   </button>
                 </div>

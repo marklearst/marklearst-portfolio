@@ -10,7 +10,7 @@
   isolation: isolate;
   overflow: hidden;
   border: 1px solid var(--a11y-border);
-  border-radius: 12px;
+  border-radius: var(--radius-4);
   background: var(--a11y-surface);
   color: var(--a11y-text);
   font-family: var(--font-body);
@@ -43,16 +43,16 @@
   gap: 4px;
   margin: 0 24px;
   padding: 4px;
-  border: 1px solid var(--a11y-border);
-  border-radius: 8px;
+  border-radius: var(--radius-4);
   background: var(--color-canvas);
 }
 
 .scenarios button {
   min-width: 44px;
   min-height: 48px;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-3);
   padding: 8px;
   background: transparent;
   color: var(--a11y-muted);
@@ -62,13 +62,13 @@
   line-height: 1.3;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--duration-hover) var(--ease-out), color var(--duration-hover) var(--ease-out);
+  transition: background-color var(--duration-hover) var(--ease-out), color var(--duration-hover) var(--ease-out), border-color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
 }
 
 .scenarios button[aria-pressed='true'] {
   background: var(--color-surface-raised);
   color: var(--color-ink-primary);
-  border-color: var(--color-border-subtle);
+  border-color: var(--color-accent-primary);
 }
 
 .scenarios button:focus-visible {
@@ -78,6 +78,17 @@
 
 .scenarios button:active {
   background: var(--color-surface-raised);
+  scale: .97;
+}
+
+.scenarios button:focus-visible {
+  border-color: transparent;
+}
+
+:global([data-motion='reduced']) .scenarios button:active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .scenarios button:active { scale: none; }
 }
 
 /* Every scenario occupies the same grid cell, so the tallest sets the height. */
@@ -178,7 +189,7 @@
   gap: 14px;
   padding: 16px;
   border: 1px solid var(--a11y-border);
-  border-radius: 6px;
+  border-radius: var(--radius-2);
   background: var(--a11y-inset);
 }
 
@@ -187,7 +198,7 @@
   place-items: center;
   width: 90px;
   min-height: 90px;
-  border-radius: 3px;
+  border-radius: var(--radius-1);
   font-size: 40px;
   font-weight: 500;
   line-height: 1;
@@ -258,7 +269,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--a11y-border);
-  border-radius: 6px;
+  border-radius: var(--radius-2);
   padding: 20px;
   background: var(--color-canvas);
 }

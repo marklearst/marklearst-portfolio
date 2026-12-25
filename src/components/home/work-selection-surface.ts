@@ -9,15 +9,21 @@ export function attachWorkSelectionSurface(list: HTMLElement, surface: HTMLEleme
     const bounds = list.getBoundingClientRect()
     const box = next.getBoundingClientRect()
     const radius = getComputedStyle(next).borderRadius
+    // The surface is the size of its tab, so it can carry the tab's own edge: the 2px accent outline the nav draws around its current page.
+    const listStyle = getComputedStyle(list)
+    const x = box.left - bounds.left - (parseFloat(listStyle.borderLeftWidth) || 0)
+    const y = box.top - bounds.top - (parseFloat(listStyle.borderTopWidth) || 0)
     const to = {
-      transform: `translate(${box.left - bounds.left}px, ${box.top - bounds.top}px)`,
-      clipPath: `inset(0px 0px ${Math.max(0, bounds.height - box.height)}px 0px round ${radius})`,
+      transform: `translate(${x}px, ${y}px)`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+      borderRadius: radius,
     }
     const visible = box.bottom > 0 && box.top < window.innerHeight
     const duration = ready && animate && visible && !document.documentElement.hasAttribute('data-inspecting')
       ? durationMs('--semantic-duration-hover') : 0
     const previous = duration > 0 ? getComputedStyle(surface) : undefined
-    const from = previous ? { transform: previous.transform, clipPath: previous.clipPath } : undefined
+    const from = previous ? { transform: previous.transform, width: previous.width, height: previous.height, borderRadius: previous.borderRadius } : undefined
     const curve = from ? easing('--semantic-easing-enter') : undefined
     target = next
     const outgoing = animation
@@ -74,8 +80,7 @@ export function attachWorkSelectionSurface(list: HTMLElement, surface: HTMLEleme
       target = undefined
       outgoing?.cancel()
       delete list.dataset.selectionReady
-      surface.style.removeProperty('transform')
-      surface.style.removeProperty('clip-path')
+      for (const property of ['transform', 'width', 'height', 'border-radius']) surface.style.removeProperty(property)
     },
   }
 }

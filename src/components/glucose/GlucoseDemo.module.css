@@ -3,7 +3,7 @@
   width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
+  border-radius: var(--radius-5);
   background: var(--color-surface);
   color: var(--color-ink-primary);
   font-family: var(--font-body);
@@ -36,7 +36,7 @@
 .synthetic {
   flex-shrink: 0;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 5px;
+  border-radius: var(--radius-1);
   padding: 4px 7px;
   color: var(--demo-muted);
   font-family: var(--font-ui);
@@ -50,8 +50,8 @@
   gap: 3px;
   margin: 20px 26px 0;
   padding: 4px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 9px;
+  /* The group holds radius-3 buttons inside 4px of padding, so its own corner is radius-4. */
+  border-radius: var(--radius-4);
   background: var(--color-canvas);
 }
 
@@ -59,8 +59,9 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 5px;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-3);
   color: var(--color-ink-muted);
   font-family: inherit;
   font-size: var(--text-caption);
@@ -71,7 +72,7 @@
 }
 
 .controls button[aria-pressed='true'] {
-  border-color: var(--color-border-subtle);
+  border-color: var(--color-accent-primary);
   background: var(--color-surface-raised);
   color: var(--color-ink-primary);
 }
@@ -257,7 +258,7 @@
 
 .inspection input::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--color-ink-muted);
 }
 
@@ -274,7 +275,7 @@
 
 .inspection input::-moz-range-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--color-ink-muted);
 }
 
@@ -290,7 +291,7 @@
 .inspection input:focus-visible {
   outline: 2px solid var(--color-ink-primary);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 50%;
 }
 
 .inspection input:disabled {
@@ -316,7 +317,7 @@
   width: 100%;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--color-surface-raised);
 }
 
@@ -487,7 +488,7 @@
   max-height: 300px;
   overflow: auto;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 6px;
+  border-radius: var(--radius-2);
   background: var(--color-canvas);
   padding: 14px;
   font-size: var(--text-caption);
