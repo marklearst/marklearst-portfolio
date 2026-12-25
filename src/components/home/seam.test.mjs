@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clampPercent, peelFromGuide, peelFromRange, rangeFromPeel } from './seam.ts'
-import { revealButtonLabel, revealCaption, revealControlName, revealValueText } from './project-reveal-copy.ts'
+import { REVEAL_BLUEPRINT_TEXT, REVEAL_CAPTION, REVEAL_CONTROL_NAME, revealButtonLabel, revealValueText } from './project-reveal-copy.ts'
 import { PROJECT_REVEALS } from '../../data/project-reveals.ts'
+import { PROJECT_PREVIEWS } from '../../data/project-previews.ts'
+import { ORBIT_CLIP, ORBIT_PARTS, plateBox, platePercent } from './skydio-orbit-plate.ts'
 import { previewOwnsPointer } from './work-swipe-intent.ts'
 
 const pair = PROJECT_REVEALS.skydio
 
 test('range values reverse so the thumb tracks a left to right seam', () => {
   assert.equal(rangeFromPeel(0), 100)
-  assert.equal(rangeFromPeel(84), 16)
+  assert.equal(rangeFromPeel(70), 30)
   assert.equal(rangeFromPeel(100), 0)
-  assert.equal(peelFromRange(16), 84)
+  assert.equal(peelFromRange(30), 70)
   assert.equal(peelFromRange(0), 100)
   assert.equal(clampPercent(-4), 0)
   assert.equal(clampPercent(140), 100)
@@ -27,25 +29,36 @@ test('a grab reads the seam from the guide, including a mid-animation position',
   assert.equal(peelFromGuide(sheet, { left: 520, width: 24 }), 100)
 })
 
-test('the resting seam keeps the widget intact and the copy never calls the catalog Orbit Mode', () => {
+test('plate boxes come from the measured story viewport and the close-up clip', () => {
+  assert.deepEqual(plateBox(ORBIT_PARTS.widget), { x: 40, y: 46, w: 240, h: 88 })
+  assert.deepEqual(plateBox(ORBIT_PARTS.handle), { x: 188, y: 97, w: 24, h: 24 })
+  const status = platePercent(ORBIT_PARTS.status)
+  assert.ok(status.x + status.w < 70)
+  assert.equal(ORBIT_CLIP.w / ORBIT_CLIP.h, 16 / 9)
+})
+
+test('reveal copy names the widget and the blueprint without Storybook or waypoint-mission', () => {
   assert.ok(pair)
-  assert.ok(pair.rest > 80 && pair.rest < 92)
-  assert.equal(revealCaption(pair), 'Orbit Mode story on the left. Architecture page on the right, with ACTION_CONFIGS open on waypoint-mission.')
-  assert.equal(revealValueText(pair, 84), '84% Orbit Mode story, 16% Architecture page')
-  assert.equal(revealValueText(pair, 0), 'Architecture page')
-  assert.equal(revealButtonLabel(pair, 84), 'Show Architecture page')
-  assert.equal(revealButtonLabel(pair, 0), 'Show Orbit Mode story')
-  assert.equal(revealControlName(pair), 'Seam between the Orbit Mode story and the Architecture page')
-  for (const text of [
-    revealCaption(pair),
-    revealValueText(pair, 0), revealValueText(pair, 84),
-    revealButtonLabel(pair, 0), revealButtonLabel(pair, 84),
-    revealControlName(pair),
-  ]) {
-    assert.equal(/orbit mode'?s config/i.test(text), false)
+  assert.equal(pair.rest, 70)
+  assert.equal(PROJECT_PREVIEWS.skydio?.src, '/images/skydio-orbit-widget.jpg')
+  assert.match(PROJECT_PREVIEWS.skydio?.alt ?? '', /1:59/)
+  assert.equal(REVEAL_CAPTION, 'The live widget, and whether each part comes from its config file or the app\'s state.')
+  assert.equal(revealValueText(70), '70% widget, 30% blueprint')
+  assert.equal(revealValueText(0), 'Blueprint')
+  assert.equal(revealButtonLabel(70), 'Show blueprint')
+  assert.equal(revealButtonLabel(0), 'Show widget')
+  assert.equal(REVEAL_CONTROL_NAME, 'Seam between the widget and the blueprint')
+  for (const text of [REVEAL_CAPTION, REVEAL_BLUEPRINT_TEXT, revealValueText(70), revealButtonLabel(0), REVEAL_CONTROL_NAME, PROJECT_PREVIEWS.skydio?.alt ?? '']) {
+    assert.equal(text.includes('waypoint-mission'), false)
+    assert.equal(text.includes('Storybook'), false)
     assert.equal(text.includes('—'), false)
     assert.equal(text.includes('–'), false)
   }
+  assert.match(REVEAL_BLUEPRINT_TEXT, /displayName/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /orbit-slider/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /orbitProgress 80/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /\btime\b/)
+  assert.match(REVEAL_BLUEPRINT_TEXT, /expanded/)
 })
 
 function node(matches) {

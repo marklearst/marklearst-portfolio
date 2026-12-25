@@ -3,7 +3,8 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import type { ProjectRevealPair } from '@/data/project-reveals'
 import { clampPercent, peelFromGuide, peelFromRange, rangeFromPeel } from './seam'
-import { revealButtonLabel, revealCaption, revealControlName, revealValueText } from './project-reveal-copy'
+import { REVEAL_BLUEPRINT_TEXT, REVEAL_CAPTION, REVEAL_CONTROL_NAME, revealButtonLabel, revealValueText } from './project-reveal-copy'
+import SkydioOrbitBlueprint from './SkydioOrbitBlueprint'
 import styles from './ProjectReveal.module.css'
 
 const SEAM_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
@@ -42,16 +43,7 @@ export default function ProjectReveal({
         {children}
         <div ref={sheet} className={styles.overlay} data-inspector-ui=''>
           <div className={styles.behind} aria-hidden='true'>
-            {/* Same box as the front plate so the two Storybook shots meet at the seam. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={pair.behindSrc}
-              alt=''
-              width={1280}
-              height={720}
-              loading='lazy'
-              decoding='async'
-            />
+            <SkydioOrbitBlueprint />
           </div>
           <div className={styles.seam} aria-hidden='true'>
             <span ref={grip} className={styles.grip}>
@@ -68,9 +60,9 @@ export default function ProjectReveal({
               max='100'
               dir='rtl'
               value={rangeFromPeel(peel)}
-              aria-label={revealControlName(pair)}
+              aria-label={REVEAL_CONTROL_NAME}
               aria-describedby={captionId}
-              aria-valuetext={revealValueText(pair, peel)}
+              aria-valuetext={revealValueText(peel)}
               data-seam-control=''
               data-inspector-ui=''
               onFocus={takeGuide}
@@ -96,9 +88,12 @@ export default function ProjectReveal({
           }}
         >
           <span className={styles.splitIcon} aria-hidden='true' />
-          {revealButtonLabel(pair, peel)}
+          {revealButtonLabel(peel)}
         </button>
-        <figcaption className={styles.caption} id={captionId}>{revealCaption(pair)}</figcaption>
+        <figcaption className={styles.caption} id={captionId}>
+          {REVEAL_CAPTION}
+          <span className='sr-only'> {REVEAL_BLUEPRINT_TEXT}</span>
+        </figcaption>
       </div>
     </div>
   )

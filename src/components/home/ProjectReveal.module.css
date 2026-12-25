@@ -1,4 +1,4 @@
-@property --reveal { syntax: '<percentage>'; inherits: true; initial-value: 84%; }
+@property --reveal { syntax: '<percentage>'; inherits: true; initial-value: 70%; }
 
 .reveal { min-width: 0; }
 
@@ -24,23 +24,51 @@
   overflow: clip;
 }
 
-.behind img {
+.blueprint {
+  position: absolute;
+  inset: 0;
+  color: var(--color-on-accent);
+  background: var(--color-accent-primary);
+  container-type: inline-size;
+}
+
+.drawing {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
+.leader { stroke-width: 1; opacity: .82; }
+
+.label {
+  position: absolute;
+  margin: 0;
+  color: var(--color-on-accent);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+}
+
+.label span { font-weight: var(--font-weight-regular); }
+.label code {
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-mono);
+}
+
+.labelTime { top: 3%; left: 4%; }
+.labelStatus { top: 3%; left: 28%; }
+.labelExpanded { top: 3%; right: 3%; }
+.labelSlider { bottom: 4%; left: 28%; }
+.labelProgress { bottom: 4%; right: 3%; }
+
 .seam {
-  --guide-ink: color-mix(in srgb, var(--color-accent-primary) 32%, var(--semantic-color-surface-underprint));
   position: absolute;
   inset: 0 auto 0 var(--reveal);
   width: 0;
-  color: var(--guide-ink);
+  color: var(--color-on-accent);
   pointer-events: none;
 }
-
-.stage:has(.scan[value='0']) .seam { color: var(--color-accent-text); }
 
 .seam::before, .seam::after {
   content: '';
@@ -68,7 +96,7 @@
   place-items: center;
   width: var(--space-6);
   height: calc(var(--space-6) + var(--space-1));
-  border: 1px solid var(--guide-ink);
+  border: 1px solid var(--color-on-accent);
   border-radius: var(--radius-2);
   background: var(--color-accent-primary);
   color: var(--color-on-accent);
@@ -101,7 +129,7 @@
 .scan::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 100%; background: transparent; cursor: ew-resize; pointer-events: auto; }
 .scan::-moz-range-thumb { width: var(--thumb); height: 100%; border: 0; background: transparent; cursor: ew-resize; pointer-events: auto; }
 .scan:focus-visible { outline: none; }
-.stage:has(.scan:focus-visible) .grip { outline: 2px solid var(--color-ink-primary); outline-offset: var(--space-1); }
+.stage:has(.scan:focus-visible) .grip { outline: 2px solid var(--color-on-accent); outline-offset: var(--space-1); }
 
 :global(html[data-inspecting]) .overlay,
 :global(html[data-inspecting]) .flip { visibility: hidden; }
@@ -147,8 +175,17 @@
   .flip:hover { text-decoration: underline; text-underline-offset: var(--space-1); }
 }
 
+/* raw: container queries cannot read tokens; below this width the preview cannot hold five labels. */
+@container (max-width: 36rem) {
+  .labelSlider, .labelStatus, .leader { display: none; }
+  .labelTime { left: 4%; }
+  .labelExpanded, .labelProgress { right: 3%; }
+  .labelExpanded code, .labelProgress code, .labelProgress span, .labelTime span { display: none; }
+}
+
 @media (forced-colors: active) {
   .stage { outline: 1px solid CanvasText; }
+  .blueprint { background: Canvas; color: Highlight; }
   .seam { forced-color-adjust: none; }
   .seam::before { background: Highlight; }
   .seam::after, .grip { border-color: Highlight; }

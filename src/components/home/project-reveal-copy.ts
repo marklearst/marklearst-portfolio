@@ -1,20 +1,16 @@
-import type { ProjectRevealPair } from '@/data/project-reveals'
+export const REVEAL_CAPTION = 'The live widget, and whether each part comes from its config file or the app\'s state.'
 
-export function revealCaption(pair: ProjectRevealPair) {
-  return `${pair.frontLabel} on the left. ${pair.behindLabel} on the right, with ${pair.behindDetail}.`
-}
+export const REVEAL_BLUEPRINT_TEXT = 'Blueprint of the same widget. Config sets the status displayName Orbiting and the orbit-slider row. State sets the timer from time, the handle from orbitProgress 80, and the collapse control from expanded.'
 
-export function revealValueText(pair: ProjectRevealPair, peel: number) {
+export function revealValueText(peel: number) {
   const front = Math.round(peel)
-  if (front <= 0) return pair.behindLabel
-  if (front >= 100) return pair.frontLabel
-  return `${front}% ${pair.frontLabel}, ${100 - front}% ${pair.behindLabel}`
+  if (front <= 0) return 'Blueprint'
+  if (front >= 100) return 'Widget'
+  return `${front}% widget, ${100 - front}% blueprint`
 }
 
-export function revealButtonLabel(pair: ProjectRevealPair, peel: number) {
-  return peel > 0 ? `Show ${pair.behindLabel}` : `Show ${pair.frontLabel}`
+export function revealButtonLabel(peel: number) {
+  return peel > 0 ? 'Show blueprint' : 'Show widget'
 }
 
-export function revealControlName(pair: ProjectRevealPair) {
-  return `Seam between the ${pair.frontLabel} and the ${pair.behindLabel}`
-}
+export const REVEAL_CONTROL_NAME = 'Seam between the widget and the blueprint'
