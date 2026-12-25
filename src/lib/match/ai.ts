@@ -43,6 +43,7 @@ export function createGatewayExtractor(): ModelExtraction {
             'Do not invent employers, skills, or links.',
             'Do not return a percentage, score, or hiring prediction.',
             'Mark years of experience, location, pay, and work authorization as excluded, not as requirements.',
+            'Skip company pitch, mission, about-us, benefits, and hiring-process text. Return only requirements and responsibilities.',
             'Use kind "required" or "preferred".',
             'If the text is not a job description, set isJobDescription to false and return an empty requirements list.',
           ].join(' '),

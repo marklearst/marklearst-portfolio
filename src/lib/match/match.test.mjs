@@ -173,6 +173,141 @@ test('skill lines that mention years, location, or bonus stay scored', () => {
   assert.ok(extracted.excluded.some((item) => /years/i.test(item.text)))
 })
 
+const PITCH_JOB = `Northline Tools is hiring a Design Engineer.
+
+Northline Tools builds AI-native tooling to automate workflows. Our goal is to help teams ship faster.
+
+About us
+We are a product studio for operations teams.
+
+Benefits
+Health coverage and a learning stipend.
+
+Required
+- Build and maintain a React and TypeScript component library
+- Document components in Storybook
+`
+
+const GENERIC_JOB = `Required
+- Design components and documentation for brands
+- Experience with product thinking
+- React and TypeScript
+`
+
+const NURSE_JOB = `Sample job, invented for this page. Not a real opening.
+
+Northline Clinic is hiring a Registered Nurse.
+
+About us
+Northline Clinic provides community care. Our goal is safe patient visits.
+
+Required
+- Current RN license and bedside patient assessment
+- Medication administration and vital-sign checks
+- Charting in an electronic health record
+- Experience with glucose monitoring data
+
+Nice to have
+- Patient education for chronic conditions
+`
+
+test('company pitch, mission, benefits, and process text are not scored', () => {
+  const extracted = extractRequirementsDeterministic(PITCH_JOB)
+  assert.equal(extracted.isJobDescription, true)
+  assert.ok(extracted.requirements.every((item) => !/builds AI-native|our goal|about us|health coverage/i.test(item.text)))
+  assert.ok(extracted.requirements.some((item) => /React and TypeScript/i.test(item.text)))
+  const result = runDeterministicMatch(PITCH_JOB)
+  assert.ok(result.requirements.every((item) => !/builds AI-native|our goal/i.test(item.text)))
+})
+
+test('a multi-tool line is partial when only some tools are shown', () => {
+  const match = matchRequirement(
+    { text: 'Tailwind CSS, shadcn/ui, class-variance-authority for variants', kind: 'required' },
+    0,
+  )
+  assert.equal(match.status, 'partial')
+  assert.match(match.reason, /shadcn\/ui/)
+  assert.match(match.reason, /class-variance-authority/)
+  assert.doesNotMatch(match.reason, /backed by class-variance-authority/i)
+  assert.ok(!/class-variance-authority/.test(match.evidenceTitle ?? ''))
+  const none = matchRequirement({ text: 'shadcn/ui and class-variance-authority', kind: 'required' }, 0)
+  assert.equal(none.status, 'missing')
+})
+
+test('generic words do not create a match on their own', () => {
+  for (const text of [
+    'Design components and documentation for brands',
+    'Experience with product thinking',
+    'Strong communication and documentation',
+  ]) {
+    const match = matchRequirement({ text, kind: 'required' }, 0)
+    assert.equal(match.status, 'missing', text)
+  }
+  const extracted = extractRequirementsDeterministic(GENERIC_JOB)
+  const scored = scoreExtracted(extracted.requirements)
+  const generic = scored.scored.filter((item) => /design components|product thinking/i.test(item.text))
+  assert.ok(generic.every((item) => item.status === 'missing'))
+})
+
+test('Storybook and WCAG 2.2 evidence must show that skill', () => {
+  const storybook = matchRequirement({ text: 'Document components in Storybook', kind: 'required' }, 0)
+  assert.equal(storybook.status, 'backed')
+  assert.notEqual(storybook.evidenceId, 'aurora-adoption')
+  assert.match(`${storybook.evidenceTitle} ${storybook.reason}`, /Storybook/i)
+
+  const wcag = matchRequirement({ text: 'Meet WCAG 2.2 AA', kind: 'required' }, 0)
+  assert.notEqual(wcag.evidenceId, 'aurora-a11y')
+  assert.match(`${wcag.evidenceTitle} ${wcag.reason}`, /2\.2/)
+  assert.equal(wcag.status, 'backed')
+
+  const teaching = matchRequirement(
+    { text: 'Experience teaching a design system to other engineers', kind: 'preferred' },
+    0,
+  )
+  assert.equal(teaching.status, 'partial')
+  assert.match(teaching.reason, /Not shown: teaching/)
+  assert.doesNotMatch(teaching.reason, /Shown:[^.]*teaching/)
+})
+
+test('equal evidence prefers public open-source work over Aurora', () => {
+  const match = matchRequirement({ text: 'React', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  const item = EVIDENCE.find((entry) => entry.id === match.evidenceId)
+  assert.equal(item?.openSource, true)
+  assert.notEqual(match.evidenceId, 'aurora-system')
+})
+
+test('dotted skill names still match published React and Node work', () => {
+  const react = matchRequirement({ text: 'React.js component work', kind: 'required' }, 0)
+  assert.equal(react.status, 'backed')
+  const node = matchRequirement({ text: 'Node.js tooling', kind: 'required' }, 0)
+  assert.equal(node.status, 'backed')
+})
+
+test('location lines stay out of the score', () => {
+  assert.equal(exclusionReason('Must be willing to relocate'), 'Location is not scored as a skill.')
+  assert.equal(exclusionReason('Job location: Austin'), 'Location is not scored as a skill.')
+  const extracted = extractRequirementsDeterministic(`Required
+- React and TypeScript
+- Must be willing to relocate
+- Job location: Austin
+`)
+  assert.ok(extracted.requirements.every((item) => !/relocate|Austin/i.test(item.text)))
+  assert.ok(extracted.excluded.some((item) => /relocate/i.test(item.text)))
+  assert.ok(extracted.excluded.some((item) => /Austin/i.test(item.text)))
+})
+
+test('an invented nurse posting scores near zero', () => {
+  const result = runDeterministicMatch(NURSE_JOB)
+  assert.equal(result.outcome, 'matched')
+  assert.ok((result.score?.percent ?? 100) <= 15)
+  assert.ok(result.requirements.every((item) => !/our goal|about us|community care/i.test(item.text)))
+  const glucose = result.requirements.find((item) => /glucose/i.test(item.text))
+  assert.ok(glucose)
+  assert.equal(glucose.status, 'partial')
+  assert.ok(result.requirements.filter((item) => !/glucose/i.test(item.text)).every((item) => item.status === 'missing'))
+})
+
 test('a created surface without components is still loading', () => {
   const surface = applyA2uiMessages([
     { version: '1.0', createSurface: { surfaceId: 'job-match', catalogId: 'https://marklearst.com/catalogs/match/v1/catalog.json' } },

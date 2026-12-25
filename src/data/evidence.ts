@@ -8,6 +8,9 @@ export interface EvidenceItem {
   source: string
   kind: EvidenceKind
   terms: readonly string[]
+  /** Skill ids this claim actually shows on the linked page. */
+  shows: readonly string[]
+  openSource?: boolean
 }
 
 /**
@@ -34,6 +37,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'theming',
       'gm',
     ],
+    shows: ['design-system', 'react', 'react-native', 'component-library', 'theming'],
   },
   {
     id: 'aurora-tokens',
@@ -52,6 +56,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'token',
       'semantic tokens',
     ],
+    shows: ['design-tokens', 'theming', 'figma-variables', 'style-dictionary', 'react', 'react-native'],
   },
   {
     id: 'aurora-a11y',
@@ -73,6 +78,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'jaws',
       'contrast',
     ],
+    shows: ['wcag-21', 'accessibility', 'aria', 'keyboard', 'screen-reader'],
   },
   {
     id: 'aurora-adoption',
@@ -82,7 +88,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     href: '/work/aurora-gm',
     source: 'Aurora case study, facts from the 585a4d5 revision',
     kind: 'case-study',
-    terms: ['storybook', 'documentation', 'training', 'workshops', 'adoption', 'mentoring'],
+    terms: ['training', 'workshops', 'adoption', 'mentoring'],
+    shows: ['training'],
   },
   {
     id: 'aurora-docs',
@@ -92,6 +99,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Aurora case study link',
     kind: 'demo',
     terms: ['zeroheight', 'design system documentation', 'aurora'],
+    shows: ['design-system'],
   },
   {
     id: 'primitree',
@@ -113,6 +121,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'mcp',
       'node',
     ],
+    shows: ['design-tokens', 'dtcg', 'typescript', 'css', 'tailwind', 'node'],
+    openSource: true,
   },
   {
     id: 'primitree-code',
@@ -122,6 +132,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Primitree case study link',
     kind: 'code',
     terms: ['open source', 'github', 'npm', 'primitree'],
+    shows: ['design-tokens'],
+    openSource: true,
   },
   {
     id: 'system',
@@ -131,6 +143,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'System page',
     kind: 'demo',
     terms: ['design tokens', 'token graph', 'primitree', 'inspector'],
+    shows: ['design-tokens'],
+    openSource: true,
   },
   {
     id: 'a11y-companion',
@@ -150,6 +164,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'a11y',
       'design review',
     ],
+    shows: ['figma', 'accessibility', 'wcag-22', 'wcag'],
+    openSource: true,
   },
   {
     id: 'a11y-figma',
@@ -159,6 +175,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'a11y Companion case study link',
     kind: 'demo',
     terms: ['figma widget', 'figma community', 'a11y companion'],
+    shows: ['figma', 'accessibility'],
+    openSource: true,
   },
   {
     id: 'glucoseiq',
@@ -169,6 +187,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'GlucoseIQ case study',
     kind: 'case-study',
     terms: ['typescript', 'react', 'fhir', 'svg', 'design tokens', 'health', 'glucose', 'cli'],
+    shows: ['typescript', 'react', 'fhir', 'design-tokens', 'glucose'],
+    openSource: true,
   },
   {
     id: 'glucoseiq-docs',
@@ -178,6 +198,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'GlucoseIQ case study link',
     kind: 'demo',
     terms: ['glucoseiq', 'documentation', 'live demo'],
+    shows: ['glucose'],
+    openSource: true,
   },
   {
     id: 'skydio',
@@ -197,6 +219,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'config driven',
       'component architecture',
     ],
+    shows: ['react', 'typescript', 'storybook', 'tailwind', 'vitest'],
   },
   {
     id: 'skydio-storybook',
@@ -206,6 +229,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Skydio case study link',
     kind: 'demo',
     terms: ['storybook', 'skydio', 'live demo'],
+    shows: ['storybook'],
   },
   {
     id: 'hailstorm',
@@ -227,6 +251,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'vitest',
       'testing library',
     ],
+    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library'],
+    openSource: true,
   },
   {
     id: 'hailstorm-code',
@@ -236,6 +262,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Hailstorm case study link',
     kind: 'code',
     terms: ['hailstorm', 'github', 'open source'],
+    shows: ['design-system'],
+    openSource: true,
   },
   {
     id: 'figmavars',
@@ -246,6 +274,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'FigmaVars Hooks case study',
     kind: 'case-study',
     terms: ['react 19', 'react', 'typescript', 'figma', 'figma variables', 'cli', 'vitest', 'hooks'],
+    shows: ['react', 'typescript', 'figma', 'figma-variables', 'vitest'],
+    openSource: true,
   },
   {
     id: 'vds',
@@ -264,6 +294,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'variable design standard',
       'w3c',
     ],
+    shows: ['design-tokens', 'dtcg'],
+    openSource: true,
   },
   {
     id: 'diabetic-utils',
@@ -274,6 +306,8 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Diabetic Utils case study',
     kind: 'case-study',
     terms: ['typescript', 'vitest', 'npm', 'testing', 'health'],
+    shows: ['typescript', 'vitest', 'glucose'],
+    openSource: true,
   },
   {
     id: 'about-frontend',
@@ -284,6 +318,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['react', 'react 19', 'typescript', 'next.js', 'nextjs', 'component api', 'frontend'],
+    shows: ['react', 'typescript', 'nextjs', 'component-library'],
   },
   {
     id: 'about-a11y',
@@ -294,6 +329,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['wcag 2.2', 'wcag', 'accessibility', 'axe', 'voiceover', 'keyboard'],
+    shows: ['wcag-22', 'wcag', 'accessibility', 'keyboard', 'screen-reader'],
   },
   {
     id: 'about-testing',
@@ -304,6 +340,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['playwright', 'testing library', 'vitest', 'jest', 'testing', 'ci', 'visual regression'],
+    shows: ['playwright', 'testing-library', 'vitest', 'jest'],
   },
   {
     id: 'agentic-workflows',
@@ -314,6 +351,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Agentic workflows article',
     kind: 'article',
     terms: ['claude', 'cursor', 'ai', 'mcp', 'agent', 'workflow'],
+    shows: ['mcp'],
   },
 ]
 

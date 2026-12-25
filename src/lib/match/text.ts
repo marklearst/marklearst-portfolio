@@ -22,7 +22,7 @@ export function normalizeTerm(value: string): string {
 }
 
 const YEARS = /\b(\d+\+?\s*(years?|yrs)|years? of experience|yrs of experience)\b/i
-const LOCATION = /\b(remote|hybrid|on-?site|relocation|based in|time ?zone|office location|work location)\b|^(location|office)\b/i
+const LOCATION = /\b(remote|hybrid|on-?site|relocation|relocate|based in|time ?zone|office location|work location|job location)\b|^(location|office)\b/i
 const PAY = /\b(salary|compensation|pay range|pay band|hourly rate|signing bonus|annual bonus|bonus pay)\b|\$\d/i
 const AUTH = /\b(work authorization|authorized to work|visa|sponsorship|citizen|green card|right to work)\b/i
 

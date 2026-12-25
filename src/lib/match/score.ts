@@ -1,6 +1,6 @@
 import { EVIDENCE, type EvidenceItem } from '../../data/evidence'
 import type { ExtractedRequirement, MatchScore, MatchStatus, ScoredRequirement } from './types'
-import { normalizeTerm } from './text'
+import { extractNamedSkills, skillLabel } from './skills'
 
 export const REQUIRED_WEIGHT = 2
 export const PREFERRED_WEIGHT = 1
@@ -11,52 +11,76 @@ const STATUS_VALUE: Record<MatchStatus, number> = {
   missing: 0,
 }
 
-function tokens(value: string): string[] {
-  return normalizeTerm(value)
-    .split(' ')
-    .filter((token) => token.length > 1)
+/** Skills the site shows only as related work, not as the same job duty. */
+const RELATED_ONLY = new Set(['glucose'])
+
+function showsSkill(item: EvidenceItem, skillId: string): boolean {
+  if (RELATED_ONLY.has(skillId)) return false
+  if (item.shows.includes(skillId)) return true
+  if (skillId === 'wcag' && (item.shows.includes('wcag-21') || item.shows.includes('wcag-22'))) return true
+  return false
 }
 
-function hasPhrase(haystack: string, phrase: string): boolean {
-  if (!phrase) return false
-  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?:^| )${escaped}(?: |$)`).test(haystack)
+function relatedSkill(item: EvidenceItem, skillId: string): boolean {
+  if (RELATED_ONLY.has(skillId) && item.shows.includes(skillId)) return true
+  return skillId === 'wcag-22' && item.shows.includes('wcag-21') && !item.shows.includes('wcag-22')
 }
 
-function overlap(requirement: string, item: EvidenceItem): number {
-  const haystack = normalizeTerm(`${item.title} ${item.claim} ${item.terms.join(' ')}`)
-  const req = normalizeTerm(requirement)
-  let hits = 0
-  for (const term of item.terms) {
-    const needle = normalizeTerm(term)
-    if (hasPhrase(req, needle)) hits += needle.includes(' ') ? 2 : 1
+function betterItem(current: EvidenceItem | null, candidate: EvidenceItem, covered: number, currentCovered: number): boolean {
+  if (!current) return true
+  if (covered !== currentCovered) return covered > currentCovered
+  if (Boolean(candidate.openSource) !== Boolean(current.openSource)) return Boolean(candidate.openSource)
+  return candidate.id < current.id
+}
+
+function bestItemFor(skillIds: readonly string[], related: boolean): EvidenceItem | null {
+  let best: EvidenceItem | null = null
+  let bestCovered = 0
+  for (const item of EVIDENCE) {
+    const covered = skillIds.filter((id) => (related ? relatedSkill(item, id) || showsSkill(item, id) : showsSkill(item, id))).length
+    if (covered === 0) continue
+    if (betterItem(best, item, covered, bestCovered)) {
+      best = item
+      bestCovered = covered
+    }
   }
-  for (const token of tokens(requirement)) {
-    if (token.length < 4) continue
-    if (hasPhrase(haystack, token)) hits += 0.35
-  }
-  return hits
+  return best
 }
 
 export function matchRequirement(requirement: ExtractedRequirement, index: number): ScoredRequirement {
-  let best: { item: EvidenceItem; score: number } | null = null
-  for (const item of EVIDENCE) {
-    const score = overlap(requirement.text, item)
-    if (!best || score > best.score) best = { item, score }
+  const skills = extractNamedSkills(requirement.text)
+  const shown = skills.filter((id) => EVIDENCE.some((item) => showsSkill(item, id)))
+  const related = skills.filter((id) => !shown.includes(id) && EVIDENCE.some((item) => relatedSkill(item, id)))
+  const covering = skills.length > 0 ? bestItemFor(skills, false) : null
+  const coversAll = Boolean(covering && skills.every((id) => showsSkill(covering, id)))
+
+  let status: MatchStatus = 'missing'
+  if (skills.length === 0) status = 'missing'
+  else if (coversAll) status = 'backed'
+  else if (shown.length > 0 || related.length > 0) status = 'partial'
+
+  const evidence =
+    status === 'missing' ? null : covering && shown.length > 0 ? bestItemFor(shown, false) : bestItemFor(related, true)
+  const uncovered = evidence ? skills.filter((id) => !showsSkill(evidence, id) && !relatedSkill(evidence, id)) : skills
+  const missingLabels = uncovered.map(skillLabel)
+  const shownLabels = evidence ? skills.filter((id) => showsSkill(evidence, id)).map(skillLabel) : []
+
+  let reason = 'This site does not show published work for that requirement.'
+  if (status === 'backed' && evidence) {
+    reason = evidence.claim
+  } else if (status === 'partial' && evidence) {
+    const missingText = missingLabels.length > 0 ? ` Not shown: ${missingLabels.join(', ')}.` : ''
+    const shownText = shownLabels.length > 0 ? ` Shown: ${shownLabels.join(', ')}.` : ''
+    reason = `Related published work: ${evidence.claim}${shownText}${missingText}`
   }
 
-  const score = best?.score ?? 0
-  let status: MatchStatus = 'missing'
-  if (score >= 1.6) status = 'backed'
-  else if (score >= 0.7) status = 'partial'
-
-  if (!best || status === 'missing') {
+  if (!evidence || status === 'missing') {
     return {
       id: `req-${index + 1}`,
       text: requirement.text,
       kind: requirement.kind,
       status: 'missing',
-      reason: 'This site does not show published work for that requirement.',
+      reason,
       evidenceId: null,
       href: null,
       evidenceTitle: null,
@@ -68,13 +92,10 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
     text: requirement.text,
     kind: requirement.kind,
     status,
-    reason:
-      status === 'backed'
-        ? best.item.claim
-        : `Related published work: ${best.item.claim}`,
-    evidenceId: best.item.id,
-    href: best.item.href,
-    evidenceTitle: best.item.title,
+    reason,
+    evidenceId: evidence.id,
+    href: evidence.href,
+    evidenceTitle: evidence.title,
   }
 }
 
