@@ -3,7 +3,7 @@ import type { MDXComponents } from 'mdx/types'
 import Image from 'next/image'
 import { CodeExcerpt } from '@/components/artifacts/interactive/CodeExcerpt'
 import { InteractiveArticle } from '@/components/artifacts/interactive/InteractiveArticle'
-import ReviewQueueDemo from '@/components/artifacts/review-queue/ReviewQueueDemo'
+import ReviewQueue from '@/components/artifacts/review-queue/ReviewQueue'
 import InterruptibleMotion from '@/components/artifacts/interruptible-motion/InterruptibleMotion'
 import { ProseList } from '@/components/content/Prose'
 import { proseMdxComponents } from './ProseMdxComponents'
@@ -34,7 +34,7 @@ export const artifactMdxComponents = {
   h2: ArtifactHeading,
   h3: ArtifactSubheading,
   InteractiveArticle,
-  ReviewQueueDemo,
+  ReviewQueue,
   InterruptibleMotion,
   CodeExcerpt,
 } satisfies MDXComponents

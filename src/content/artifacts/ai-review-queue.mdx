@@ -11,88 +11,24 @@ published_at: 2026-12-24
 pinned: false
 ---
 
-<InteractiveArticle demo={<ReviewQueueDemo />}>
+<InteractiveArticle demo={<ReviewQueue />}>
 
-Select a row. A suggestion streams in with the receipt line it used and a confidence number. Accept it, change it, or throw it out. Undo is there if the last action was wrong.
-
-The rows are invented expenses. The model is simulated and runs on this page. No request leaves the browser, and no key is involved.
+Select a row. A suggestion streams in with the receipt line it used and a confidence number. Accept it, change it, or throw it out.
 
 ### Keep the source next to the claim
 
 A category with no receipt line is hard to check. I put the source on the suggestion, not in a footnote. If the line does not support the category, dismiss it. Confidence is a number you can read. It is not a reason to skip the check.
 
-When confidence is low, the panel says a person should decide. Accept, edit, and dismiss stay available. I did not auto-accept a high score, and I did not hide a low one behind a quieter label. The Mixed, High, and Low controls change those scores so you can force the needs-a-person state without hunting for it.
+When confidence is low, the panel says a person should decide. A missing receipt line never gets a confident score. Accept, edit, and dismiss stay available. I did not auto-accept a high score, and I did not hide a low one behind a quieter label.
 
 ### Make accept, edit, and dismiss equal
 
 Accept is not the only finished state. Edit keeps the suggestion as a starting point and lets you change the category and the note. Dismiss leaves the row uncategorized. Each action writes one decision. Undo restores the previous set, including a bulk accept or dismiss on the selected rows.
 
-I kept the condition controls to three: how fast the text arrives, whether confidence is mixed, high, or low, and a switch that forces the next suggestion to fail. Sorting, the filter, and row selection belong to the queue itself. The fail switch is there so the error state is reachable on purpose. Retry uses the same row. An empty filter has its own message and a clear action. Loading is the pause before the first characters.
-
 ### Stream the text, announce the result
 
 The suggestion appears a few characters at a time so you can see it arrive. A screen reader should not hear every chunk. The live region waits until the suggestion is ready, fails, or needs a person. The streamed sentence itself stays silent. Reduced motion skips the stream and shows the full text.
 
-You can change the chunk size under the queue. That number is the same value the running demo reads. The excerpts below are from that component, not a simplified sketch.
-
-<CodeExcerpt
-  title="Show the streaming loop"
-  language="tsx"
-  code={`const text = suggestionText(nextSuggestion)
-const chunks = streamChunks(text, chunkSize)
-const delay = streamDelayMs(speed, reducedMotionActive())
-if (delay === 0) {
-  setStreamed(text)
-} else {
-  setPhase('streaming')
-  for (const chunk of chunks) {
-    if (ticket !== request.current) return
-    setStreamed(chunk)
-    await waitForStream(delay, controller.signal)
-  }
-}
-if (ticket !== request.current) return
-const person = needsPerson(nextSuggestion.confidence)
-setPhase(person ? 'needs-person' : 'ready')
-setAnnouncement(
-  person
-    ? \`Suggestion ready for \${activeItem.merchant}. Confidence \${formatConfidence(nextSuggestion.confidence)}. A person should decide.\`
-    : \`Suggestion ready for \${activeItem.merchant}. \${nextSuggestion.category}, confidence \${formatConfidence(nextSuggestion.confidence)}.\`,
-)`}
-/>
-
-<CodeExcerpt
-  title="Show how a decision is written"
-  language="tsx"
-  code={`function decide(kind: Decision['kind'], edited?: { category: string; note: string }) {
-  if (!suggestion || !activeItem) return
-  const decision = decisionFromSuggestion(suggestion, kind, edited)
-  remember(
-    applyDecision(snapshot, decision),
-    kind === 'accepted'
-      ? \`Accepted \${decision.category} for \${activeItem.merchant}.\`
-      : kind === 'edited'
-        ? \`Saved an edited category for \${activeItem.merchant}.\`
-        : \`Dismissed the suggestion for \${activeItem.merchant}.\`,
-  )
-  setEditing(false)
-}`}
-/>
-
-<CodeExcerpt
-  title="Show the deterministic suggestion"
-  language="ts"
-  code={`export function suggestionFor(item: SampleItem, mode: ConfidenceMode): Suggestion {
-  const base = MIXED_SUGGESTIONS[item.id]
-  if (!base) {
-    throw new Error(\`No sample suggestion for \${item.id}\`)
-  }
-  return {
-    itemId: item.id,
-    ...base,
-    confidence: confidenceFor(base.confidence, mode),
-  }
-}`}
-/>
+The code beside the controls comes from the files running this page.
 
 </InteractiveArticle>
