@@ -39,26 +39,26 @@ You can change the chunk size under the queue. That number is the same value the
   title="Show the streaming loop"
   language="tsx"
   code={`const text = suggestionText(nextSuggestion)
-const chunks = streamChunks(text, chunkSize)
-const delay = streamDelayMs(speed, reducedMotionActive())
+const delay = streamDelayMs(speed, reviewPrefersReducedMotion())
 if (delay === 0) {
   setStreamed(text)
 } else {
   setPhase('streaming')
-  for (const chunk of chunks) {
+  await streamSuggestionChunks(text, chunkSize, delay, controller.signal, (chunk) => {
     if (ticket !== request.current) return
     setStreamed(chunk)
-    await waitForStream(delay, controller.signal)
-  }
+  })
 }
 if (ticket !== request.current) return
 const person = needsPerson(nextSuggestion.confidence)
 setPhase(person ? 'needs-person' : 'ready')
-setAnnouncement(
-  person
-    ? \`Suggestion ready for \${activeItem.merchant}. Confidence \${formatConfidence(nextSuggestion.confidence)}. A person should decide.\`
-    : \`Suggestion ready for \${activeItem.merchant}. \${nextSuggestion.category}, confidence \${formatConfidence(nextSuggestion.confidence)}.\`,
-)`}
+if (announceGen.current === startedAnnounce) {
+  announce(
+    person
+      ? \`Suggestion ready for \${activeItem.merchant}. Confidence \${formatConfidence(nextSuggestion.confidence)}. A person should decide.\`
+      : \`Suggestion ready for \${activeItem.merchant}. \${nextSuggestion.category}, confidence \${formatConfidence(nextSuggestion.confidence)}.\`,
+  )
+}`}
 />
 
 <CodeExcerpt
@@ -75,7 +75,8 @@ setAnnouncement(
         ? \`Saved an edited category for \${activeItem.merchant}.\`
         : \`Dismissed the suggestion for \${activeItem.merchant}.\`,
   )
-  setEditing(false)
+  endEdit()
+  queueMicrotask(() => undoRef.current?.focus())
 }`}
 />
 
