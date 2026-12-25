@@ -230,6 +230,16 @@
     align-items: start;
   }
 
+  .form {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .statusLine,
+  .results {
+    grid-column: 2;
+  }
+
   .events {
     grid-column: 1 / -1;
   }

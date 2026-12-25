@@ -1,4 +1,4 @@
-import { EVIDENCE_BY_ID, isEvidenceHref } from '../../data/evidence'
+import { EVIDENCE, EVIDENCE_BY_ID, isEvidenceHref } from '../../data/evidence'
 import { A2UI_EVENT_NAME, MATCH_CATALOG_ID, MATCH_SURFACE_ID } from './config'
 import type { MatchResult } from './types'
 
@@ -59,12 +59,25 @@ function strongestWork(result: MatchResult): Array<{ href: string; title: string
   const counts = new Map<string, { href: string; title: string; answers: string[] }>()
   for (const requirement of result.requirements) {
     if (requirement.conversation) continue
-    for (const skill of requirement.skills ?? []) {
-      if (!skill.shown || !skill.href || !skill.evidenceTitle || !isEvidenceHref(skill.href)) continue
-      const current = counts.get(skill.href) ?? { href: skill.href, title: skill.evidenceTitle, answers: [] }
-      if (!current.answers.includes(requirement.text)) current.answers.push(requirement.text)
-      counts.set(skill.href, current)
+    const shownIds = (requirement.skills ?? []).filter((skill) => skill.shown).map((skill) => skill.id)
+    let best: { href: string; title: string; count: number; openSource: boolean } | null = null
+    for (const item of EVIDENCE) {
+      const count = shownIds.filter((id) => item.shows.includes(id) || (id === 'filter-sort' && item.shows.includes('filter') && item.shows.includes('sort'))).length
+      if (count === 0) continue
+      if (
+        !best ||
+        count > best.count ||
+        (count === best.count && Boolean(item.openSource) && !best.openSource) ||
+        (count === best.count && Boolean(item.openSource) === best.openSource && item.title.localeCompare(best.title) < 0)
+      ) {
+        best = { href: item.href, title: item.title, count, openSource: Boolean(item.openSource) }
+      }
     }
+    if (!best || shownIds.length === 0) continue
+    const key = `${best.href}::${best.title}`
+    const current = counts.get(key) ?? { href: best.href, title: best.title, answers: [] }
+    if (!current.answers.includes(requirement.text)) current.answers.push(requirement.text)
+    counts.set(key, current)
   }
   return [...counts.values()]
     .sort((a, b) => b.answers.length - a.answers.length || a.title.localeCompare(b.title))
@@ -82,7 +95,7 @@ function countLine(result: MatchResult): string {
   const shown = required.filter((item) => item.status === 'backed').length
   const partial = required.filter((item) => item.status === 'partial').length
   const missing = required.filter((item) => item.status === 'missing').length
-  return `${shown} required ${shown === 1 ? 'requirement is' : 'requirements are'} shown, ${partial} partly shown, and ${missing} not shown.`
+  return `${shown} of ${required.length} required ${required.length === 1 ? 'requirement is' : 'requirements are'} shown, ${partial} partly shown, and ${missing} not shown.`
 }
 
 export function buildMatchSurface(result: MatchResult): A2uiMessage[] {

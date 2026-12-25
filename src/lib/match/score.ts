@@ -74,6 +74,7 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
     const relatedItem = shownItem ? null : bestItemForSkill(id, true)
     const item = shownItem ?? relatedItem
     return {
+      id,
       skill: skillLabel(id),
       shown: Boolean(shownItem),
       evidenceTitle: item?.title ?? null,

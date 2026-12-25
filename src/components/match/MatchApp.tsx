@@ -241,7 +241,9 @@ export default function MatchApp() {
         </div>
       </form>
 
-      <LiveStatus>{status}</LiveStatus>
+      <div className={styles.statusLine}>
+        <LiveStatus>{status}</LiveStatus>
+      </div>
       {error && (
         <p className={styles.notice} role='alert'>
           {error}

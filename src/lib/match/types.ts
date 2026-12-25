@@ -9,6 +9,7 @@ export interface ExtractedRequirement {
 }
 
 export interface SkillEvidence {
+  id: string
   skill: string
   shown: boolean
   evidenceTitle: string | null

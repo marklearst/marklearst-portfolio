@@ -256,7 +256,7 @@ export function extractRequirementsDeterministic(text: string): Extraction {
     requirements.length > 0 &&
     skippedSkillLines >= 2 &&
     skippedSkillLines > requirements.length &&
-    text.length > 280
+    text.length >= 240
 
   return {
     isJobDescription: requirements.length > 0,
