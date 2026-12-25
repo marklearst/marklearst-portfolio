@@ -92,7 +92,7 @@
 
 .control {
   padding: 20px 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-4);
   background: var(--color-surface);
 }
 

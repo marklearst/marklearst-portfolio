@@ -1,11 +1,10 @@
 {
-  "total": 859,
+  "total": 811,
   "totals": {
-    "spacing": 523,
-    "font": 131,
+    "spacing": 517,
+    "font": 129,
     "font-size": 41,
     "line-height": 41,
-    "radius": 40,
     "font-weight": 27,
     "breakpoint": 25,
     "letter-spacing": 13,
@@ -20,7 +19,6 @@
       "breakpoint": 1,
       "font": 11,
       "font-weight": 1,
-      "radius": 2,
       "spacing": 34
     },
     "src/components/about/AboutNote.tsx": {
@@ -35,7 +33,6 @@
       "font": 21,
       "font-size": 2,
       "font-weight": 3,
-      "radius": 2,
       "spacing": 64
     },
     "src/components/brand/Wordmark.module.css": {
@@ -61,7 +58,6 @@
     "src/components/content/CodeBlock.module.css": {
       "breakpoint": 1,
       "font": 2,
-      "radius": 2,
       "spacing": 9
     },
     "src/components/content/CodeBlock.tsx": {
@@ -83,13 +79,11 @@
       "font-weight": 7,
       "letter-spacing": 4,
       "line-height": 11,
-      "radius": 6,
       "spacing": 48
     },
     "src/components/evidence/EvidenceGallery.module.css": {
       "breakpoint": 1,
       "font": 12,
-      "radius": 5,
       "spacing": 24
     },
     "src/components/evidence/PrimitreeGuardrailDemo.module.css": {
@@ -99,7 +93,6 @@
       "font-weight": 3,
       "letter-spacing": 3,
       "line-height": 15,
-      "radius": 6,
       "spacing": 86
     },
     "src/components/glucose/GlucoseDemo.module.css": {
@@ -108,7 +101,6 @@
       "font-weight": 4,
       "letter-spacing": 3,
       "line-height": 12,
-      "radius": 9,
       "shadow": 2,
       "spacing": 90
     },
@@ -129,9 +121,6 @@
       "font": 7,
       "spacing": 15
     },
-    "src/components/mdx/ArtifactMdxComponents.tsx": {
-      "radius": 1
-    },
     "src/components/navigation/PrimaryNav.module.css": {
       "breakpoint": 1,
       "font-size": 1,
@@ -147,14 +136,12 @@
       "breakpoint": 1,
       "font": 6,
       "font-weight": 1,
-      "radius": 1,
       "spacing": 17
     },
     "src/components/shell/Footer.module.css": {
       "breakpoint": 1,
       "font": 4,
       "font-size": 2,
-      "radius": 1,
       "spacing": 25
     },
     "src/components/shell/SiteHeader.module.css": {
@@ -163,15 +150,13 @@
     },
     "src/components/ui/DisclosureSummary.module.css": {
       "font": 2,
-      "radius": 1,
       "spacing": 2
     },
     "src/components/work/WorkCatalog.module.css": {
       "breakpoint": 2,
-      "font": 17,
-      "radius": 3,
+      "font": 15,
       "shadow": 1,
-      "spacing": 39
+      "spacing": 33
     },
     "src/mdx-components.tsx": {
       "tailwind-scale": 2,
@@ -182,7 +167,6 @@
       "color": 2,
       "font-weight": 1,
       "line-height": 1,
-      "radius": 1,
       "spacing": 2,
       "tailwind-scale": 1,
       "tailwind-type": 1,

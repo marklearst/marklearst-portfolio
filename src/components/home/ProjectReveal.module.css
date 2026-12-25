@@ -13,7 +13,7 @@
   position: absolute;
   inset: var(--reveal-inset, var(--space-5));
   overflow: clip;
-  border-radius: var(--radius-2);
+  border-radius: var(--reveal-radius, var(--radius-2));
   pointer-events: none;
   container-type: inline-size;
 }
@@ -23,7 +23,7 @@
   inset: 0;
   clip-path: inset(0 0 0 var(--reveal));
   overflow: clip;
-  border-radius: var(--radius-2);
+  border-radius: var(--reveal-radius, var(--radius-2));
 }
 
 .behind[data-covered] { clip-path: none; }

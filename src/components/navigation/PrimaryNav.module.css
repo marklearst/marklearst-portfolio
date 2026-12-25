@@ -69,7 +69,7 @@
   color: var(--color-ink-muted);
   font: var(--font-weight-regular) var(--text-ui)/var(--font-leading-200) var(--font-body);
   text-decoration: none;
-  transition: none;
+  transition: scale var(--duration-feedback) var(--ease-out);
 }
 
 /* Pointer navigation can hand off the surface. Keyboard and history settle immediately. */
@@ -78,7 +78,7 @@
 }
 
 :root[data-route-input='pointer'] .link {
-  transition: color var(--duration-feedback) var(--ease-out);
+  transition: color var(--duration-feedback) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
 }
 
 .link[aria-current='page'] {
@@ -94,6 +94,7 @@
 
 .link:active {
   background: color-mix(in srgb, var(--color-ink-primary) 7%, transparent);
+  scale: .97;
 }
 
 .nav::after {
@@ -164,4 +165,10 @@
   .link, .mask {
     font-size: var(--font-size-50);
   }
+}
+
+:global([data-motion='reduced']) .link:active { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .link:active { scale: none; }
 }

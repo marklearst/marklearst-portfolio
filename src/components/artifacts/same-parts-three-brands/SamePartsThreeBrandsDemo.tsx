@@ -28,6 +28,7 @@ import type { CodeLines } from './highlight'
 import { useSamePartsThreeBrandsBoot } from './SamePartsThreeBrandsBoot'
 import bookingStyles from './BookingScreen.module.css'
 import styles from './SamePartsThreeBrandsDemo.module.css'
+import { IconSwap } from '@/components/ui/IconSwap'
 
 type CodeTab = 'tokens' | 'css'
 
@@ -717,15 +718,8 @@ export default function SamePartsThreeBrandsDemo({
                   : '. One stylesheet for all three brands. No brand selectors.'}
               </p>
               <Button variant='ghost' size='sm' onClick={handleCopyCode}>
-                {copyState === 'copied' ? (
-                  <>
-                    <CheckIcon /> Copied
-                  </>
-                ) : (
-                  <>
-                    <CopyIcon /> Copy
-                  </>
-                )}
+                <IconSwap swapped={copyState === 'copied'} from={<CopyIcon />} to={<CheckIcon />} />
+                {copyState === 'copied' ? 'Copied' : 'Copy'}
               </Button>
             </div>
 

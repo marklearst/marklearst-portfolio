@@ -231,7 +231,7 @@
   margin-block: 32px;
   padding: 16px 24px;
   background: var(--color-surface);
-  border-radius: 12px;
+  border-radius: var(--radius-4);
 }
 
 .outline > p {
@@ -425,7 +425,7 @@
 .page a:focus-visible, .outline > summary:focus-visible {
   outline: 2px solid var(--color-ink-primary);
   outline-offset: 5px;
-  border-radius: 2px;
+  border-radius: var(--radius-1);
 }
 
 @media (hover: hover) and (pointer: fine) {

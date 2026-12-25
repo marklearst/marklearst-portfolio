@@ -1,0 +1,56 @@
+/* Both icons sit in the same grid cell, so the slot never changes size. */
+.swap {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.from,
+.to {
+  grid-area: 1 / 1;
+  display: inline-grid;
+  place-items: center;
+  transition:
+    opacity var(--duration-feedback) var(--ease-out),
+    scale var(--duration-feedback) var(--ease-out),
+    filter var(--duration-feedback) var(--ease-out);
+}
+
+.from {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+
+.to {
+  opacity: 0;
+  scale: .5;
+  filter: blur(4px);
+}
+
+.swap[data-swapped] .from {
+  opacity: 0;
+  scale: .5;
+  filter: blur(4px);
+}
+
+.swap[data-swapped] .to {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+
+/* Reduced motion swaps the icons in place, with no scale or blur. */
+:global([data-motion='reduced']) .from,
+:global([data-motion='reduced']) .to {
+  scale: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .from,
+  :global(:root:not([data-motion])) .to {
+    scale: 1;
+    filter: none;
+  }
+}

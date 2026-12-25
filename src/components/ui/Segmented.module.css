@@ -1,11 +1,11 @@
-/* A frame with the options side by side in it. The option that is on is filled, so its state never rests on color alone. */
+/* A frame with the options side by side in it, built like the nav bar: radius-4 outside, 4px of padding, radius-3 inside. The option that is on wears the nav's 2px accent outline over a raised fill, so its state never rests on color alone. */
 .segmented {
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  padding: calc(var(--space-1) / 2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-2);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-4);
   background: var(--color-canvas);
 }
 
@@ -32,8 +32,9 @@
   pointer-events: none;
   min-height: var(--space-8);
   padding: 0 var(--space-2);
+  border: 2px solid transparent;
   /* The frame's radius less the padding inside it. */
-  border-radius: calc(var(--radius-2) - var(--space-1) / 2);
+  border-radius: var(--radius-3);
   color: var(--color-ink-secondary);
   font: var(--font-weight-medium) var(--text-caption)/var(--font-leading-200) var(--font-body);
   white-space: nowrap;
@@ -41,8 +42,9 @@
 }
 
 .input:checked + .label {
-  background: var(--color-ink-primary);
-  color: var(--color-canvas);
+  border-color: var(--color-accent-primary);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
 }
 
 .input:active + .label {
@@ -58,6 +60,10 @@
   outline-offset: 2px;
 }
 
+.input:focus-visible:checked + .label {
+  border-color: transparent;
+}
+
 @media (hover: hover) and (pointer: fine) {
 
   .input:not(:checked):hover + .label {
@@ -66,6 +72,15 @@
 }
 
 /* A finger needs more than a pointer does. */
+:global([data-motion='reduced']) .input:active + .label { scale: none; }
+
+@media (prefers-reduced-motion: reduce) {
+
+  :global(:root:not([data-motion])) .input:active + .label {
+    scale: none;
+  }
+}
+
 @media (pointer: coarse) {
 
   .label {
