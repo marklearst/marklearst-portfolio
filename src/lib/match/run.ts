@@ -35,6 +35,17 @@ function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: st
     )
   }
   const { scored, score } = scoreExtracted(extraction.requirements)
+  if (extraction.incomplete) {
+    return {
+      outcome: 'matched',
+      mode,
+      modeNote: note ?? (mode === 'ai' ? AI_NOTE : FALLBACK_NOTE),
+      requirements: scored,
+      excluded: extraction.excluded,
+      score: null,
+      message: 'Too little of this posting could be read to score it fairly.',
+    }
+  }
   return {
     outcome: 'matched',
     mode,

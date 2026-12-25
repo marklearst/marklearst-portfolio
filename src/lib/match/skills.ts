@@ -81,5 +81,5 @@ export function extractNamedSkills(text: string): string[] {
 }
 
 export function isPitchText(text: string): boolean {
-  return /\b(our goal|our mission|about us|who we are|we are a|we're a|builds .{0,40} to|what we offer)\b/i.test(text)
+  return /\b(our goal|our mission|about us|who we are|we are a|we're a|builds .{0,40} to|what we offer|the opportunity|what to expect)\b/i.test(text)
 }

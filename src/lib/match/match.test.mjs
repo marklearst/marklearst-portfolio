@@ -308,6 +308,74 @@ test('an invented nurse posting scores near zero', () => {
   assert.ok(result.requirements.filter((item) => !/glucose/i.test(item.text)).every((item) => item.status === 'missing'))
 })
 
+const ALL_CAPS_JOB = `Northline Studio is hiring a Design Engineer.
+
+THE OPPORTUNITY
+We build tools for operations teams. Our goal is calmer handoffs.
+
+CORE RESPONSIBILITIES
+- Build and maintain a React and TypeScript component library
+- Own design tokens and multi-brand theming
+- Document components in Storybook
+
+TECH STACK
+- React, TypeScript, Tailwind CSS
+- Storybook and Vitest
+
+PREFERRED SKILLS AND BACKGROUND
+- Figma Variables wired into code
+- Swift and native iOS development
+
+It's okay not to have all of these.
+
+BENEFITS
+Health coverage and a learning stipend.
+
+WHAT TO EXPECT
+A short intro call, then a portfolio review.
+`
+
+const PARAGRAPH_JOB =
+  'Northline Studio is hiring a Design Engineer. You will build a React and TypeScript component library, own design tokens, meet WCAG 2.2 AA, and document components in Storybook. Tailwind CSS is part of the stack. It\'s okay not to have all of these. We offer health benefits and a learning stipend. Our goal is calmer product handoffs.'
+
+test('all-caps responsibility, stack, and preferred headings are scored', () => {
+  const extracted = extractRequirementsDeterministic(ALL_CAPS_JOB)
+  assert.equal(extracted.isJobDescription, true)
+  assert.ok(extracted.requirements.some((item) => /component library/i.test(item.text) && item.kind === 'required'))
+  assert.ok(extracted.requirements.some((item) => /Tailwind CSS/i.test(item.text) && item.kind === 'required'))
+  assert.ok(extracted.requirements.some((item) => /Figma Variables/i.test(item.text) && item.kind === 'preferred'))
+  assert.ok(extracted.requirements.every((item) => !/okay not to have|health coverage|portfolio review|our goal|operations teams/i.test(item.text)))
+})
+
+test('a one-paragraph posting is split and pitch text stays out', () => {
+  const extracted = extractRequirementsDeterministic(PARAGRAPH_JOB)
+  assert.equal(extracted.isJobDescription, true)
+  assert.ok(extracted.requirements.length >= 2)
+  assert.ok(extracted.requirements.some((item) => /React and TypeScript/i.test(item.text)))
+  assert.ok(extracted.requirements.every((item) => !/okay not to have|health benefits|our goal|is hiring/i.test(item.text)))
+})
+
+test('a readable posting still gets a percentage', () => {
+  const result = runDeterministicMatch(ALL_CAPS_JOB)
+  assert.equal(result.outcome, 'matched')
+  assert.ok(result.score)
+  assert.doesNotMatch(result.message, /too little/i)
+})
+
+test('an unknown heading still keeps the skill lines under it', () => {
+  const extracted = extractRequirementsDeterministic(`Northline Studio design role
+
+DAY TO DAY
+- Build React interfaces
+- Write TypeScript component tests
+
+PERKS
+Free lunch on Thursdays
+`)
+  assert.ok(extracted.requirements.some((item) => /React interfaces/i.test(item.text)))
+  assert.ok(extracted.requirements.every((item) => !/Free lunch/i.test(item.text)))
+})
+
 test('a created surface without components is still loading', () => {
   const surface = applyA2uiMessages([
     { version: '1.0', createSurface: { surfaceId: 'job-match', catalogId: 'https://marklearst.com/catalogs/match/v1/catalog.json' } },

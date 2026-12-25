@@ -36,7 +36,7 @@ export function exclusionReason(text: string): string | null {
 }
 
 const JOB_HINTS =
-  /\b(required|requirements|responsibilities|qualifications|nice to have|preferred|you will|we're looking|we are looking|job description|role|hiring)\b/i
+  /\b(required|requirements|responsibilities|qualifications|nice to have|preferred|you will|we're looking|we are looking|job description|role|hiring|tech stack|core responsibilities)\b/i
 
 export const SKILL_HINTS =
   /\b(react|typescript|javascript|css|html|figma|storybook|wcag|accessibility|design system|tokens?|node|python|swift|kotlin|java|testing|playwright|vitest)\b/i
