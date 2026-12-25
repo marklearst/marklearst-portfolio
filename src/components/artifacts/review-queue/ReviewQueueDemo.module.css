@@ -228,7 +228,8 @@
   white-space: nowrap;
 }
 
-.mobileTools {
+.mobileTools,
+.cellLabel {
   display: none;
 }
 
@@ -264,6 +265,12 @@
   .table td {
     padding: var(--space-1) 0;
     border: 0;
+  }
+
+  .cellLabel {
+    display: block;
+    color: var(--color-ink-muted);
+    font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-body);
   }
 }
 

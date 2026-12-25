@@ -243,6 +243,7 @@ export default function ReviewQueueDemo() {
     setReviewTicket((ticket) => ticket + 1)
     setPhase('loading')
     setStreamed('')
+    editStarted.current = null
     setEditing(false)
     queueMicrotask(() => {
       panelRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -527,12 +528,22 @@ export default function ReviewQueueDemo() {
                       </label>
                     </td>
                     <td>
+                      <span className={styles.cellLabel}>Merchant</span>
                       <span className={styles.merchant}>{item.merchant}</span>
                       <span className={styles.receipt}>{item.receiptLine}</span>
                     </td>
-                    <td>{formatAmount(item.amount)}</td>
-                    <td>{item.submitted}</td>
-                    <td>{decision ? `${statusLabel(rowStatus)} · ${decision.category}` : statusLabel(rowStatus)}</td>
+                    <td>
+                      <span className={styles.cellLabel}>Amount</span>
+                      {formatAmount(item.amount)}
+                    </td>
+                    <td>
+                      <span className={styles.cellLabel}>Submitted</span>
+                      {item.submitted}
+                    </td>
+                    <td>
+                      <span className={styles.cellLabel}>Status</span>
+                      {decision ? `${statusLabel(rowStatus)} · ${decision.category}` : statusLabel(rowStatus)}
+                    </td>
                     <td>
                       <Button
                         size="sm"
