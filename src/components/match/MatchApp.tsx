@@ -74,7 +74,7 @@ export default function MatchApp() {
   const formId = useId()
   const saved = useSyncExternalStore(emptySubscribe, readSavedResult, () => null)
   const [jobText, setJobText] = useState('')
-  const [useAi, setUseAi] = useState(true)
+  const [useAi, setUseAi] = useState(false)
   const [aiAvailable, setAiAvailable] = useState(false)
   const [capabilityReady, setCapabilityReady] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -98,7 +98,7 @@ export default function MatchApp() {
       .then((data: { aiAvailable?: boolean }) => {
         const available = Boolean(data.aiAvailable)
         setAiAvailable(available)
-        if (!available) setUseAi(false)
+        setUseAi(available)
         setCapabilityReady(true)
       })
       .catch(() => {
@@ -212,35 +212,35 @@ export default function MatchApp() {
               .finally(() => setReadingFile(false))
           }}
         />
-        <fieldset className={styles.choice}>
-          <legend>How to read the job</legend>
-          <label>
-            <input
-              type='radio'
-              name={`${formId}-mode`}
-              checked={useAi && aiAvailable}
-              disabled={busy || !aiAvailable}
-              onChange={() => setUseAi(true)}
-            />
-            Use the model
-          </label>
-          <label>
-            <input
-              type='radio'
-              name={`${formId}-mode`}
-              checked={!useAi || !aiAvailable}
-              disabled={busy}
-              onChange={() => setUseAi(false)}
-            />
-            Match without AI
-          </label>
-        </fieldset>
+        {aiAvailable ? (
+          <fieldset className={styles.choice}>
+            <legend>How to read the job</legend>
+            <label>
+              <input
+                type='radio'
+                name={`${formId}-mode`}
+                checked={useAi}
+                disabled={busy}
+                onChange={() => setUseAi(true)}
+              />
+              Use the model
+            </label>
+            <label>
+              <input
+                type='radio'
+                name={`${formId}-mode`}
+                checked={!useAi}
+                disabled={busy}
+                onChange={() => setUseAi(false)}
+              />
+              Match without AI
+            </label>
+          </fieldset>
+        ) : null}
         <p className={styles.copy}>
           {aiAvailable && useAi
             ? 'If you use the model, the job text goes to Vercel AI Gateway and NVIDIA. NVIDIA may keep prompts on this free endpoint. I do not store the text or send it to analytics.'
-            : aiAvailable
-              ? 'This match stays on this site. The job text is not sent to a model, stored, or sent to analytics.'
-              : 'The model is not available here, so this match stays on this site. The job text is not sent to a model, stored, or sent to analytics.'}
+            : 'The text is not sent to a model, stored, or sent to analytics.'}
         </p>
         <div className={styles.actions}>
           <Button type='submit' disabled={busy || readingFile || !capabilityReady || !jobText.trim()}>

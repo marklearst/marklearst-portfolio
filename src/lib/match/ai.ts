@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { MATCH_LIMITS, MATCH_MODEL } from './config'
 import type { ModelExtraction } from './run'
 
+export { aiCredentialsPresent, matchAiEnabled, requestUsesModel } from './ai-flag'
+
 const extractionSchema = z.object({
   isJobDescription: z.boolean(),
   title: z.string().optional(),
@@ -23,10 +25,6 @@ const extractionSchema = z.object({
     )
     .optional(),
 })
-
-export function aiCredentialsPresent(): boolean {
-  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL)
-}
 
 export function createGatewayExtractor(): ModelExtraction {
   return {

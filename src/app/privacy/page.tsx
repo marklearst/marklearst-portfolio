@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import styles from '../../components/privacy/PrivacyPage.module.css'
 import PrivacyBackLink from '@/components/privacy/PrivacyBackLink'
 import Footer from '@/components/shell/Footer'
+import { matchAiEnabled } from '@/lib/match/ai-flag'
 
 export const metadata: Metadata = {
   title: 'Privacy | Mark Learst',
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
     'Privacy details for marklearst.com, including anonymous analytics, the job matcher, and opt-out controls.',
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  await connection()
+  const modelOn = matchAiEnabled()
   return (
     <div className={styles.page}>
       <main>
@@ -48,12 +52,14 @@ export default function PrivacyPage() {
                 your browser. I do not store the job text, and I do not send it
                 to analytics.
               </p>
-              <p>
-                If you choose to use the model, the text is sent to Vercel AI
-                Gateway and then to NVIDIA for the free Nemotron endpoint. NVIDIA
-                may keep prompts and outputs on that free endpoint. You can
-                match without AI, and then the text stays on this site.
-              </p>
+              {modelOn ? (
+                <p>
+                  If you choose to use the model, the text is sent to Vercel AI
+                  Gateway and then to NVIDIA for the free Nemotron endpoint. NVIDIA
+                  may keep prompts and outputs on that free endpoint. You can
+                  match without AI, and then the text stays on this site.
+                </p>
+              ) : null}
               <p>
                 The matcher keeps a short-lived request count in server memory
                 to slow abuse. That count is not the job text.

@@ -1,4 +1,4 @@
-import { aiCredentialsPresent } from '@/lib/match/ai'
+import { matchAiEnabled, requestUsesModel } from '@/lib/match/ai-flag'
 import { MATCH_LIMITS } from '@/lib/match/config'
 import { clientKey, takeRateLimit } from '@/lib/match/rate-limit'
 import { encodeMatchStream, matchEvents } from '@/lib/match/stream'
@@ -10,8 +10,8 @@ export const maxDuration = 30
 
 export async function GET() {
   return Response.json({
-    aiAvailable: aiCredentialsPresent(),
-    model: aiCredentialsPresent() ? 'configured' : null,
+    aiAvailable: matchAiEnabled(),
+    model: matchAiEnabled() ? 'configured' : null,
     maxChars: MATCH_LIMITS.maxChars,
   })
 }
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
   const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
   const jobText = typeof record.jobText === 'string' ? clipJobText(record.jobText) : ''
-  const useAi = record.useAi !== false
+  const useAi = requestUsesModel(record.useAi)
   const issue = jobTextIssue(jobText)
   if (issue === 'empty') {
     return Response.json({ error: 'Paste a job description first.' }, { status: 400 })

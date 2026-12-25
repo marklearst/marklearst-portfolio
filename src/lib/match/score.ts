@@ -192,7 +192,10 @@ export function scoreRequirements(
   const coreMissing = core.filter((requirement) => requirement.status === 'missing').length
   if (core.length > 0 && coreMissing > core.length / 2) {
     const corePossible = core.reduce((sum, requirement) => sum + weightFor(requirement.importance), 0)
-    const coreEarned = core.reduce((sum, requirement) => sum + weightFor(requirement.importance) * STATUS_VALUE[requirement.status], 0)
+    const coreEarned = core.reduce(
+      (sum, requirement) => sum + weightFor(requirement.importance) * (requirement.credit ?? STATUS_VALUE[requirement.status]),
+      0,
+    )
     percent = Math.min(percent, Math.round((coreEarned / corePossible) * 100))
   }
 
@@ -210,7 +213,7 @@ export function scoreRequirements(
     judged: scored.length,
     total: requirements.length,
     explanation:
-      'Core needs weigh 4, standard needs weigh 2, and nice-to-haves weigh 1. Shown counts fully, partly shown counts half, and a gap counts as zero. If most core needs are missing, the main number cannot rise above the core result. Potential adds at most half credit for close skills and never changes the main number.',
+      'Core needs weigh 4, standard needs weigh 2, and nice-to-haves weigh 1. Shown counts fully, a partly shown line counts by the share of named skills shown, and a gap counts as zero. If most core needs are missing, the main number cannot rise above the core result. Potential adds at most half credit for close skills and never changes the main number.',
   }
 }
 

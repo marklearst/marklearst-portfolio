@@ -27,6 +27,10 @@ pnpm dev
 
 Licensed Wotfard and MonoLisa webfont binaries live in `public/fonts/wotfard/` and `public/fonts/monolisa/` and are excluded from Git. Local builds use the originals in place. Vercel builds fetch them from private Blob storage using `BLOB_READ_WRITE_TOKEN`. The build then checks for the original files; it does not convert or subset them. See the README in each directory for the filenames and the one-time upload.
 
+## Job matcher model
+
+The `/match` page reads a posting with a local matcher. The model path stays off unless `MATCH_AI_ENABLED` is exactly `true` and model credentials are present (`AI_GATEWAY_API_KEY`, `VERCEL_OIDC_TOKEN`, or `VERCEL`). Any other value leaves the model off. A request cannot turn the model on while the flag is off.
+
 ## Verification
 
 ```sh

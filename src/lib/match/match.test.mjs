@@ -7,6 +7,8 @@ import { runDeterministicMatch, runMatch } from './run.ts'
 import { SAMPLE_JOB } from './sample.ts'
 import { matchRequirement, scoreExtracted, scoreRequirements } from './score.ts'
 import { extractNamedSkills } from './skills.ts'
+import { matchAiEnabled, requestUsesModel } from './ai-flag.ts'
+import { matchEvents } from './stream.ts'
 import { exclusionReason } from './text.ts'
 
 test('core items weigh more than nice-to-haves', () => {
@@ -898,6 +900,82 @@ test('emoji, generic acronyms, and dense layouts do not create stray gaps', () =
 
   const vue = matchRequirement({ text: 'Vue', kind: 'required' }, 0)
   assert.equal(vue.reason, 'Not on this site yet.')
+})
+
+async function withEnv(values, run) {
+  const keys = ['MATCH_AI_ENABLED', 'AI_GATEWAY_API_KEY', 'VERCEL_OIDC_TOKEN', 'VERCEL']
+  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]))
+  for (const key of keys) delete process.env[key]
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined) delete process.env[key]
+    else process.env[key] = value
+  }
+  try {
+    return await run()
+  } finally {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key]
+      else process.env[key] = previous[key]
+    }
+  }
+}
+
+test('the model is off by default', async () => {
+  await withEnv({}, () => {
+    assert.equal(matchAiEnabled(), false)
+    assert.equal(requestUsesModel(true), false)
+    assert.equal(requestUsesModel(undefined), false)
+  })
+})
+
+test('the model stays off when VERCEL is set', async () => {
+  await withEnv({ VERCEL: '1' }, () => {
+    assert.equal(matchAiEnabled(), false)
+    assert.equal(requestUsesModel(true), false)
+  })
+})
+
+test('a forced model request still uses the local matcher while the flag is off', async () => {
+  await withEnv({ VERCEL: '1', MATCH_AI_ENABLED: 'false' }, async () => {
+    assert.equal(requestUsesModel(true), false)
+    const events = []
+    for await (const event of matchEvents({ jobText: SAMPLE_JOB, useAi: true, threadId: 'match', runId: 'run-off' })) {
+      events.push(event)
+    }
+    const result = events.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(result?.mode, 'fallback')
+    assert.match(result?.modeNote ?? '', /model was not used/i)
+    assert.ok(events.some((event) => event.type === 'TEXT_MESSAGE_CONTENT' && /without the model/i.test(event.delta ?? '')))
+  })
+})
+
+test('the model is on only when the flag is exactly true and credentials exist', async () => {
+  await withEnv({ MATCH_AI_ENABLED: 'true', AI_GATEWAY_API_KEY: 'test-key' }, () => {
+    assert.equal(matchAiEnabled(), true)
+    assert.equal(requestUsesModel(true), true)
+    assert.equal(requestUsesModel(undefined), false)
+    assert.equal(requestUsesModel(false), false)
+  })
+  await withEnv({ MATCH_AI_ENABLED: 'TRUE', AI_GATEWAY_API_KEY: 'test-key' }, () => {
+    assert.equal(matchAiEnabled(), false)
+  })
+  await withEnv({ MATCH_AI_ENABLED: 'true' }, () => {
+    assert.equal(matchAiEnabled(), false)
+  })
+})
+
+test('the score explanation and core cap use the share of named skills shown', () => {
+  const result = runDeterministicMatch(SAMPLE_JOB)
+  assert.match(result.score?.explanation ?? '', /share of named skills shown/)
+  assert.doesNotMatch(result.score?.explanation ?? '', /partly shown counts half/)
+
+  const score = scoreRequirements([
+    { id: '1', text: 'React and Vue', kind: 'required', status: 'partial', reason: '', evidenceId: null, href: null, evidenceTitle: null, importance: 'core', credit: 0.75 },
+    { id: '2', text: 'Swift', kind: 'required', status: 'missing', reason: '', evidenceId: null, href: null, evidenceTitle: null, importance: 'core', credit: 0 },
+    { id: '3', text: 'Kotlin', kind: 'required', status: 'missing', reason: '', evidenceId: null, href: null, evidenceTitle: null, importance: 'core', credit: 0 },
+    { id: '4', text: 'Storybook', kind: 'required', status: 'backed', reason: '', evidenceId: null, href: null, evidenceTitle: null, importance: 'standard', credit: 1 },
+  ])
+  assert.equal(score?.percent, 25)
 })
 
 test('a created surface without components is still loading', () => {

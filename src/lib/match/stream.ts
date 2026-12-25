@@ -2,7 +2,8 @@ import { EventType, type BaseEvent } from '@ag-ui/core'
 import { EventEncoder } from '@ag-ui/encoder'
 import { A2UI_EVENT_NAME } from './config'
 import { buildMatchSurface } from './a2ui'
-import { aiCredentialsPresent, createGatewayExtractor } from './ai'
+import { createGatewayExtractor } from './ai'
+import { requestUsesModel } from './ai-flag'
 import { runMatch } from './run'
 
 export async function* matchEvents(options: {
@@ -28,7 +29,7 @@ export async function* matchEvents(options: {
     delta: 'Reading the job description.',
   }
 
-  const useAi = options.useAi && aiCredentialsPresent()
+  const useAi = requestUsesModel(options.useAi)
   yield { type: EventType.STEP_FINISHED, stepName: 'read-job' }
   yield { type: EventType.STEP_STARTED, stepName: 'match-evidence' }
   yield {
