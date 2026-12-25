@@ -97,3 +97,18 @@ test('every authored multiline code sample keeps its indentation after MDX parsi
   assert.ok(templates >= 15, 'expected the current template code samples')
   assert.ok(fences >= 10, 'expected the current fenced code samples')
 })
+
+test('escaped backticks, escaped interpolations, and nested templates keep their source text', () => {
+  const source = [
+    '<Sample code={`outer',
+    '  \\`quoted\\`',
+    '  \\${notAnInterpolation}',
+    '  ${`inner',
+    '    nested`}',
+    '`} />',
+  ].join('\n')
+  const tree = restored.runSync(restored.parse(source), source)
+  const expression = tree.children[0].attributes[0].value.data.estree.body[0].expression
+  assert.equal(expression.quasis[0].value.cooked, 'outer\n  `quoted`\n  ${notAnInterpolation}\n  ')
+  assert.equal(expression.expressions[0].quasis[0].value.cooked, 'inner\n    nested')
+})
