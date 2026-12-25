@@ -94,7 +94,7 @@ test('every authored multiline code sample keeps its indentation after MDX parsi
     })
   }
 
-  assert.ok(templates >= 15, 'expected the current template code samples')
+  assert.ok(templates >= 7, 'expected the current template code samples')
   assert.ok(fences >= 10, 'expected the current fenced code samples')
 })
 

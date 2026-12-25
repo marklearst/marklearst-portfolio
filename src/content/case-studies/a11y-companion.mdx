@@ -43,56 +43,44 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
 <CaseStudySection title="When sign-off stops matching the design">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      I built and maintain <strong>a11y Companion</strong>, a widget for
-      accessibility review in Figma and FigJam. Version 3.0.0 pairs The A11Y
-      Project Checklist, 64 items in 16 sections, with canvas audits, contrast
-      inspection, reviewer sign-off, and handoff records.
+      a11y Companion is a widget for accessibility review in Figma and FigJam.
+      It helps product designers check their own page, and it helps reviewers
+      sign off sections, while the checklist and the evidence stay on the
+      canvas. I built it and I maintain it.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
-      The first version let teams complete the checklist in the design file.
-      Once a section was signed, though, it couldn't tell anyone that changed
-      items needed another look. In v3.0.0 a named reviewer's signature records
-      item ids, completion state, and checklist revision. If any of that
-      changes, the stamp turns amber and the section is marked for re-review.
+      Version 3.0.0 pairs The A11Y Project Checklist, 64 items in 16 sections,
+      with canvas audits, contrast inspection, reviewer sign-off, and handoff
+      records. The first version let teams complete the checklist in the
+      design file. Once a section was signed, though, it couldn't tell anyone
+      that changed items needed another look.
+    </CaseStudyParagraph>
+
+    <CaseStudyParagraph>
+      In v3.0.0 a named reviewer's signature records item ids, completion
+      state, and checklist revision. If any of that changes, the stamp turns
+      amber and the section is marked for re-review. A sign-off belongs to
+      evidence.
     </CaseStudyParagraph>
 
     <A11yScenarioDemo />
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="Design the decision before the screen">
+<CaseStudySection title="A sign-off belongs to evidence">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      The design work lives in a Figma file that walks through the problem,
-      each decision, and what it costs. Product designers checking their own
-      page come first, and reviewers signing off sections come second. Both
-      lose context when findings end up in meetings, screenshots, or tickets
-      away from the design, so the checklist, the measured findings, the
-      reviewer decisions, and the handoff evidence all stay on the canvas.
+      The central decision was to make missing or outdated evidence impossible
+      to mistake for readiness. A count of signed sections can miss a real
+      change, so the signature fingerprints item ids, completion, and
+      checklist revision. The cost is another review whenever that evidence
+      moves.
     </CaseStudyParagraph>
 
     <EvidenceGallery
       label="a11y Companion design decisions"
       items={[
-        {
-          src: '/images/a11y-design-not-ready.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Still not ready',
-          alt: 'Design slide titled 100% complete. Still not ready. A Canvas Record fixture reads Review required with a 64 of 64 checklist, 15 of 16 current sign-offs, and 1 stale sign-off.',
-          caption: 'A finished checklist with one stale approval still reads Review required on the Canvas Record.',
-          sourceUrl: 'https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=44-35',
-        },
-        {
-          src: '/images/a11y-design-review-at-scale.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Review at scale',
-          alt: 'Design slide titled 366 affected uses should not mean 366 rows, showing 366 affected token uses, 6 representative examples, and 800 token pairs checked, with the chosen approach and its cost.',
-          caption: 'Group repeated findings into causes and keep the full counts. The cost is that the summary is a sample, so the widget says so.',
-          sourceUrl: 'https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=44-116',
-        },
         {
           src: '/images/a11y-design-signoff-evidence.jpg',
           width: 1280,
@@ -102,53 +90,6 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
           caption: 'Same checklist total, different verdict. A sign-off fingerprints item ids, completion, and checklist revision, because a count can miss a real change.',
           sourceUrl: 'https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=44-176',
         },
-      ]}
-    />
-
-    <CaseStudyMutedText>
-      The central decision was to make missing or outdated evidence impossible
-      to mistake for readiness. The rest follow from it:
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Checklist sections collapse and show their own progress, so 64 items stay navigable
-      </li>
-      <li>
-        Every item cites its WCAG criterion, because people trust a cited rule more than a tool's opinion
-      </li>
-      <li>
-        Audits group repeated findings into causes and say what's kept and what's only a sample
-      </li>
-      <li>
-        Light and dark themes with six accent colors change the widget and never the record
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      I also decided what to leave out. One renderer for Figma and React would
-      hide their different host constraints. A cloud dashboard with accounts
-      would pull the evidence away from the design. Unlimited synced audit
-      history adds multiplayer weight and review noise. And a bounded scan of
-      a design can't back up an automated compliance claim, so the widget
-      never makes one.
-    </CaseStudyMutedText>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="Follow a finding back to the layer">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      Version 3.0.0 also adds canvas checks and native Dev Mode annotations,
-      which the first version didn't have. Targets, Text, and Tokens run
-      against the page or the current selection, and each keeps one current
-      result per page. The card shows up to three representative examples,
-      failures first, while the counts cover every affected use in the scan.
-    </CaseStudyMutedText>
-
-    <EvidenceGallery
-      label="a11y Companion product views"
-      items={[
         {
           src: '/images/a11y-audit-browser-demo.jpg',
           width: 1280,
@@ -160,6 +101,58 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
         },
       ]}
     />
+
+    <CaseStudyParagraph>
+      I also decided what to leave out. One renderer for Figma and React would
+      hide their different host constraints. A cloud dashboard with accounts
+      would pull the evidence away from the design. Unlimited synced audit
+      history adds multiplayer weight and review noise. And a bounded scan of
+      a design can't back up an automated compliance claim, so the widget
+      never makes one.
+    </CaseStudyParagraph>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="What the Geist file exposed">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      Early token pairing matched on names containing "text" and "bg". Testing
+      against Vercel's Geist file showed where that fell short, because
+      ramp-named systems use <code>gray/100</code> through <code>gray/1000</code>,
+      so the audit was only checking about twelve pairs.
+    </CaseStudyParagraph>
+
+    <CaseStudyParagraph>
+      Now it infers role from the trailing numeric step. High steps read as
+      ink and pair against low steps and explicit surfaces in the same family,
+      and the pair cap went up to 800.
+    </CaseStudyParagraph>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="Where it stands">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      Today the widget has 450+ users on Figma Community and runs in twenty
+      locales. The product site, the playground, and the source are linked on
+      this page.
+    </CaseStudyParagraph>
+
+    <CaseStudyMutedText>
+      Audit rules, Canvas Record, and the Scenario Lab are on the{' '}
+      <a href="https://marklearst.me/a11y-companion-widget/">product site</a>.
+      The design decisions live in the{' '}
+      <a href="https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=0-1">Figma file</a>.
+    </CaseStudyMutedText>
+
+    <CaseStudyDetails summary="Audits, widget runtime, exports, and release checks">
+    <CaseStudyMutedText>
+      Version 3.0.0 also adds canvas checks and native Dev Mode annotations,
+      which the first version didn't have. Targets, Text, and Tokens run
+      against the page or the current selection, and each keeps one current
+      result per page. The card shows up to three representative examples,
+      failures first, while the counts cover every affected use in the scan.
+    </CaseStudyMutedText>
 
     <CaseStudyMutedList className="space-y-2">
       <li>
@@ -174,101 +167,15 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
       <li>
         Jump on each finding selects and zooms to the offending layer
       </li>
-      <li>
-        Severity always has a glyph and never relies on color alone
-      </li>
     </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      In Watch mode, contrast inspection re-checks whatever layer is selected.
-      A keep-alive bridge picks up selection changes, and shared ownership
-      with last-writer-wins takeover shows the team who's driving.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Thresholds evaluated at full precision before rounding for display
-      </li>
-      <li>
-        A failing pair keeps the measured colors in the specimen while a separate line states the verdict
-      </li>
-      <li>
-        Color vision preview for protanopia, deuteranopia, and tritanopia, labeled as simulation
-      </li>
-      <li>
-        WCAG contrast stays the normative result, and the preview never issues a second grade
-      </li>
-      <li>
-        Pattern, shader, and video fills get an explicit notice so they don't fail silently
-      </li>
-    </CaseStudyMutedList>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="What the Geist file exposed">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      Early token pairing matched on names containing "text" and "bg". Testing
-      against Vercel's Geist file showed where that fell short. Ramp-named
-      systems use <code>gray/100</code> through <code>gray/1000</code>, so the
-      audit was only checking about twelve pairs. Now it infers role from the
-      trailing numeric step. High steps read as ink and pair against low steps
-      and explicit surfaces in the same family, and the pair cap went up to 800.
-    </CaseStudyMutedText>
-
-    <CaseStudySubheading>State has to survive the widget runtime</CaseStudySubheading>
 
     <CaseStudyMutedText>
       The widget runtime clears module memory between interactions, so Watch
-      ownership has to live somewhere that survives the reset. A couple of
-      other runtime quirks needed workarounds too.
+      ownership uses the durable <code>sessionId</code>. Export and clipboard
+      access run through a hidden iframe bridge, since the widget sandbox has
+      neither. Empty spacer AutoLayouts default to 100px tall, so an explicit{' '}
+      <code>height=0</code> keeps them from inflating badge and chip rows.
     </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Watch ownership uses the durable <code>sessionId</code>
-      </li>
-      <li>
-        Export and clipboard access run through a hidden iframe bridge, since the widget sandbox has neither
-      </li>
-      <li>
-        Empty spacer AutoLayouts default to 100px tall, so an explicit <code>height=0</code> keeps them from inflating badge and chip rows
-      </li>
-    </CaseStudyMutedList>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="A review record the team can hand off">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      Native Dev Mode annotations keep findings attached to the affected
-      layers, and Canvas Record gathers review progress and evidence in one
-      Figma frame. Both have to hold up when someone runs the review again.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Annotate writes Dev Mode annotations for the examples shown and says how many findings it left out
-      </li>
-      <li>
-        Read-modify-write preserves existing annotations and stays idempotent on re-run
-      </li>
-      <li>
-        Annotations link the relevant WCAG Understanding page and cite the properties that failed
-      </li>
-      <li>
-        Canvas Record compiles progress, sign-offs, audit summaries, and priority findings into one Figma frame per page
-      </li>
-      <li>
-        Re-running Record refreshes the same widget-owned frame and doesn't create duplicates
-      </li>
-      <li>
-        The record reads Action required, Review required, In progress, or Ready for handoff, and a partial or selection-only scan can't reach Ready
-      </li>
-      <li>
-        The record keeps one canonical palette, whatever theme each reviewer's widget uses
-      </li>
-    </CaseStudyMutedList>
 
     <CaseStudyMutedText>
       Exports come in six formats: Markdown, CSV, JSON, SVG, PDF, and plain
@@ -278,110 +185,15 @@ gradient: from-green-500/20 via-emerald-500/10 to-transparent
       only a representative sample.
     </CaseStudyMutedText>
 
-    <CaseStudyParagraph>
-      Today the widget has 450+ users on Figma Community and runs in twenty
-      locales.
-    </CaseStudyParagraph>
-
-    <CaseStudyDetails summary="Design-system checks and translation">
-    <CaseStudySubheading>Design system checks</CaseStudySubheading>
-
     <CaseStudyMutedText>
-      The lint scripts check the widget's own token architecture, AA contrast,
-      theme drift, and bundle size.
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        Variable architecture and design-system conformance checks
-      </li>
-      <li>
-        Automated AA contrast verification across the token set with shade-step suggestions
-      </li>
-      <li>
-        Theme baseline snapshots that fail on unreviewed drift
-      </li>
-      <li>
-        Bundle size budgets, kept under ceiling by minifying syntax while preserving identifiers
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      Checkboxes meet WCAG 1.4.11 non-text contrast, severity uses glyphs
-      alongside color, and WCAG references render in both themes.
-    </CaseStudyMutedText>
-
-    <CaseStudySubheading>Translation</CaseStudySubheading>
-
-    <CaseStudyMutedText>
-      Twenty locales come out of a pipeline that shields WCAG codes and inline
-      markup from machine translation. Missing keys fall back to English one key
-      at a time. A newly shipped command shows in English while its
-      translations are reviewed, so nobody sees a blank menu item.
+      Nine edge cases drive the widget, the product site's demo, the Canvas
+      Record, the exports, and the release checks. Each scenario validates
+      when its module loads and again in Vitest, and the product site's
+      release gate adds 30 responsive page cases across five widths, from 390
+      to 1440px, in light, dark, and reduced-motion modes. A browser test
+      can't stand in for the real sandbox, multiplayer, and bridge, so Figma
+      host behavior stays a separate manual check.
     </CaseStudyMutedText>
     </CaseStudyDetails>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="One contract, every output">
-  <div className="space-y-6">
-    <CaseStudyMutedText>
-      The widget, the product site's demo, the Canvas Record, the exports, and
-      the release checks all read the same typed accessibility state from one
-      contracts package. Each one renders that state natively. Figma and React
-      keep their own renderers and share only the rules, because the Widget
-      API and the DOM have different primitives.
-    </CaseStudyMutedText>
-
-    <EvidenceGallery
-      label="a11y Companion shared contract"
-      items={[
-        {
-          src: '/images/a11y-design-share-the-rule.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Share the rule',
-          alt: 'Design slide titled Share the rule. Respect the runtime. One readiness contract and nine executable scenarios feed the Figma widget, a hidden bridge for clipboard and downloads, and the product site.',
-          caption: "One readiness contract and nine scenarios feed three runtimes. A browser test can't prove native widget keyboard, sandbox, or multiplayer behavior, so that stays a manual check.",
-          sourceUrl: 'https://www.figma.com/design/mKkWI0jUXCFitDIAiYziVq/a11y-Companion-Figma-Widget?node-id=45-76',
-        },
-        {
-          src: '/images/a11y-scenario-lab.jpg',
-          width: 1280,
-          height: 720,
-          title: 'Scenario Lab',
-          alt: 'a11y Companion Scenario Lab with the 1.20:1 contrast failure scenario selected, showing the widget failing the pair and the Canvas Record reading Action required.',
-          caption: 'Scenario Lab on the product site. Picking an edge case updates the widget, Canvas Record, export, and release check together.',
-          sourceUrl: 'https://marklearst.me/a11y-companion-widget/lab/',
-        },
-      ]}
-    />
-
-    <CaseStudyMutedText>
-      Nine edge cases drive all of it, from a blank selection and a 1.20:1
-      contrast failure to a partial 2,000-node scan, a stale sign-off, and a
-      page that's ready for handoff. Each scenario validates when its module
-      loads and again in Vitest, and the product site's release gate adds:
-    </CaseStudyMutedText>
-
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        30 responsive page cases across five widths, from 390 to 1440px, in light, dark, and reduced-motion modes
-      </li>
-      <li>
-        A title, description, canonical URL, and Open Graph image checked on each of the 7 prerendered routes
-      </li>
-      <li>
-        Gzip budgets for initial JavaScript, product interaction code, and CSS
-      </li>
-      <li>
-        A separate manual check for Figma host behavior, since a browser test can't stand in for the real sandbox, multiplayer, and bridge
-      </li>
-    </CaseStudyMutedList>
-
-    <CaseStudyMutedText>
-      I built the new TanStack Start site alongside the static v3 site and
-      kept v3 as the rollback until the new one matched it.
-    </CaseStudyMutedText>
   </div>
 </CaseStudySection>
