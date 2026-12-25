@@ -93,6 +93,31 @@ export function interruptionLine(
   return `Transition: ${speedPhrase(before.transition)}, then ${speedPhrase(after.transition)} one frame later. Spring: ${speedPhrase(before.spring)}, then ${springAfter}.`
 }
 
+export type TraceSample = { t: number; transition: number; spring: number }
+
+/** One painted frame. A later call with the same time replaces that sample. Time never moves backward. */
+export function recordPaintedFrame(samples: readonly TraceSample[], frame: TraceSample): TraceSample[] {
+  const last = samples.at(-1)
+  if (!last) return [frame]
+  if (frame.t < last.t) return [...samples]
+  if (frame.t === last.t) return [...samples.slice(0, -1), frame]
+  return [...samples, frame]
+}
+
+/**
+ * Stamp an interruption with the last painted frame.
+ * Reuse that sample when it is already recorded, and keep the mark on the same time.
+ */
+export function recordInterruption(
+  samples: readonly TraceSample[],
+  marks: readonly number[],
+  frame: TraceSample,
+): { samples: TraceSample[]; marks: number[] } {
+  const next = recordPaintedFrame(samples, frame)
+  const stamp = next.find((sample) => sample.t === frame.t)?.t ?? next.at(-1)?.t ?? frame.t
+  return { samples: next, marks: [...marks, stamp] }
+}
+
 export function excerptRegion(source: string, name: string): string {
   const start = `excerpt:${name}-start`
   const end = `excerpt:${name}-end`

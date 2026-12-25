@@ -10,6 +10,8 @@ import {
   OPEN,
   interruptionLine,
   pointerVelocity,
+  recordInterruption,
+  recordPaintedFrame,
   releaseTarget,
   resist,
   withLiveSpringValues,
@@ -29,6 +31,57 @@ const RECEIPTS = SAMPLE_ITEMS.slice(0, 4)
 const DETAIL = SAMPLE_ITEMS[0]
 const LINES = DETAIL.receiptLine.split(';').map((line) => line.trim())
 const POLICY = 'Meals over $50 need a receipt line.'
+
+/** Monotone cubic through the recorded points, so the spring turn stays round and never overshoots a sample. */
+function monotonePoints(points: { x: number; y: number }[], steps = 8) {
+  if (points.length === 0) return ''
+  if (points.length === 1) return `${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`
+  const n = points.length
+  const dx = new Array<number>(n - 1)
+  const slope = new Array<number>(n - 1)
+  for (let i = 0; i < n - 1; i += 1) {
+    dx[i] = points[i + 1].x - points[i].x
+    slope[i] = dx[i] === 0 ? 0 : (points[i + 1].y - points[i].y) / dx[i]
+  }
+  const tangent = new Array<number>(n)
+  tangent[0] = slope[0]
+  tangent[n - 1] = slope[n - 2]
+  for (let i = 1; i < n - 1; i += 1) {
+    tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2
+  }
+  for (let i = 0; i < n - 1; i += 1) {
+    if (slope[i] === 0) {
+      tangent[i] = 0
+      tangent[i + 1] = 0
+      continue
+    }
+    const a = tangent[i] / slope[i]
+    const b = tangent[i + 1] / slope[i]
+    const sum = a * a + b * b
+    if (sum > 9) {
+      const scale = 3 / Math.sqrt(sum)
+      tangent[i] = scale * a * slope[i]
+      tangent[i + 1] = scale * b * slope[i]
+    }
+  }
+  const drawn: string[] = []
+  for (let i = 0; i < n - 1; i += 1) {
+    const h = dx[i]
+    for (let step = 0; step < steps; step += 1) {
+      const u = step / steps
+      const u2 = u * u
+      const u3 = u2 * u
+      const y = (2 * u3 - 3 * u2 + 1) * points[i].y
+        + (u3 - 2 * u2 + u) * h * tangent[i]
+        + (-2 * u3 + 3 * u2) * points[i + 1].y
+        + (u3 - u2) * h * tangent[i + 1]
+      drawn.push(`${(points[i].x + u * h).toFixed(1)},${y.toFixed(1)}`)
+    }
+  }
+  const last = points[n - 1]
+  drawn.push(`${last.x.toFixed(1)},${last.y.toFixed(1)}`)
+  return drawn.join(' ')
+}
 
 function reducedMotionActive() {
   return document.documentElement.dataset.motion === 'reduced'
@@ -192,7 +245,18 @@ export default function InterruptibleMotionDemo({
   function markInterruption() {
     const before = speedsNow()
     if (Math.abs(before.transition) < 8 && Math.abs(before.spring) < 8) return
-    marks.current = [...marks.current, performance.now()].slice(-12)
+    const frame = {
+      t: lastY.current.time,
+      transition: progressOf(lastY.current.transition),
+      spring: progressOf(lastY.current.spring),
+    }
+    if (recording.current) {
+      const next = recordInterruption(samples.current, marks.current, frame)
+      samples.current = next.samples
+      marks.current = next.marks.slice(-12)
+    } else {
+      marks.current = [...marks.current, frame.t].slice(-12)
+    }
     pendingReport.current = before
     requestAnimationFrame(() => {
       const start = pendingReport.current
@@ -286,15 +350,17 @@ export default function InterruptibleMotionDemo({
     const span = Math.max(end - start, 1)
     const x = (time: number) => ((time - start) / span) * width
     const y = (value: number) => height - 8 - value * (height - 16)
+    const points = (pick: (sample: Sample) => number) =>
+      samples.current.map((sample) => ({ x: x(sample.t), y: y(pick(sample)) }))
     const line = (pick: (sample: Sample) => number) =>
-      samples.current.map((sample) => `${x(sample.t).toFixed(1)},${y(pick(sample)).toFixed(1)}`).join(' ')
+      points(pick).map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')
     transitionPath.setAttribute('points', line((sample) => sample.transition))
-    springPath.setAttribute('points', line((sample) => sample.spring))
+    springPath.setAttribute('points', monotonePoints(points((sample) => sample.spring)))
     markGroup.replaceChildren(
       ...marks.current.map((time) => {
         const node = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-        node.setAttribute('x1', String(x(time)))
-        node.setAttribute('x2', String(x(time)))
+        node.setAttribute('x1', x(time).toFixed(1))
+        node.setAttribute('x2', x(time).toFixed(1))
         node.setAttribute('y1', '0')
         node.setAttribute('y2', String(height))
         node.setAttribute('class', styles.mark)
@@ -395,11 +461,11 @@ export default function InterruptibleMotionDemo({
       const currentSpring = spring.read().position[0] ?? travel()
       paintProgress(transitionY, currentSpring)
       if (recording.current && (!pausedRef.current || drag.current)) {
-        samples.current = [...samples.current, {
+        samples.current = recordPaintedFrame(samples.current, {
           t: now,
           transition: progressOf(transitionY),
           spring: progressOf(currentSpring),
-        }]
+        })
         if (bothAtRest() && samples.current.length > 2) {
           recording.current = false
           frozenEnd.current = now
@@ -539,11 +605,14 @@ export default function InterruptibleMotionDemo({
       animation.currentTime = Number(animation.currentTime ?? 0) + FRAME_MS
     })
     const now = performance.now()
-    samples.current = [...samples.current, {
+    const transitionY = readTranslateY(transitionRef.current)
+    const currentSpring = springY()
+    samples.current = recordPaintedFrame(samples.current, {
       t: now,
-      transition: progressOf(readTranslateY(transitionRef.current)),
-      spring: progressOf(springY()),
-    }]
+      transition: progressOf(transitionY),
+      spring: progressOf(currentSpring),
+    })
+    lastY.current = { transition: transitionY, spring: currentSpring, time: now }
     recording.current = true
     drawGraph()
   }
@@ -627,7 +696,7 @@ export default function InterruptibleMotionDemo({
               <div className={styles.headerBar} aria-hidden='true'>
                 <span className={styles.grip} />
               </div>
-              <div inert={!open || undefined}>{sheetBody}</div>
+              <div className={styles.sheetBody} inert={!open || undefined}>{sheetBody}</div>
             </div>
           </div>
         </figure>
@@ -661,7 +730,7 @@ export default function InterruptibleMotionDemo({
               >
                 <span className={styles.grip} aria-hidden='true' />
               </button>
-              <div inert={!open || undefined}>{sheetBody}</div>
+              <div className={styles.sheetBody} inert={!open || undefined}>{sheetBody}</div>
             </div>
           </div>
         </figure>
@@ -672,7 +741,7 @@ export default function InterruptibleMotionDemo({
           {open ? 'Close' : 'Open'}
         </Button>
         <Button variant='secondary' onClick={reverseHalfway}>Reverse it halfway</Button>
-        <Button variant='secondary' aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
+        <Button className={styles.pauseToggle} variant='secondary' aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
           {paused ? 'Resume' : 'Pause'}
         </Button>
         <Button variant='secondary' onClick={stepFrame} disabled={!paused}>
