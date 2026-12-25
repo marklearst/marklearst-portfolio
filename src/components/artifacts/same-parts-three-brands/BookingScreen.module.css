@@ -527,10 +527,11 @@
   font-weight: var(--demo-font-label-weight);
 }
 
+/* Phones: the time picker takes the full row so its label stays on one or two lines. */
 /* raw: viewport breakpoints cannot read tokens */
 @media (max-width: 400px) {
   .fieldRow {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--demo-space-field);
   }
 
