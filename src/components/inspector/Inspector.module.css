@@ -987,6 +987,13 @@
   color: currentColor;
 }
 
+/* The ghost hover darkens the label. On the filled control that would put dark text on the accent. */
+@media (hover: hover) and (pointer: fine) {
+  .toggle.toggle[aria-pressed='true']:hover:not(:disabled) {
+    --button-text: var(--component-button-accent-text);
+  }
+}
+
 /* Recovery stays readable in the same mobile target that normally holds the icon. */
 .retryLabel {
   font-size: var(--text-caption);
