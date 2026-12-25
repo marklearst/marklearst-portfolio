@@ -119,6 +119,42 @@
   padding-block: 144px 80px;
 }
 
+.articleTight {
+  padding-block: var(--space-12) var(--space-12);
+}
+
+.articleTight .backLink {
+  margin-bottom: var(--space-3);
+}
+
+.articleTight .title {
+  margin-bottom: var(--space-3);
+}
+
+.articleTight .articleMeta {
+  margin-bottom: var(--space-2);
+}
+
+.articleTight .tags {
+  display: none;
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 720px) {
+  .articleTight {
+    padding-block: var(--space-6) var(--space-12);
+  }
+
+  .articleTight .backLink {
+    display: none;
+  }
+
+  .articleTight .title {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+}
+
 .backLink {
   display: inline-flex;
   align-items: center;

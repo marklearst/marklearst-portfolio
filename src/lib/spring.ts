@@ -1,7 +1,9 @@
 // A spring for values that have to keep their momentum: an outline that is
 // sent to a new element while still travelling to the last one, or a panel let
-// go of mid drag. A CSS transition restarts its curve from rest each time it is
-// retargeted. A spring carries on at the speed it had.
+// go of mid drag. A CSS transition retargeted mid-move snaps to the new curve
+// in one frame. The site ease-out starts at its fastest, so a reverse can jump
+// from a few hundred pixels a second one way to a few thousand the other. A
+// spring slows, runs a little further, turns, and comes back.
 //
 // It is tuned the way a designer would say it: how long it should seem to take
 // and how much it should bounce. The caller reads the first from a motion token,

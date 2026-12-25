@@ -76,7 +76,7 @@ export default async function ArtifactPage({ params }: ArtifactPageProps) {
   return (
     <div className={styles.page}>
       <main>
-        <article className={`${styles.container} ${styles.article}`}>
+        <article className={`${styles.container} ${styles.article}${artifact.slug === 'interruptible-motion' ? ` ${styles.articleTight}` : ''}`}>
           <Link href='/artifacts' className={styles.backLink}><span aria-hidden='true'><ArrowLeftIcon /></span> Back to artifacts</Link>
           <header>
             <div className={styles.articleMeta}><time dateTime={artifact.publishedAt.toISOString()}>{formatDate(artifact.publishedAt)}</time><span>{artifact.readingTime.minutes} min read</span></div>

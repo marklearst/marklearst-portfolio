@@ -15,19 +15,20 @@ import {
   withLiveSpringValues,
 } from '@/lib/interruptible-motion'
 import { durationMs, numberToken } from '@/lib/motion-tokens'
+import { SAMPLE_ITEMS, formatAmount } from '@/lib/review-queue'
 import { createSpring, type Spring } from '@/lib/spring'
 import styles from './InterruptibleMotionDemo.module.css'
 
 type Speed = 'default' | 'slow'
 type Sample = { t: number; transition: number; spring: number }
 
-// raw: how much of the speed history the graph keeps. A reading window, not a motion duration.
-const GRAPH_MS = 900
 // raw: one display frame for Step. Input timing, independent of the motion tokens.
 const FRAME_MS = 1000 / 60
 const TOKEN_NAME = 'semantic.duration.handoff'
-const GRAPH_WIDTH = 320
-const GRAPH_HEIGHT = 96
+const RECEIPTS = SAMPLE_ITEMS.slice(0, 4)
+const DETAIL = SAMPLE_ITEMS[0]
+const LINES = DETAIL.receiptLine.split(';').map((line) => line.trim())
+const POLICY = 'Meals over $50 need a receipt line.'
 
 function reducedMotionActive() {
   return document.documentElement.dataset.motion === 'reduced'
@@ -52,6 +53,11 @@ function readTranslateY(element: HTMLElement | null) {
   return new DOMMatrixReadOnly(value).m42
 }
 
+function spacePx(name: string) {
+  const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
+  return Number.isFinite(value) ? value : 0
+}
+
 export default function InterruptibleMotionDemo({
   springSource,
   releaseSource,
@@ -67,15 +73,21 @@ export default function InterruptibleMotionDemo({
   const [bounce, setBounce] = useState(0.2)
   const [reduced, setReduced] = useState(false)
   const [tokenMs, setTokenMs] = useState(280)
-  const [report, setReport] = useState('Press Open, then press it again before the sheets arrive.')
+  const [caught, setCaught] = useState(false)
+  const [ghosts, setGhosts] = useState<{ transition: number; spring: number } | null>(null)
+  const [report, setReport] = useState('Press Reverse it halfway.')
 
   const transitionRef = useRef<HTMLDivElement>(null)
   const springSheetRef = useRef<HTMLDivElement>(null)
-  const handleRef = useRef<HTMLDivElement>(null)
+  const handleRef = useRef<HTMLButtonElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const transitionStageRef = useRef<HTMLDivElement>(null)
+  const graphRef = useRef<SVGSVGElement>(null)
   const transitionPathRef = useRef<SVGPolylineElement>(null)
   const springPathRef = useRef<SVGPolylineElement>(null)
   const marksRef = useRef<SVGGElement>(null)
+  const transitionLabelRef = useRef<SVGTextElement>(null)
+  const springLabelRef = useRef<SVGTextElement>(null)
 
   const openRef = useRef(false)
   const pausedRef = useRef(false)
@@ -86,7 +98,10 @@ export default function InterruptibleMotionDemo({
   const springRef = useRef<Spring | null>(null)
   const samples = useRef<Sample[]>([])
   const marks = useRef<number[]>([])
+  const recording = useRef(false)
+  const frozenEnd = useRef(0)
   const lastY = useRef({ transition: 0, spring: 0, time: 0 })
+  const history = useRef<{ t: number; transition: number; spring: number }[]>([])
   const drag = useRef<{
     pointer: number
     startY: number
@@ -96,6 +111,12 @@ export default function InterruptibleMotionDemo({
   const pendingRelease = useRef<{ target: number; velocity: number } | null>(null)
   const frame = useRef(0)
   const durationLocked = useRef(false)
+  const bounceLocked = useRef(false)
+  const activeDuration = useRef(280)
+  const activeBounce = useRef(0.2)
+  const reverseTimer = useRef(0)
+  const pendingReport = useRef<{ transition: number; spring: number } | null>(null)
+  const dragged = useRef(false)
 
   useEffect(() => {
     openRef.current = open
@@ -106,54 +127,89 @@ export default function InterruptibleMotionDemo({
   }, [open, paused, duration, bounce, reduced])
 
   function sheetDurationMs() {
-    return reducedRef.current ? 0 : durationRef.current
+    if (reducedRef.current) return 0
+    const value = activeDuration.current
+    return value > 0 && value < 80 ? 80 : value
   }
 
   function bounceNow() {
-    return bounceRef.current
-  }
-
-  function peek() {
-    const root = getComputedStyle(document.documentElement)
-    const large = Number.parseFloat(root.getPropertyValue('--space-12'))
-    const small = Number.parseFloat(root.getPropertyValue('--space-3'))
-    return (Number.isFinite(large) ? large : 0) + (Number.isFinite(small) ? small : 0)
+    return activeBounce.current
   }
 
   function travel() {
+    const sheet = springSheetRef.current
     const stage = stageRef.current
-    if (!stage) return travelRef.current
-    const next = Math.max(stage.clientHeight - peek(), 1)
+    if (!sheet || !stage) return travelRef.current
+    const peek = spacePx('--space-12') * 2 + spacePx('--space-5')
+    const extra = spacePx('--space-12')
+    const next = Math.max(sheet.offsetHeight - peek - extra, 1)
     travelRef.current = next
     return next
+  }
+
+  function progressOf(y: number) {
+    return Math.min(1.15, Math.max(0, 1 - y / travel()))
+  }
+
+  function paintProgress(transitionY: number, springY: number) {
+    const transitionOpen = progressOf(transitionY)
+    const springOpen = progressOf(springY)
+    transitionStageRef.current?.style.setProperty('--sheet-open', String(transitionOpen))
+    stageRef.current?.style.setProperty('--sheet-open', String(springOpen))
+    transitionStageRef.current?.toggleAttribute('data-show-detail', openRef.current && transitionOpen > 0.42)
+    stageRef.current?.toggleAttribute('data-show-detail', (openRef.current || Boolean(drag.current)) && springOpen > 0.42)
   }
 
   function writeSpring(y: number) {
     const sheet = springSheetRef.current
     if (!sheet) return
     sheet.style.transform = `translateY(${y}px)`
+    paintProgress(readTranslateY(transitionRef.current), y)
   }
 
   function springY() {
     return springRef.current?.read().position[0] ?? travel()
   }
 
-  function syncHandle() {
-    const progress = 1 - springY() / travel()
-    const value = Math.round(Math.min(1, Math.max(0, progress)) * 100)
-    handleRef.current?.setAttribute('aria-valuenow', String(value))
-    handleRef.current?.setAttribute('aria-valuetext', `${value} percent open`)
+  function speedsNow() {
+    const previous = history.current.at(-2)
+    const current = history.current.at(-1)
+    if (!previous || !current || current.t <= previous.t) {
+      return { transition: 0, spring: springRef.current?.read().velocity[0] ?? 0 }
+    }
+    const dt = (current.t - previous.t) / 1000
+    return {
+      transition: (current.transition - previous.transition) / dt,
+      spring: springRef.current?.read().velocity[0] ?? (current.spring - previous.spring) / dt,
+    }
+  }
+
+  function beginTrace() {
+    if (recording.current) return
+    samples.current = []
+    marks.current = []
+    frozenEnd.current = 0
+    recording.current = true
+    setGhosts(null)
   }
 
   function markInterruption() {
-    const now = performance.now()
-    const dt = Math.max((now - lastY.current.time) / 1000, 1 / 120)
-    const transitionSpeed = (readTranslateY(transitionRef.current) - lastY.current.transition) / dt
-    const springState = springRef.current?.read()
-    const springSpeed = springState?.velocity[0] ?? (springY() - lastY.current.spring) / dt
-    if (Math.abs(transitionSpeed) < 8 && Math.abs(springSpeed) < 8) return
-    marks.current = [...marks.current, now].slice(-12)
-    setReport(interruptionLine(transitionSpeed, springSpeed))
+    const before = speedsNow()
+    if (Math.abs(before.transition) < 8 && Math.abs(before.spring) < 8) return
+    marks.current = [...marks.current, performance.now()].slice(-12)
+    pendingReport.current = before
+    setGhosts({
+      transition: readTranslateY(transitionRef.current),
+      spring: springY(),
+    })
+    requestAnimationFrame(() => {
+      const start = pendingReport.current
+      if (!start) return
+      requestAnimationFrame(() => {
+        setReport(interruptionLine(start, speedsNow()))
+        pendingReport.current = null
+      })
+    })
   }
 
   function pauseTransition() {
@@ -162,6 +218,14 @@ export default function InterruptibleMotionDemo({
 
   function playTransition() {
     transitionRef.current?.getAnimations().forEach((animation) => animation.play())
+  }
+
+  function lockMotion() {
+    activeDuration.current = durationRef.current
+    activeBounce.current = bounceRef.current
+    if (transitionRef.current) {
+      transitionRef.current.style.setProperty('--sheet-duration', `${reducedRef.current ? 0 : sheetDurationMs()}ms`)
+    }
   }
 
   function mountSpring() {
@@ -179,59 +243,78 @@ export default function InterruptibleMotionDemo({
     // excerpt:release-start
     const end = releaseTarget({ position, velocity })
     const target = end === OPEN ? 0 : travel()
-    springRef.current?.to([target], [-pixelSpeed])
+    springRef.current?.to([target], [pixelSpeed])
     // excerpt:release-end
     return end
   }
 
   function applyOpen(next: boolean, interrupt: boolean) {
     if (interrupt) markInterruption()
+    else beginTrace()
+    lockMotion()
     setOpen(next)
     openRef.current = next
     pendingRelease.current = null
     const target = next ? 0 : travel()
     if (reducedRef.current) {
       springRef.current?.set([target])
-      syncHandle()
       return
     }
     if (pausedRef.current) {
       springRef.current?.stop()
       springRef.current?.to([target])
       springRef.current?.stop()
-      pauseTransition()
+      requestAnimationFrame(() => pauseTransition())
       return
     }
     springRef.current?.to([target])
   }
 
-  function drawGraph(now: number) {
+  function bothAtRest() {
+    const transitionY = readTranslateY(transitionRef.current)
+    const currentSpring = springY()
+    const target = openRef.current ? 0 : travel()
+    const transitionDone = Math.abs(transitionY - target) < 1.5
+    const springDone = Math.abs(currentSpring - target) < 1.5
+      && Math.abs(springRef.current?.read().velocity[0] ?? 0) < 8
+    return transitionDone && springDone && !drag.current
+  }
+
+  function drawGraph() {
+    const svg = graphRef.current
     const transitionPath = transitionPathRef.current
     const springPath = springPathRef.current
     const markGroup = marksRef.current
-    if (!transitionPath || !springPath || !markGroup) return
-    const peak = Math.max(
-      200,
-      ...samples.current.map((sample) => Math.max(Math.abs(sample.transition), Math.abs(sample.spring))),
-    )
-    const x = (time: number) => ((time - (now - GRAPH_MS)) / GRAPH_MS) * GRAPH_WIDTH
-    const y = (value: number) => GRAPH_HEIGHT / 2 - (value / peak) * (GRAPH_HEIGHT / 2 - 6)
+    if (!svg || !transitionPath || !springPath || !markGroup) return
+    const width = Math.max(svg.clientWidth, 1)
+    const height = Math.max(svg.clientHeight, 1)
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
+    const start = samples.current[0]?.t ?? 0
+    const end = frozenEnd.current || samples.current.at(-1)?.t || start + 1
+    const span = Math.max(end - start, 1)
+    const x = (time: number) => ((time - start) / span) * width
+    const y = (value: number) => height - 8 - value * (height - 16)
     const line = (pick: (sample: Sample) => number) =>
       samples.current.map((sample) => `${x(sample.t).toFixed(1)},${y(pick(sample)).toFixed(1)}`).join(' ')
     transitionPath.setAttribute('points', line((sample) => sample.transition))
     springPath.setAttribute('points', line((sample) => sample.spring))
+    const last = samples.current.at(-1)
+    if (last && transitionLabelRef.current && springLabelRef.current) {
+      transitionLabelRef.current.setAttribute('x', String(Math.max(4, x(last.t) - 72)))
+      transitionLabelRef.current.setAttribute('y', String(Math.max(12, y(last.transition) - 6)))
+      springLabelRef.current.setAttribute('x', String(Math.max(4, x(last.t) - 48)))
+      springLabelRef.current.setAttribute('y', String(Math.min(height - 4, y(last.spring) + 14)))
+    }
     markGroup.replaceChildren(
-      ...marks.current
-        .filter((time) => now - time < GRAPH_MS)
-        .map((time) => {
-          const node = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-          node.setAttribute('x1', String(x(time)))
-          node.setAttribute('x2', String(x(time)))
-          node.setAttribute('y1', '0')
-          node.setAttribute('y2', String(GRAPH_HEIGHT))
-          node.setAttribute('class', styles.mark)
-          return node
-        }),
+      ...marks.current.map((time) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+        node.setAttribute('x1', String(x(time)))
+        node.setAttribute('x2', String(x(time)))
+        node.setAttribute('y1', '0')
+        node.setAttribute('y2', String(height))
+        node.setAttribute('class', styles.mark)
+        return node
+      }),
     )
   }
 
@@ -239,23 +322,22 @@ export default function InterruptibleMotionDemo({
     const current = drag.current
     if (!current || current.pointer !== event.pointerId) return
     drag.current = null
+    setCaught(false)
     if (handleRef.current?.hasPointerCapture(event.pointerId)) {
       handleRef.current.releasePointerCapture(event.pointerId)
     }
     const position = 1 - springY() / travel()
     if (cancelled) {
       applyOpen(position >= 0.5, false)
-      syncHandle()
       return
     }
-    const pixelSpeed = pointerVelocity(current.samples)
+    const pixelSpeed = pointerVelocity(current.samples, event.timeStamp)
     const velocity = -pixelSpeed / travel()
     if (pausedRef.current) {
       const end = releaseTarget({ position, velocity })
-      pendingRelease.current = { target: end === OPEN ? 0 : travel(), velocity: -pixelSpeed }
+      pendingRelease.current = { target: end === OPEN ? 0 : travel(), velocity: pixelSpeed }
       setOpen(end === OPEN)
       openRef.current = end === OPEN
-      syncHandle()
       return
     }
     if (reducedRef.current) {
@@ -263,10 +345,10 @@ export default function InterruptibleMotionDemo({
       applyOpen(end === OPEN, false)
       return
     }
+    lockMotion()
     const end = land(position, velocity, pixelSpeed)
     setOpen(end === OPEN)
     openRef.current = end === OPEN
-    syncHandle()
   }
 
   useEffect(() => {
@@ -283,10 +365,15 @@ export default function InterruptibleMotionDemo({
         setDuration(nextReduced ? 0 : shown)
         durationRef.current = nextReduced ? 0 : shown
       }
-      const land = numberToken('--spring-land')
-      if (land) {
-        setBounce(land)
-        bounceRef.current = land
+      if (!bounceLocked.current) {
+        const landValue = numberToken('--spring-land')
+        if (landValue) {
+          setBounce(landValue)
+          bounceRef.current = landValue
+        }
+      }
+      if (nextReduced && !drag.current) {
+        springRef.current?.set([openRef.current ? 0 : travel()])
       }
     }
     sync()
@@ -313,26 +400,30 @@ export default function InterruptibleMotionDemo({
       const next = travel()
       if (previous === next) return
       const current = spring.read().position[0] ?? previous
-      const progress = 1 - current / previous
-      spring.set([(1 - progress) * next])
+      const openAmount = 1 - current / previous
+      spring.set([(1 - openAmount) * next])
     }
     window.addEventListener('resize', onResize)
 
     const tick = (now: number) => {
-      if (pausedRef.current && !drag.current) {
-        frame.current = requestAnimationFrame(tick)
-        return
-      }
       const transitionY = readTranslateY(transitionRef.current)
       const currentSpring = spring.read().position[0] ?? travel()
-      const dt = Math.max((now - lastY.current.time) / 1000, 1 / 240)
-      samples.current = [...samples.current, {
-        t: now,
-        transition: (transitionY - lastY.current.transition) / dt,
-        spring: (spring.read().velocity[0] || (currentSpring - lastY.current.spring) / dt),
-      }].filter((item) => now - item.t < GRAPH_MS)
+      paintProgress(transitionY, currentSpring)
+      if (recording.current && (!pausedRef.current || drag.current)) {
+        samples.current = [...samples.current, {
+          t: now,
+          transition: progressOf(transitionY),
+          spring: progressOf(currentSpring),
+        }]
+        if (bothAtRest() && samples.current.length > 2) {
+          recording.current = false
+          frozenEnd.current = now
+          setGhosts(null)
+        }
+      }
+      history.current = [...history.current, { t: now, transition: transitionY, spring: currentSpring }].slice(-8)
       lastY.current = { transition: transitionY, spring: currentSpring, time: now }
-      drawGraph(now)
+      drawGraph()
       frame.current = requestAnimationFrame(tick)
     }
     frame.current = requestAnimationFrame(tick)
@@ -343,6 +434,7 @@ export default function InterruptibleMotionDemo({
       const raw = current.startPos + (event.clientY - current.startY)
       const y = (1 - resist(1 - raw / travel())) * travel()
       spring.set([y])
+      dragged.current = true
       current.samples.push({ time: event.timeStamp, y: event.clientY })
       if (current.samples.length > 5) current.samples.shift()
     }
@@ -354,6 +446,7 @@ export default function InterruptibleMotionDemo({
     return () => {
       spring.stop()
       cancelAnimationFrame(frame.current)
+      window.clearTimeout(reverseTimer.current)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
@@ -378,6 +471,11 @@ export default function InterruptibleMotionDemo({
   }, [paused])
 
   useEffect(() => {
+    if (!paused) return
+    requestAnimationFrame(() => pauseTransition())
+  }, [open, paused])
+
+  useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || !openRef.current) return
       const sheet = springSheetRef.current
@@ -391,25 +489,63 @@ export default function InterruptibleMotionDemo({
   }, [id])
 
   function toggle() {
-    applyOpen(!openRef.current, samples.current.length > 2)
+    window.clearTimeout(reverseTimer.current)
+    applyOpen(!openRef.current, recording.current || !bothAtRest())
   }
 
-  function reset() {
+  function snapClosed() {
+    window.clearTimeout(reverseTimer.current)
     drag.current = null
     pendingRelease.current = null
-    samples.current = []
-    marks.current = []
-    durationLocked.current = false
     setPaused(false)
     pausedRef.current = false
     setOpen(false)
     openRef.current = false
+    const sheet = transitionRef.current
+    if (sheet) {
+      sheet.style.transition = 'none'
+      sheet.removeAttribute('data-open')
+      void sheet.offsetHeight
+      sheet.style.transition = ''
+    }
+    springRef.current?.set([travel()])
+  }
+
+  function reverseHalfway() {
+    snapClosed()
+    requestAnimationFrame(() => {
+      applyOpen(true, false)
+      const wait = Math.max(reducedRef.current ? 0 : sheetDurationMs() * 0.45, 0)
+      reverseTimer.current = window.setTimeout(() => {
+        applyOpen(false, true)
+      }, wait)
+    })
+  }
+
+  function reset(announce = true) {
+    window.clearTimeout(reverseTimer.current)
+    drag.current = null
+    pendingRelease.current = null
+    samples.current = []
+    marks.current = []
+    recording.current = false
+    frozenEnd.current = 0
+    durationLocked.current = false
+    bounceLocked.current = false
+    setPaused(false)
+    pausedRef.current = false
+    setOpen(false)
+    openRef.current = false
+    setCaught(false)
+    setGhosts(null)
     const next = tokenDuration(speed)
     setDuration(next)
     durationRef.current = next
+    const landValue = numberToken('--spring-land') || 0.2
+    setBounce(landValue)
+    bounceRef.current = landValue
     springRef.current?.set([travel()])
-    handleRef.current?.setAttribute('aria-valuenow', '0')
-    setReport('Press Open, then press it again before the sheets arrive.')
+    if (announce) setReport('Press Reverse it halfway.')
     handleRef.current?.blur()
   }
 
@@ -419,29 +555,37 @@ export default function InterruptibleMotionDemo({
     transitionRef.current?.getAnimations().forEach((animation) => {
       animation.currentTime = Number(animation.currentTime ?? 0) + FRAME_MS
     })
-    syncHandle()
+    const now = performance.now()
+    samples.current = [...samples.current, {
+      t: now,
+      transition: progressOf(readTranslateY(transitionRef.current)),
+      spring: progressOf(springY()),
+    }]
+    recording.current = true
+    drawGraph()
   }
 
-  function onHandleKey(event: KeyboardEvent<HTMLDivElement>) {
-    const current = 1 - springY() / travel()
-    let next = current
-    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') next = Math.min(1, current + 0.1)
-    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') next = Math.max(0, current - 0.1)
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = 1
-    else return
-    event.preventDefault()
-    applyOpen(next >= 0.5, true)
+  function onHandleKey(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowRight' || event.key === 'End') {
+      event.preventDefault()
+      applyOpen(true, recording.current)
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft' || event.key === 'Home') {
+      event.preventDefault()
+      applyOpen(false, recording.current)
+    }
   }
 
-  function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+  function pointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0 || drag.current) return
     const handle = handleRef.current
     if (!handle) return
     event.preventDefault()
     handle.setPointerCapture(event.pointerId)
     springRef.current?.stop()
+    dragged.current = false
+    beginTrace()
     markInterruption()
+    setCaught(true)
     drag.current = {
       pointer: event.pointerId,
       startY: event.clientY,
@@ -450,11 +594,36 @@ export default function InterruptibleMotionDemo({
     }
   }
 
+  const sheetBody = (
+    <>
+      <div className={styles.sheetHead}>
+        <p className={styles.merchant}>{DETAIL.merchant}</p>
+        <p className={styles.amount}>{formatAmount(DETAIL.amount)}</p>
+      </div>
+      <p className={styles.meta}>{DETAIL.submitted}</p>
+      <ul className={styles.lines}>
+        {LINES.map((line) => <li key={line} className={styles.line}>{line}</li>)}
+      </ul>
+      <p className={styles.policy}>{POLICY}</p>
+    </>
+  )
+
+  const receiptList = (
+    <div className={styles.list} aria-hidden='true'>
+      {RECEIPTS.map((item) => (
+        <div key={item.id} className={styles.row}>
+          <span>{item.merchant}</span>
+          <span>{formatAmount(item.amount)}</span>
+        </div>
+      ))}
+    </div>
+  )
+
   return (
     <section className={styles.demo} aria-labelledby={`${id}-title`}>
       <header className={styles.header}>
         <h2 id={`${id}-title`} className={styles.title}>Two sheets, one press</h2>
-        <p className={styles.lede}>Open and close both. Grab the spring sheet while it is still moving.</p>
+        <p className={styles.lede}>Press Reverse it halfway. Then grab the spring sheet while it moves.</p>
       </header>
 
       {reduced && (
@@ -464,45 +633,54 @@ export default function InterruptibleMotionDemo({
       <div className={styles.pair}>
         <figure className={styles.panel}>
           <figcaption className={styles.caption}>CSS transition</figcaption>
-          <div className={styles.stage} data-sheet-stage='transition'>
+          <div className={styles.stage} ref={transitionStageRef} data-sheet-stage='transition'>
+            {receiptList}
+            {ghosts && <div className={styles.ghost} style={{ transform: `translateY(${ghosts.transition}px)` }} />}
             <div
               ref={transitionRef}
               className={styles.transitionSheet}
               data-open={open || undefined}
               style={{ ['--sheet-duration' as string]: `${reduced ? 0 : duration}ms` }}
             >
-              <p className={styles.sheetCopy}>A transition starts its curve again from rest.</p>
+              <div className={styles.headerBar} aria-hidden='true'>
+                <span className={styles.grip} />
+              </div>
+              <div inert={!open || undefined}>{sheetBody}</div>
             </div>
           </div>
         </figure>
 
         <figure className={styles.panel}>
-          <figcaption className={styles.caption}>Spring</figcaption>
+          <figcaption className={styles.caption}>Spring. Grab it while it moves.</figcaption>
           <div className={styles.stage} ref={stageRef} data-sheet-stage='spring'>
+            {receiptList}
+            {ghosts && <div className={styles.ghost} style={{ transform: `translateY(${ghosts.spring}px)` }} />}
             <div
               ref={springSheetRef}
               className={styles.springSheet}
+              data-caught={caught || undefined}
               role='group'
               aria-label='Spring sheet'
             >
-              <div
+              <button
                 ref={handleRef}
-                className={styles.handle}
-                role='slider'
-                tabIndex={open ? 0 : -1}
-                aria-label='Spring sheet position'
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={open ? 100 : 0}
-                aria-valuetext={open ? 'Open' : 'Closed'}
-                aria-orientation='vertical'
+                type='button'
+                className={styles.headerBar}
+                aria-expanded={open}
+                aria-label={open ? 'Close spring sheet' : 'Open spring sheet'}
+                onClick={() => {
+                  if (dragged.current) {
+                    dragged.current = false
+                    return
+                  }
+                  applyOpen(!openRef.current, recording.current)
+                }}
                 onKeyDown={onHandleKey}
                 onPointerDown={pointerDown}
               >
                 <span className={styles.grip} aria-hidden='true' />
-                Grab
-              </div>
-              <p className={styles.sheetCopy} inert={!open || undefined}>The spring keeps the speed it had.</p>
+              </button>
+              <div inert={!open || undefined}>{sheetBody}</div>
             </div>
           </div>
         </figure>
@@ -512,33 +690,31 @@ export default function InterruptibleMotionDemo({
         <Button id={`${id}-toggle`} variant='primary' onClick={toggle}>
           {open ? 'Close' : 'Open'}
         </Button>
+        <Button variant='secondary' onClick={reverseHalfway}>Reverse it halfway</Button>
         <Button variant='secondary' aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
           {paused ? 'Resume' : 'Pause'}
         </Button>
         <Button variant='secondary' onClick={stepFrame} disabled={!paused}>
           Step one frame
         </Button>
-        <Button variant='ghost' onClick={reset}>Reset</Button>
+        <Button variant='ghost' onClick={() => reset()}>Reset</Button>
       </div>
 
       <div className={styles.graphBlock}>
-        <p className={styles.caption} id={`${id}-graph`}>Speed over time</p>
+        <p className={styles.caption} id={`${id}-graph`}>Sheet position over time</p>
         <svg
+          ref={graphRef}
           className={styles.graph}
-          viewBox={`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`}
           role='img'
           aria-labelledby={`${id}-graph`}
           aria-describedby={`${id}-graph-text`}
         >
-          <line className={styles.axis} x1='0' y1='48' x2='320' y2='48' />
           <polyline ref={transitionPathRef} className={styles.transitionLine} fill='none' />
           <polyline ref={springPathRef} className={styles.springLine} fill='none' />
           <g ref={marksRef} />
+          <text ref={transitionLabelRef} className={styles.lineLabel}>Transition</text>
+          <text ref={springLabelRef} className={styles.lineLabel}>Spring</text>
         </svg>
-        <p className={styles.legend}>
-          <span>Transition, dashed</span>
-          <span>Spring, solid</span>
-        </p>
         <LiveStatus>
           <span id={`${id}-graph-text`}>{report}</span>
         </LiveStatus>
@@ -563,6 +739,7 @@ export default function InterruptibleMotionDemo({
         </label>
         <label className={styles.field}>
           <span>Bounce, {bounce.toFixed(2)}</span>
+          <span className={styles.tokenName}>semantic.spring.land</span>
           <Slider
             min={0}
             max={0.4}
@@ -570,6 +747,7 @@ export default function InterruptibleMotionDemo({
             value={bounce}
             aria-valuetext={`${bounce.toFixed(2)} bounce`}
             onValueChange={(value) => {
+              bounceLocked.current = true
               bounceRef.current = value
               setBounce(value)
             }}
