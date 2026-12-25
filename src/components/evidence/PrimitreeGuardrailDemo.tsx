@@ -110,6 +110,9 @@ export function PrimitreeGuardrailDemo({ className = '', compact = false }: Prim
                 {blocked && finding ? (
                   <>
                     <div className={styles.finding}>
+                      <p className={styles.plainReason}>
+                        <code>semantic.action</code> holds a color directly instead of pointing at a base token.
+                      </p>
                       <span>{finding.ruleId}</span>
                       <code>{finding.path.join('.')}</code>
                       <p>{finding.message}</p>
@@ -154,7 +157,7 @@ export function PrimitreeGuardrailDemo({ className = '', compact = false }: Prim
       </details>
 
       <p className={styles.liveStatus} role="status" aria-live="polite" aria-atomic="true">
-        {labels[selectedId]}: {failed ? 'Build stopped. PT1003: semantic.action must use a reference. No generated files were written.' : 'Build passed. Generated CSS preserves the reference to color.cyan.'}
+        {labels[selectedId]}: {failed ? 'Build stopped. semantic.action holds a color directly instead of pointing at a base token. PT1003. No generated files were written.' : 'Build passed. Generated CSS preserves the reference to color.cyan.'}
       </p>
       <footer className={styles.footer}>
         <p>{compact ? 'Two recorded CLI runs; the browser only switches results.' : 'Output recorded from the real CLI. The browser switches between those two results.'}</p>

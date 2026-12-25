@@ -3,7 +3,7 @@ slug: primitree
 title: Primitree
 category: DEVELOPER TOOLS
 categoryColor: cyan
-description: "A token pipeline that checks layer rules in the build. This portfolio's tokens go through it."
+description: "Stops a build when a design token breaks the rules. This portfolio's tokens go through it."
 role: "Creator & Maintainer"
 timeline: "2025 to present"
 technologies:
@@ -34,42 +34,38 @@ impact:
 gradient: from-cyan-500/20 via-emerald-500/10 to-transparent
 ---
 
-<CaseStudySection title="When the next edit breaks a token rule">
+<CaseStudySection title="One pasted color can break a theme">
   <div className="space-y-6">
     <CaseStudyParagraph>
-      A token graph only holds if the next change still obeys it. A meaning
-      token can store a hex, look right on the page, and break the next theme.
-      I built Primitree so the layer rules live in config, and the build fails
-      when a token breaks them.
+      Design tokens are the named colors, sizes and spacing a design and its
+      code share. The names only help if people use them. Paste a hex code
+      where a name belongs, and the page still looks right until the theme
+      changes.
     </CaseStudyParagraph>
 
     <CaseStudyParagraph>
-      This portfolio is one of those builds. The graph below is the site's own
-      tokens, resolved by Primitree. Pick a detail, follow the references from
-      a raw value to a component role, then change the accent hue. Break a
-      rule to see the meaning token lose its link to base.
-    </CaseStudyParagraph>
-    <SiteTokenGraph />
-    <CaseStudyMutedText>
-      The same graph is on <a href="/system">the system page</a>. Inspect in
-      the navigation traces a value on the page itself.
-    </CaseStudyMutedText>
-  </div>
-</CaseStudySection>
-
-<CaseStudySection title="A literal in the meaning layer stops the build">
-  <div className="space-y-6">
-    <CaseStudyParagraph>
-      This demo plays two recorded CLI runs. The config stays the same.
-      Only <code>semantic.action</code> changes. Switch between Literal color
-      and Base reference. A literal fails with PT1003 and writes no files. A
-      reference to <code>color.cyan</code> keeps the alias in the generated CSS.
+      I built Primitree to check those rules when the project builds. Break one
+      and the build stops, tells you which token, and writes no files.
     </CaseStudyParagraph>
     <PrimitreeGuardrailDemo />
     <CaseStudyMutedText>
       I kept aliases as references in the output. The CSS still points
       <code>--semantic-action</code> at <code>--color-cyan</code>, so the chain
       the rule protects stays in the file an app imports.
+    </CaseStudyMutedText>
+  </div>
+</CaseStudySection>
+
+<CaseStudySection title="This site runs on it">
+  <div className="space-y-6">
+    <CaseStudyParagraph>
+      Pick a detail, follow it from raw value to component, change the hue,
+      or break a rule.
+    </CaseStudyParagraph>
+    <SiteTokenGraph />
+    <CaseStudyMutedText>
+      The same graph is on <a href="/system">the system page</a>. Inspect in
+      the navigation traces a value on the page itself.
     </CaseStudyMutedText>
   </div>
 </CaseStudySection>
@@ -167,8 +163,28 @@ gradient: from-cyan-500/20 via-emerald-500/10 to-transparent
     </CaseStudyMutedText>
 
     <CaseStudyMutedText>
-      Package roles, React hooks, and the MCP tools are in the{' '}
-      <a href="https://primitree.com/docs">documentation</a>.
+      Six packages are published on npm. Package roles, React hooks, and the
+      MCP tools are in the <a href="https://primitree.com/docs">documentation</a>.
     </CaseStudyMutedText>
+    <CaseStudyMutedList className="space-y-2">
+      <li>
+        <a href="https://www.npmjs.com/package/primitree"><code>primitree</code></a>: runs the Primitree command-line tool from the unscoped package name
+      </li>
+      <li>
+        <a href="https://www.npmjs.com/package/@primitree/cli"><code>@primitree/cli</code></a>: builds, checks, compares, scaffolds, and exports token projects
+      </li>
+      <li>
+        <a href="https://www.npmjs.com/package/@primitree/core"><code>@primitree/core</code></a>: normalizes, resolves, and compares Figma Variables
+      </li>
+      <li>
+        <a href="https://www.npmjs.com/package/@primitree/dtcg"><code>@primitree/dtcg</code></a>: reads DTCG 2025.10 tokens and writes CSS, Tailwind CSS, and TypeScript
+      </li>
+      <li>
+        <a href="https://www.npmjs.com/package/@primitree/hooks"><code>@primitree/hooks</code></a>: React hooks for built tokens and the Figma Variables REST API
+      </li>
+      <li>
+        <a href="https://www.npmjs.com/package/@primitree/mcp"><code>@primitree/mcp</code></a>: an MCP server that lists, resolves, searches, and compares tokens
+      </li>
+    </CaseStudyMutedList>
   </div>
 </CaseStudySection>
