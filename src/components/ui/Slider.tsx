@@ -24,7 +24,8 @@ export type SliderProps = SliderInputProps & (
  */
 export function Slider({ onValueChange, onChange, className, style, ...props }: SliderProps) {
   return (
-    <span className={className ? `${styles.slider} ${className}` : styles.slider} style={style}>
+    <span data-component='Slider'
+      className={className ? `${styles.slider} ${className}` : styles.slider} style={style}>
       <span className={styles.track} aria-hidden='true' />
       <input
         {...props}

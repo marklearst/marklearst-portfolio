@@ -134,9 +134,16 @@ function expandedType(checker, member, source) {
   return member.type ? member.type.getText(source) : typeText(checker, member)
 }
 
-function buttonContract() {
-  const file = path.join(ROOT, 'src/components/ui/Button.tsx')
-  const program = ts.createProgram([file], {
+const COMPONENT_SPECS = [
+  { name: 'Button', file: 'src/components/ui/Button.tsx', propsName: 'ButtonProps', fnName: 'Button' },
+  { name: 'Segmented', file: 'src/components/ui/Segmented.tsx', propsName: 'SegmentedProps', fnName: 'Segmented' },
+  { name: 'Slider', file: 'src/components/ui/Slider.tsx', propsName: 'SliderInputProps', fnName: 'Slider' },
+  { name: 'ChapterNav', file: 'src/components/navigation/ChapterNav.tsx', propsName: 'ChapterNavProps', fnName: 'ChapterNav' },
+]
+
+function componentContracts() {
+  const files = COMPONENT_SPECS.map((spec) => path.join(ROOT, spec.file))
+  const program = ts.createProgram(files, {
     target: ts.ScriptTarget.ESNext,
     module: ts.ModuleKind.ESNext,
     jsx: ts.JsxEmit.ReactJSX,
@@ -146,54 +153,61 @@ function buttonContract() {
     baseUrl: ROOT,
     paths: { '@/*': ['src/*'] },
   })
-  const source = program.getSourceFile(file)
-  if (!source) throw new Error('Button.tsx is missing.')
   const checker = program.getTypeChecker()
-  let propsInterface
-  let fn
-  const visit = (node) => {
-    if (ts.isInterfaceDeclaration(node) && node.name.text === 'ButtonProps') propsInterface = node
-    if (ts.isFunctionDeclaration(node) && node.name?.text === 'Button') fn = node
-    ts.forEachChild(node, visit)
-  }
-  visit(source)
-  if (!propsInterface || !fn) throw new Error('Button.tsx no longer exports Button and ButtonProps.')
+  const contracts = {}
 
-  const defaults = {}
-  const param = fn.parameters[0]
-  if (param && ts.isObjectBindingPattern(param.name)) {
-    for (const element of param.name.elements) {
-      if (ts.isBindingElement(element) && element.initializer && ts.isIdentifier(element.name)) {
-        defaults[element.name.text] = element.initializer.getText(source)
+  for (const spec of COMPONENT_SPECS) {
+    const full = path.join(ROOT, spec.file)
+    const source = program.getSourceFile(full)
+    if (!source) throw new Error(`${spec.file} is missing.`)
+    let propsInterface
+    let fn
+    const visit = (node) => {
+      if (ts.isInterfaceDeclaration(node) && node.name.text === spec.propsName) propsInterface = node
+      if (ts.isFunctionDeclaration(node) && node.name?.text === spec.fnName) fn = node
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+    if (!propsInterface || !fn) {
+      throw new Error(`${spec.file} no longer exports ${spec.fnName} and ${spec.propsName}.`)
+    }
+
+    const defaults = {}
+    const param = fn.parameters[0]
+    if (param && ts.isObjectBindingPattern(param.name)) {
+      for (const element of param.name.elements) {
+        if (ts.isBindingElement(element) && element.initializer && ts.isIdentifier(element.name)) {
+          defaults[element.name.text] = element.initializer.getText(source)
+        }
       }
     }
-  }
 
-  const own = propsInterface.members.filter(ts.isPropertySignature).map((member) => {
-    const name = member.name.getText(source)
-    return {
-      name,
-      type: expandedType(checker, member, source),
-      optional: Boolean(member.questionToken),
-      default: defaults[name] ?? null,
-      description: jsDoc(member),
-    }
-  })
+    const own = propsInterface.members.filter(ts.isPropertySignature).map((member) => {
+      const name = member.name.getText(source)
+      return {
+        name,
+        type: expandedType(checker, member, source),
+        optional: Boolean(member.questionToken),
+        default: defaults[name] ?? null,
+        description: jsDoc(member),
+      }
+    })
 
-  const start = source.getLineAndCharacterOfPosition(fn.getStart(source)).line + 1
-  return {
-    Button: {
-      file: 'src/components/ui/Button.tsx',
+    const start = source.getLineAndCharacterOfPosition(fn.getStart(source)).line + 1
+    contracts[spec.name] = {
+      file: spec.file,
       line: start,
       description: jsDoc(fn),
       props: own,
-    },
+    }
   }
+
+  return contracts
 }
 
 async function build() {
   const modules = await cssModules()
-  const components = buttonContract()
+  const components = componentContracts()
   return {
     [OUT.modules]: compactModules(modules),
     [OUT.components]: `${JSON.stringify(components, null, 2)}\n`,

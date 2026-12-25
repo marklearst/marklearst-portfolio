@@ -26,5 +26,75 @@
         "description": "Render the child element with the button's styles and behavior, for links that should look like buttons."
       }
     ]
+  },
+  "Segmented": {
+    "file": "src/components/ui/Segmented.tsx",
+    "line": 33,
+    "description": "A few options where exactly one is on. Underneath it is a group of radio\ninputs, so the arrow keys move between options and a form can read it.\nName it with `aria-label` or `aria-labelledby`.\n\n  <Segmented aria-label='Motion' value={motion} onValueChange={setMotion}>\n    <SegmentedOption value='reduced'>Reduced</SegmentedOption>\n    <SegmentedOption value='default'>Default</SegmentedOption>\n  </Segmented>",
+    "props": [
+      {
+        "name": "value",
+        "type": "Value",
+        "optional": false,
+        "default": null,
+        "description": "The chosen option."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: Value) => void",
+        "optional": true,
+        "default": null,
+        "description": null
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "default": null,
+        "description": "Groups the radio inputs. One is made up when this is left out."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "optional": false,
+        "default": null,
+        "description": null
+      }
+    ]
+  },
+  "Slider": {
+    "file": "src/components/ui/Slider.tsx",
+    "line": 25,
+    "description": "One number picked from a range. It is the browser's own range input, so the\narrow, Home, End, and Page keys already work. Name it with a label or\n`aria-label`, and say what a value means with `aria-valuetext`.\n\n`className` and `style` go to the wrapper. Everything else, `ref` included,\ngoes to the input. Paint the track with `--slider-track` and the thumb with\n`--slider-thumb`.",
+    "props": [
+      {
+        "name": "onValueChange",
+        "type": "(value: number) => void",
+        "optional": true,
+        "default": null,
+        "description": "Runs for every step the thumb takes."
+      }
+    ]
+  },
+  "ChapterNav": {
+    "file": "src/components/navigation/ChapterNav.tsx",
+    "line": 28,
+    "description": "Sticky clickable section tracker for case studies and articles.\nDocks smoothly below the global header before scrolling out of view, with a\nscroll-ramped blur backdrop, a spring-driven accent rectangle, and\ninterruptible click-to-jump navigation.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "default": null,
+        "description": "Accessible name for the section navigation landmark."
+      },
+      {
+        "name": "chapters",
+        "type": "{ id: string; label: string }[]",
+        "optional": false,
+        "default": null,
+        "description": "Ordered list of sections with their DOM ids and headings."
+      }
+    ]
   }
 }

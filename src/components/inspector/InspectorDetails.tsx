@@ -158,7 +158,7 @@ function Selection() {
       {properties.map((property, i) => (
         <PropertySection key={property.id} property={property} start={starts[i]} />
       ))}
-      {selection.component === 'Button' && <InspectorComponent element={controller.inspectedElement()} />}
+      <InspectorComponent componentName={selection.component} element={controller.inspectedElement()} defaultOpen={Boolean(selection.component)} />
       <Where keys />
     </div>
   )

@@ -61,7 +61,7 @@
   --sheet-open: 0;
   position: relative;
   min-width: 0;
-  height: calc(var(--space-12) * 7 + var(--space-6));
+  height: calc(var(--space-12) * 8);
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-3);
@@ -379,4 +379,88 @@
   .controls {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.rowStatus {
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-body);
+  white-space: nowrap;
+}
+
+.diffList {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+}
+
+.diffRow {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.diffToken {
+  margin: 0;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-code) / var(--leading-code) var(--font-mono);
+}
+
+.diffChange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-mono);
+}
+
+.diffBefore {
+  text-decoration: line-through;
+}
+
+.diffAfter {
+  color: var(--color-ink-primary);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* raw: breakpoints cannot read custom properties */
+@media (max-width: 720px) {
+  .diffRow:nth-child(n + 3),
+  .checks {
+    display: none;
+  }
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-mono);
+}
+
+.checkResult {
+  color: var(--color-accent-text);
+  font-variant-numeric: tabular-nums;
 }

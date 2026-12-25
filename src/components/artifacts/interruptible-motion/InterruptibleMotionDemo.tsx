@@ -17,7 +17,6 @@ import {
   withLiveSpringValues,
 } from '@/lib/interruptible-motion'
 import { durationMs, numberToken } from '@/lib/motion-tokens'
-import { SAMPLE_ITEMS, formatAmount } from '@/lib/review-queue'
 import { createSpring, type Spring } from '@/lib/spring'
 import styles from './InterruptibleMotionDemo.module.css'
 
@@ -27,10 +26,24 @@ type Sample = { t: number; transition: number; spring: number }
 // raw: one display frame for Step. Input timing, independent of the motion tokens.
 const FRAME_MS = 1000 / 60
 const TOKEN_NAME = 'semantic.duration.handoff'
-const RECEIPTS = SAMPLE_ITEMS.slice(0, 4)
-const DETAIL = SAMPLE_ITEMS[0]
-const LINES = DETAIL.receiptLine.split(';').map((line) => line.trim())
-const POLICY = 'Meals over $50 need a receipt line.'
+const PR_QUEUE = [
+  { id: '#158', title: 'Unify surface & corner tokens', status: 'Ready' },
+  { id: '#159', title: 'Live Selected Work panels', status: 'Ready' },
+  { id: '#160', title: 'AI review queue redesign', status: 'Ready' },
+  { id: '#161', title: 'Sticky case-study tracker', status: 'In review' },
+] as const
+
+const TOKEN_DIFFS = [
+  { token: 'radius.panel', before: '12px', after: 'var(--radius-3)' },
+  { token: 'surface.selected', before: '1px border', after: '2px accent + raised' },
+  { token: 'frame.demo', before: '1px hairline', after: 'raised surface' },
+] as const
+
+const PR_CHECKS = [
+  { name: 'tokens:raw', result: '799 / 799' },
+  { name: 'primitree check', result: '0 errors' },
+  { name: 'pnpm build', result: '24 / 24 routes' },
+] as const
 
 /** Monotone cubic through the recorded points, so the spring turn stays round and never overshoots a sample. */
 function monotonePoints(points: { x: number; y: number }[], steps = 8) {
@@ -649,23 +662,39 @@ export default function InterruptibleMotionDemo({
   const sheetBody = (
     <>
       <div className={styles.sheetHead}>
-        <p className={styles.merchant}>{DETAIL.merchant}</p>
-        <p className={styles.amount}>{formatAmount(DETAIL.amount)}</p>
+        <p className={styles.merchant}>#158 · Surface &amp; corner tokens</p>
+        <span className={styles.statusPill}>Checks passing</span>
       </div>
-      <p className={styles.meta}>{DETAIL.submitted}</p>
-      <ul className={styles.lines}>
-        {LINES.map((line) => <li key={line} className={styles.line}>{line}</li>)}
+      <p className={styles.meta}>40 raw radii tokenized · baseline 859 → 799</p>
+      <dl className={styles.diffList}>
+        {TOKEN_DIFFS.map((diff) => (
+          <div key={diff.token} className={styles.diffRow}>
+            <dt className={styles.diffToken}>{diff.token}</dt>
+            <dd className={styles.diffChange}>
+              <span className={styles.diffBefore}>{diff.before}</span>
+              <span aria-hidden='true'>→</span>
+              <span className={styles.diffAfter}>{diff.after}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <ul className={styles.checks}>
+        {PR_CHECKS.map((check) => (
+          <li key={check.name} className={styles.checkRow}>
+            <span>{check.name}</span>
+            <span className={styles.checkResult}>{check.result}</span>
+          </li>
+        ))}
       </ul>
-      <p className={styles.policy}>{POLICY}</p>
     </>
   )
 
   const receiptList = (
     <div className={styles.list} aria-hidden='true'>
-      {RECEIPTS.map((item) => (
+      {PR_QUEUE.map((item) => (
         <div key={item.id} className={styles.row}>
-          <span>{item.merchant}</span>
-          <span>{formatAmount(item.amount)}</span>
+          <span>{item.id} {item.title}</span>
+          <span className={styles.rowStatus}>{item.status}</span>
         </div>
       ))}
     </div>

@@ -36,7 +36,8 @@ export function Segmented<Value extends string>({ value, onValueChange, name, cl
 
   return (
     <SegmentedGroup value={group}>
-      <div {...props} role='radiogroup' className={className ? `${styles.segmented} ${className}` : styles.segmented}>
+      <div {...props} role='radiogroup'
+      data-component='Segmented' className={className ? `${styles.segmented} ${className}` : styles.segmented}>
         {children}
       </div>
     </SegmentedGroup>

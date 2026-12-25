@@ -62,6 +62,9 @@ function moduleClass(element: Element): { module: string | null; local: string }
 }
 
 function componentOf(element: Element): string | null {
+  const host = element.closest('[data-component]')
+  const explicit = host?.getAttribute('data-component')
+  if (explicit) return explicit
   if (element.hasAttribute('data-variant') && element.hasAttribute('data-size') && element.getAttribute('data-inspect')?.includes('button')) {
     return 'Button'
   }
