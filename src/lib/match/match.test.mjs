@@ -232,8 +232,9 @@ test('a multi-tool line is partial when only some tools are shown', () => {
   assert.match(match.reason, /class-variance-authority/)
   assert.doesNotMatch(match.reason, /backed by class-variance-authority/i)
   assert.ok(!/class-variance-authority/.test(match.evidenceTitle ?? ''))
-  const none = matchRequirement({ text: 'shadcn/ui and class-variance-authority', kind: 'required' }, 0)
-  assert.equal(none.status, 'missing')
+  const mixed = matchRequirement({ text: 'shadcn/ui and class-variance-authority', kind: 'required' }, 0)
+  assert.equal(mixed.status, 'partial')
+  assert.match(mixed.reason, /class-variance-authority/)
 })
 
 test('generic words do not create a match on their own', () => {
@@ -336,6 +337,40 @@ test('a multi-skill Figma line is only partial', () => {
 test('MSW and class-variance-authority are never credited', () => {
   assert.equal(matchRequirement({ text: 'MSW for API mocks', kind: 'required' }, 0).status, 'missing')
   assert.equal(matchRequirement({ text: 'class-variance-authority for variants', kind: 'required' }, 0).status, 'missing')
+})
+
+test('the About frontend line shows GraphQL', () => {
+  const match = matchRequirement({ text: 'GraphQL', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  assert.equal(match.evidenceId, 'about-frontend')
+  assert.equal(match.href, '/about')
+  assert.match(match.reason, /GraphQL/)
+  assert.match(EVIDENCE.find((item) => item.id === 'about-frontend')?.claim ?? '', /GraphQL/)
+})
+
+test('the About frontend line shows Radix UI', () => {
+  const match = matchRequirement({ text: 'Radix UI', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  assert.equal(match.evidenceId, 'about-frontend')
+  assert.equal(match.href, '/about')
+  assert.match(match.reason, /Radix/)
+  assert.match(EVIDENCE.find((item) => item.id === 'about-frontend')?.claim ?? '', /worked with Radix UI/)
+})
+
+test('the About frontend line shows shadcn/ui', () => {
+  const match = matchRequirement({ text: 'shadcn/ui', kind: 'required' }, 0)
+  assert.equal(match.status, 'backed')
+  assert.equal(match.evidenceId, 'about-frontend')
+  assert.equal(match.href, '/about')
+  assert.match(match.reason, /shadcn\/ui/)
+  assert.match(EVIDENCE.find((item) => item.id === 'about-frontend')?.claim ?? '', /worked with Radix UI and shadcn\/ui/)
+})
+
+test('a line naming class-variance-authority stays partial and names the gap', () => {
+  const match = matchRequirement({ text: 'React and class-variance-authority', kind: 'required' }, 0)
+  assert.equal(match.status, 'partial')
+  assert.match(match.reason, /class-variance-authority/)
+  assert.doesNotMatch(EVIDENCE.find((item) => item.id === 'about-frontend')?.claim ?? '', /class-variance-authority|Apollo|MSW/)
 })
 
 test('review-queue work can back table selection, filter, and sort', () => {
@@ -758,7 +793,12 @@ Required
 - GraphQL
 - Kafka
 `)
-  assert.ok((result.score?.percent ?? 100) <= 20)
+  const graphql = result.requirements.find((item) => item.text === 'GraphQL')
+  assert.equal(graphql?.status, 'backed')
+  assert.equal(graphql?.evidenceId, 'about-frontend')
+  assert.equal(graphql?.href, '/about')
+  assert.equal(result.score?.percent, 0)
+  assert.equal(result.score?.potential, 50)
 })
 
 test('a 100 percent result has every concrete need shown', () => {
@@ -780,8 +820,9 @@ test('loosely worded needs are recognized', () => {
   assert.equal(matchRequirement({ text: 'Keep colors, spacing and fonts consistent across products', kind: 'required' }, 0).status, 'backed')
   assert.equal(matchRequirement({ text: 'Make sure everybody can use our screens including people with disabilities', kind: 'required' }, 0).status, 'backed')
   const next = matchRequirement({ text: 'Next / GraphQL', kind: 'required' }, 0)
-  assert.equal(next.status, 'partial')
+  assert.equal(next.status, 'backed')
   assert.match(next.reason, /GraphQL/)
+  assert.equal(next.href, '/about')
   const motion = matchRequirement({ text: 'Motion and animation', kind: 'required' }, 0)
   assert.equal(motion.status, 'backed')
   assert.match(motion.reason, /Terminal navigation|motion/i)

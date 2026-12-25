@@ -31,16 +31,6 @@ export const ADJACENCY = [
     reason: 'The About page lists Testing Library and Vitest, which are close to MSW tests.',
   },
   {
-    skill: 'shadcn',
-    evidenceId: 'hailstorm',
-    reason: 'Hailstorm is an accessible React component library, which is close to shadcn/ui.',
-  },
-  {
-    skill: 'radix',
-    evidenceId: 'about-frontend',
-    reason: 'The About page describes headless component APIs, which are close to Radix.',
-  },
-  {
     skill: 'turborepo',
     evidenceId: 'skydio',
     reason: 'The Skydio page says the widget builds in a pnpm workspace, which is close to Turborepo.',
