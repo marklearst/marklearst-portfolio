@@ -1,0 +1,169 @@
+.section {
+  position: relative;
+  padding: 0 var(--space-10) calc(var(--space-16) * 2);
+  background: var(--color-canvas);
+  color: var(--color-ink-primary);
+}
+
+.container {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.heading h2 {
+  margin: 0;
+  font: var(--font-weight-medium) var(--text-heading)/var(--leading-heading) var(--font-body);
+  letter-spacing: var(--tracking-heading);
+}
+
+.heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--space-10) + var(--space-1));
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-medium) var(--text-ui)/var(--leading-ui) var(--font-body);
+  text-decoration: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Card: radius-5 outside with space-2 of padding, so the preview inside takes radius-3. */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-5);
+  background: var(--color-surface);
+  transition: background-color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
+}
+
+.card:active { scale: .97; }
+
+.preview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  min-height: calc(var(--space-16) * 2 + var(--space-8));
+  padding: var(--space-4);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-raised);
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+
+.body time {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.body h3 {
+  margin: 0;
+  font: var(--font-weight-medium) var(--text-subheading)/var(--leading-subheading) var(--font-body);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title link covers the card, while the live preview stays on top and keeps its own controls. */
+.titleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.titleLink:focus-visible { outline: none; }
+
+.card:has(.titleLink:focus-visible) {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
+.body p {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+  text-wrap: pretty;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.heading > a:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-3);
+}
+
+/* Entrance: a short staggered rise with a touch of blur, only when the section starts below the fold. */
+.grid[data-reveal='waiting'] .card { opacity: 0; }
+
+.grid[data-reveal='in'] .card {
+  animation: card-arrive var(--duration-reveal) var(--ease-out) both;
+  animation-delay: calc(var(--i) * var(--duration-hover) / 2);
+}
+
+@keyframes card-arrive {
+  from { opacity: 0; transform: translateY(var(--space-4)); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heading > a:hover { text-decoration: underline; }
+  .card:hover { background: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-raised)); }
+  .card:hover .titleLink { text-decoration: underline; }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 800px) {
+  .section { padding: 0 var(--space-6) var(--space-16); }
+}
+
+:global([data-motion='reduced']) .card:active { scale: none; }
+:global([data-motion='reduced']) .grid[data-reveal] .card { animation: none; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:not([data-motion])) .card:active { scale: none; }
+  :global(:root:not([data-motion])) .grid[data-reveal] .card { animation: none; opacity: 1; }
+}

@@ -1,0 +1,188 @@
+.fallback { display: block; }
+
+.brands,
+.spring,
+.review {
+  display: grid;
+  gap: var(--space-3);
+  align-content: center;
+  min-width: 0;
+}
+
+/* Brand switch: the same 2px accent selected outline as the nav, in a 4px padded bar. */
+.brandChoices {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-4);
+  background: var(--color-surface);
+}
+
+.brandChoices button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-3);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
+}
+
+.brandChoices button[aria-pressed='true'] {
+  border-color: var(--color-accent-primary);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.brandName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The mini booking card takes the chosen brand's own surface, ink, type, radius, and accent. */
+.brandCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--demo-radius-card);
+  background: var(--demo-surface-card);
+  color: var(--demo-ink-primary);
+  transition: background-color var(--duration-handoff) var(--ease-out), color var(--duration-handoff) var(--ease-out), border-radius var(--duration-handoff) var(--ease-out);
+}
+
+.brandTitle {
+  font-family: var(--demo-font-heading);
+  font-weight: var(--demo-font-heading-weight);
+  letter-spacing: var(--demo-font-heading-tracking);
+  font-size: var(--text-ui);
+  line-height: var(--leading-ui);
+}
+
+.brandMeta {
+  grid-column: 1;
+  color: var(--demo-ink-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.brandAction {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--demo-radius-button);
+  background: var(--demo-accent-fill);
+  color: var(--demo-accent-ink);
+  font-family: var(--demo-font-body);
+  font-weight: var(--demo-font-button-weight);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  white-space: nowrap;
+  transition: background-color var(--duration-handoff) var(--ease-out), border-radius var(--duration-handoff) var(--ease-out);
+}
+
+.rail {
+  position: relative;
+  height: calc(var(--space-10) + var(--space-2));
+  border-radius: var(--radius-4);
+  background: var(--color-surface);
+}
+
+.knob {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: var(--color-on-accent);
+  top: var(--space-1);
+  left: var(--space-1);
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-3);
+  background: var(--color-accent-primary);
+}
+
+.springButton,
+.reviewActions button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-3);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-hover) var(--ease-out), scale var(--duration-feedback) var(--ease-out);
+}
+
+.spring { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.spring .rail { grid-column: 1 / -1; }
+
+.springButton { white-space: nowrap; }
+
+.hint {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+  text-align: right;
+}
+
+.receipt {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: var(--font-weight-medium) var(--text-ui)/var(--leading-ui) var(--font-body);
+}
+
+.amount { font-variant-numeric: tabular-nums; }
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font: var(--font-weight-regular) var(--text-caption)/var(--leading-caption) var(--font-body);
+}
+
+.confidence {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.reviewActions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.brandChoices button:active,
+.springButton:active,
+.reviewActions button:active { scale: .97; }
+
+.brandChoices button:focus-visible,
+.springButton:focus-visible,
+.reviewActions button:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: 2px;
+}
+
+:global([data-motion='reduced']) .brandChoices button:active,
+:global([data-motion='reduced']) .springButton:active,
+:global([data-motion='reduced']) .reviewActions button:active { scale: none; }
+
+:global([data-motion='reduced']) .brandCard,
+:global([data-motion='reduced']) .brandAction { transition: none; }
