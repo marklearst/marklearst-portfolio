@@ -166,7 +166,21 @@
   pointer-events: none;
 }
 
+/*
+ * Every panel shares one grid cell, so an inactive panel left in flow would
+ * stretch the stage to the tallest project and leave a void under shorter ones.
+ * Inactive panels leave the flow and stay clipped to the active panel's box;
+ * they remain in the DOM for the tabs' aria-controls and for swipe.
+ */
+.panel[data-active='false'] {
+  position: absolute;
+  inset: 0 0 auto;
+  max-height: 100%;
+  overflow: hidden;
+}
+
 .panel[data-active='true'] {
+  position: relative;
   visibility: visible;
   pointer-events: auto;
 }

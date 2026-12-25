@@ -32,8 +32,22 @@ export default function SkydioCodeSync({
   useEffect(() => {
     const pre = code.current
     const first = pre?.querySelector<HTMLElement>('[data-marked]')
-    if (!pre || !first || pre.scrollHeight <= pre.clientHeight) return
-    const top = first.offsetTop - pre.clientHeight / 2 + first.offsetHeight / 2
+    if (!pre || pre.scrollHeight <= pre.clientHeight) return
+    // Nothing lit (widget only): return to the top of the excerpt.
+    if (!first) { pre.scrollTo({ top: 0, behavior: 'instant' }); return }
+    // Positions are measured from the pre's own top edge, since offsetTop is relative to the positioned window.
+    const preTop = pre.getBoundingClientRect().top - pre.clientTop + pre.scrollTop
+    const offset = (el: HTMLElement) => el.getBoundingClientRect().top - preTop
+    const marked = pre.querySelectorAll<HTMLElement>('[data-marked]')
+    const last = marked[marked.length - 1]
+    const pad = Number.parseFloat(getComputedStyle(pre).paddingTop) || 0
+    // Land the bottom edge on a line boundary: end just after the last marked line, plus the
+    // bottom padding when that line is the final one. Fall back to the first marked line
+    // when the marked lines are too far apart to fit together.
+    const lastBottom = offset(last) + last.getBoundingClientRect().height
+    const tail = last.nextElementSibling ? 0 : pad
+    let top = lastBottom + tail - pre.clientHeight
+    if (top > offset(first) - pad) top = offset(first) - pad
     pre.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
   }, [peel])
 
