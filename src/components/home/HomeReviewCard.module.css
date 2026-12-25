@@ -12,6 +12,10 @@
   color: var(--color-ink-primary);
 }
 
+.card > * {
+  min-width: 0;
+}
+
 .card:focus {
   outline: none;
 }
@@ -26,7 +30,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  min-width: 0;
   min-height: var(--space-12);
+}
+
+.counter {
+  display: none;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+  white-space: nowrap;
 }
 
 .sample,
@@ -38,7 +51,7 @@
 .reason,
 .reading,
 .progressState,
-.finishedDecision {
+.receiptDecision {
   margin: 0;
   color: var(--color-ink-secondary);
   font: var(--font-weight-regular) var(--text-ui) / var(--leading-ui) var(--font-body);
@@ -61,6 +74,10 @@
   min-height: 0;
 }
 
+.stage > * {
+  min-width: 0;
+}
+
 .receipt {
   display: grid;
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
@@ -74,18 +91,31 @@
   transform-origin: top left;
 }
 
+.receipt > * {
+  min-width: 0;
+}
+
 .receiptHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
   margin: 0;
+  min-width: 0;
+}
+
+.receiptMerchant {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.receiptDecision {
+  color: var(--color-ink-primary);
 }
 
 .receiptMerchant,
 .receiptTotal,
 .needsPerson,
-.finishedTitle,
 .progressMerchant {
   margin: 0;
   color: var(--color-ink-primary);
@@ -146,14 +176,37 @@
   min-width: 0;
 }
 
+.suggestion > *,
+.edit > *,
+.finished > *,
+.finishedItem > * {
+  min-width: 0;
+}
+
+.verdict {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .suggestion,
 .edit {
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   height: 100%;
 }
 
+.suggestion:has(.edit) {
+  align-content: stretch;
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .edit {
   grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  min-height: 100%;
+  height: 100%;
+  align-content: stretch;
+  overflow: hidden;
 }
 
 .reason {
@@ -173,6 +226,10 @@
   color: var(--color-ink-primary);
 }
 
+.needsPerson[data-empty] {
+  visibility: hidden;
+}
+
 .reading {
   color: var(--color-ink-muted);
 }
@@ -184,6 +241,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   align-self: end;
+  min-width: 0;
 }
 
 .editActions,
@@ -214,6 +272,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .progressItem {
@@ -232,18 +291,17 @@
   background: var(--color-surface-raised);
 }
 
-.progressMerchant {
+.progressMerchant,
+.progressState {
   min-width: 0;
-}
-
-.progressShort {
-  display: none;
+  white-space: nowrap;
 }
 
 .field {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-width: 0;
+  min-height: 0;
   color: var(--color-ink-secondary);
   font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
 }
@@ -275,7 +333,7 @@
 .finished {
   min-height: 0;
   height: 100%;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 .finishedList {
@@ -284,8 +342,21 @@
 }
 
 .finishedItem {
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   height: 100%;
+}
+
+/* raw: container queries cannot read tokens */
+@container (max-width: 640px) {
+  .finished .receiptDate,
+  .finished .receiptLines {
+    display: none;
+  }
+
+  .finished .receipt {
+    min-height: 0;
+    padding: var(--space-3);
+  }
 }
 
 .flight {
@@ -310,25 +381,48 @@
   .card {
     height: auto;
     min-height: 0;
-    padding: var(--space-2);
+    padding: 0;
     gap: var(--space-2);
+    grid-template-rows: auto auto;
   }
 
-  .header,
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: calc(var(--space-10) + var(--space-1));
+  }
+
+  .sample {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .counter {
+    display: block;
+  }
+
   .undoSlot {
-    min-height: var(--space-12);
+    min-height: calc(var(--space-10) + var(--space-1));
+  }
+
+  .stage,
+  .finished {
+    /* raw: locks the review and finished phone cards to one height */
+    min-height: 318px;
   }
 
   .stage,
   .finishedList {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+    gap: var(--space-4);
   }
 
   .receipt {
     min-height: 0;
-    padding: var(--space-1) var(--space-2);
-    gap: var(--space-1);
+    padding: var(--space-3);
+    gap: 0;
     grid-template-rows: none;
   }
 
@@ -337,8 +431,7 @@
   }
 
   .receiptDate,
-  .receiptTotal,
-  .progressState {
+  .receiptTotal {
     display: none;
   }
 
@@ -346,24 +439,56 @@
     display: inline;
   }
 
-  .finished .receiptAmount {
-    display: inline;
-  }
-
   .receiptLine,
   .receiptLineMarked,
   .receiptTotal,
-  .usedLabel {
+  .usedLabel,
+  .receiptDecision {
     font-size: var(--text-caption);
     line-height: var(--leading-caption);
   }
 
+  .receiptLines {
+    min-height: 2lh;
+  }
+
   .suggestion,
-  .edit,
-  .finishedItem {
-    gap: var(--space-1);
+  .edit {
+    gap: var(--space-3);
     height: auto;
+    min-height: 0;
     grid-template-rows: none;
+  }
+
+  .field textarea {
+    min-height: calc(var(--space-12) + var(--space-4));
+    height: auto;
+  }
+
+  .suggestion {
+    gap: var(--space-3);
+  }
+
+  .suggestion .actions {
+    margin-top: var(--space-1);
+  }
+
+  .verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+
+  .verdict .category {
+    flex: 0 1 auto;
+  }
+
+  .verdict .confidence {
+    flex: 0 1 auto;
+    margin-left: auto;
+    text-align: right;
   }
 
   .category {
@@ -379,79 +504,80 @@
     line-height: var(--leading-caption);
   }
 
+  .needsPerson[data-empty] {
+    display: block;
+    visibility: hidden;
+  }
+
   .reason {
+    min-height: 2lh;
     text-wrap: pretty;
   }
 
-  .reason {
-    min-height: 0;
+  .reading {
+    min-height: calc(var(--space-16) + var(--space-12));
   }
 
-  .progress {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .progressItem {
-    display: block;
+  .progress,
+  .progressItem,
+  .progressItem * {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    max-width: 1px;
+    height: 1px;
+    margin: 0;
     padding: 0;
-    background: transparent;
-  }
-
-  .progressItem[data-current] {
-    background: transparent;
-    color: var(--color-ink-primary);
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .finished .receipt {
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-3);
+    gap: var(--space-2);
   }
 
+  .finished .receiptDate,
+  .finished .receiptTotal,
   .finished .receiptLines,
   .finished .usedLabel {
     display: none;
   }
 
   .finishedList {
-    gap: var(--space-1);
+    gap: var(--space-3);
   }
 
   .finishedItem {
-    gap: var(--space-1);
+    gap: 0;
+    height: auto;
+    grid-template-rows: none;
   }
 
   .finished {
-    gap: var(--space-2);
+    gap: var(--space-4);
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+}
+
+/* raw: viewport breakpoints cannot read tokens */
+@media (max-width: 380px) {
+  .verdict {
+    min-height: calc(var(--space-12) + var(--space-2));
   }
 
-  .progressMerchant,
-  .progressShort {
-    font-size: var(--text-caption);
-    line-height: var(--leading-caption);
-    white-space: nowrap;
+  .stage,
+  .finished {
+    /* raw: locks the review and finished phone cards to one height */
+    min-height: 344px;
   }
+}
 
-  .progressItem[data-current] .progressShort {
-    color: var(--color-ink-primary);
-  }
-
+/* raw: viewport breakpoints cannot read tokens */
+@media (min-width: 801px) {
   .card {
-    gap: var(--space-1);
-    padding: var(--space-1);
-  }
-
-  .progressFull {
-    display: none;
-  }
-
-  .progressShort {
-    display: inline;
-  }
-
-  .finished .receiptDate,
-  .finished .receiptTotal,
-  .finished .receiptLines {
-    display: none;
+    min-height: max(100%, calc(var(--space-16) * 6 + var(--space-5)));
   }
 }

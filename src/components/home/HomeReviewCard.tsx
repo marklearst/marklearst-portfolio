@@ -10,6 +10,7 @@ import {
   type Suggestion,
 } from '@/lib/review-queue'
 import {
+  HOME_REVIEW_IDS,
   canDecideHomeReview,
   homeReviewDecisionLines,
   homeReviewItem,
@@ -44,13 +45,19 @@ function formatReceiptDate(value: string) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`))
 }
 
+function shortMerchant(merchant: string) {
+  return merchant.split(' ')[0] ?? merchant
+}
+
 function ReceiptSheet({
   item,
   marked,
+  decision,
   receiptRef,
 }: {
   item: SampleItem
   marked: boolean
+  decision?: string
   receiptRef?: Ref<HTMLElement>
 }) {
   const lines = receiptLines(item.receiptLine)
@@ -60,6 +67,7 @@ function ReceiptSheet({
         <span className={styles.receiptMerchant}>{item.merchant}</span>
         <span className={styles.receiptAmount}>{formatAmount(item.amount)}</span>
       </p>
+      {decision && <p className={styles.receiptDecision}>{decision}</p>}
       <p className={styles.receiptDate}>{formatReceiptDate(item.submitted)}</p>
       <ul className={styles.receiptLines}>
         {lines.map((line) => (
@@ -99,10 +107,7 @@ function ProgressRow({
             data-current={current?.id === item.id || undefined}
             data-receipt={item.id}
           >
-            <span className={styles.progressMerchant}>
-              <span className={styles.progressFull}>{item.merchant}</span>
-              <span className={styles.progressShort}>{item.merchant.split(' ')[0]} · {state}</span>
-            </span>
+            <span className={styles.progressMerchant}>{shortMerchant(item.merchant)}</span>
             <span className={styles.progressState}>{state}</span>
           </li>
         )
@@ -125,13 +130,20 @@ function SuggestionSide({
   }
   return (
     <>
-      <p className={styles.category} data-work-swipe-ignore=''>{suggestion.category}</p>
-      <p className={styles.confidence} data-work-swipe-ignore=''>
-        {person ? 'Low confidence' : 'Confidence'} {formatConfidence(suggestion.confidence)}
+      <div className={styles.verdict} data-work-swipe-ignore=''>
+        <p className={styles.category}>{suggestion.category}</p>
+        <p className={styles.confidence}>
+          {person ? 'Low confidence' : 'Confidence'} {formatConfidence(suggestion.confidence)}
+        </p>
+      </div>
+      <p
+        className={styles.needsPerson}
+        data-work-swipe-ignore=''
+        data-empty={person ? undefined : ''}
+        aria-hidden={person ? undefined : true}
+      >
+        {person ? 'A person should decide' : '\u00a0'}
       </p>
-      {person && (
-        <p className={styles.needsPerson} data-work-swipe-ignore=''>A person should decide</p>
-      )}
       <p className={styles.reason} aria-live='off' data-work-swipe-ignore=''>
         {session.phase === 'streaming' ? session.streamed : suggestion.summary}
       </p>
@@ -176,6 +188,11 @@ export default function HomeReviewCard({
     >
       <div className={styles.header}>
         <p className={styles.sample} data-work-swipe-ignore=''>Sample data. Simulated AI.</p>
+        {session.phase !== 'done' && (
+          <p className={styles.counter} data-review-counter='' data-work-swipe-ignore=''>
+            {session.index + 1} of {HOME_REVIEW_IDS.length}
+          </p>
+        )}
         <span className={styles.undoSlot}>
           {canUndo && (
             <Button ref={undoRef} size='sm' variant='ghost' onClick={onUndo}>Undo</Button>
@@ -184,14 +201,14 @@ export default function HomeReviewCard({
       </div>
       {session.phase === 'done' ? (
         <div className={styles.finished} data-work-swipe-ignore=''>
-          <p className={styles.finishedTitle}>What you decided</p>
-          <ul className={styles.finishedList}>
+          <ul className={styles.finishedList} aria-label='What you decided'>
             {homeReviewDecisionLines(session).map(({ item: decidedItem, decision }) => (
               <li key={decidedItem.id} className={styles.finishedItem} data-receipt={decidedItem.id}>
-                <ReceiptSheet item={decidedItem} marked={false} />
-                <p className={styles.finishedDecision}>
-                  {decision ? `${statusLabel(decision.kind)} · ${decision.category}` : 'No decision'}
-                </p>
+                <ReceiptSheet
+                  item={decidedItem}
+                  marked={false}
+                  decision={decision ? `${statusLabel(decision.kind)} · ${decision.category}` : 'No decision'}
+                />
               </li>
             ))}
           </ul>
@@ -230,7 +247,7 @@ export default function HomeReviewCard({
                     <textarea
                       value={session.editNote}
                       onChange={(event) => onEditNote?.(event.currentTarget.value)}
-                      rows={2}
+                      rows={1}
                     />
                   </label>
                   <div className={styles.editActions}>

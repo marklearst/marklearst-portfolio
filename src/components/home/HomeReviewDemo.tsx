@@ -73,6 +73,17 @@ export default function HomeReviewDemo({ active }: { active: boolean }) {
     })
   }
 
+  function visibleFlightTarget(id: string) {
+    const slot = slotRefs.current[id]
+    if (slot && slot.getClientRects().length > 0 && slot.offsetWidth > 2 && slot.offsetHeight > 2) {
+      return slot
+    }
+    const counter = cardRef.current?.querySelector('[data-review-counter]')
+    if (counter instanceof HTMLElement) return counter
+    const receipt = cardRef.current?.querySelector(`[data-receipt="${id}"]`)
+    return receipt instanceof HTMLElement ? receipt : null
+  }
+
   function currentFlightRect() {
     return flight.current?.node.getBoundingClientRect() ?? null
   }
@@ -218,9 +229,8 @@ export default function HomeReviewDemo({ active }: { active: boolean }) {
     setSession(next.session)
     announce(next.announcement)
     queueMicrotask(() => {
-      const slot = slotRefs.current[item.id]
-        ?? cardRef.current?.querySelector(`[data-receipt="${item.id}"]`)
-      if (slot instanceof HTMLElement) fly(snapshot, from, slot.getBoundingClientRect(), true)
+      const slot = visibleFlightTarget(item.id)
+      if (slot) fly(snapshot, from, slot.getBoundingClientRect(), true)
       arrive(receiptRef.current)
       if (next.session.phase === 'done') startAgainRef.current?.focus()
       else cardRef.current?.focus()
@@ -231,8 +241,8 @@ export default function HomeReviewDemo({ active }: { active: boolean }) {
     const previous = session.undoStack.at(-1)
     const item = previous ? homeReviewItem({ ...session, index: previous.index, phase: previous.phase === 'done' ? 'ready' : previous.phase }) : null
     const interrupted = stopFlight()
-    const slot = item ? slotRefs.current[item.id] ?? cardRef.current?.querySelector(`[data-receipt="${item.id}"]`) : null
-    const from = interrupted ?? (slot instanceof HTMLElement ? slot.getBoundingClientRect() : undefined)
+    const slot = item ? visibleFlightTarget(item.id) : null
+    const from = interrupted ?? (slot ? slot.getBoundingClientRect() : undefined)
     const next = undoHomeReview(session)
     if (!next.announcement) return
     request.current += 1

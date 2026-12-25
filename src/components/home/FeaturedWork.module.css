@@ -216,7 +216,7 @@
   display: grid;
   width: 100%;
   min-width: 0;
-  /* Match the screenshot previews, then grow if Edit needs more room. */
+  /* Match the screenshot previews. */
   min-height: calc(100cqw * 9 / 16);
 }
 
@@ -327,7 +327,7 @@
   .projectTitle { font-size: var(--text-body); line-height: var(--leading-body); }
   .projectDiscipline { display: none; }
   .imageLink { padding: var(--space-3); }
-  .livePreview { padding: var(--space-1); }
+  .livePreview { padding: var(--space-3); }
   .revealHost { --reveal-inset: var(--space-3); }
   .imageAction { bottom: var(--space-5); right: var(--space-5); }
   .projectFoot { gap: var(--space-2); }
