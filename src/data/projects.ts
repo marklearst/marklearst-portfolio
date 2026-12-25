@@ -45,7 +45,7 @@ export const PROJECTS: ProjectMeta[] = [
     summary:
       "One React design system for GM's four brands: Chevrolet, Buick, GMC, and Cadillac. 60% of components are shared, and each brand keeps its look through token themes.",
     description:
-      "Led the architecture and build of GM's first React design system, shared by Chevrolet, Buick, GMC, and Cadillac. Each brand's look lives in its token theme, and WCAG 2.1 AA was the accessibility target.",
+      "Led the architecture and build of GM's cross-brand React design system, shared by Chevrolet, Buick, GMC, and Cadillac. Each brand's look lives in its token theme, and WCAG 2.1 AA was the accessibility target.",
     role: 'Senior Design Technologist and Design Systems Lead, author of the Design Token Governance Document',
     timeline: 'Jun 2021 to Sep 2024 (3+ years)',
     publishedAt: '2024-09-01',

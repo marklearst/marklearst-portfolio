@@ -1,13 +1,13 @@
 {
-  "total": 912,
+  "total": 881,
   "totals": {
-    "spacing": 557,
-    "font": 134,
-    "font-size": 48,
-    "radius": 45,
-    "line-height": 44,
+    "spacing": 543,
+    "font": 131,
+    "radius": 42,
+    "font-size": 41,
+    "line-height": 41,
     "font-weight": 27,
-    "breakpoint": 26,
+    "breakpoint": 25,
     "letter-spacing": 13,
     "tailwind-scale": 6,
     "shadow": 5,
@@ -86,14 +86,6 @@
       "line-height": 11,
       "radius": 6,
       "spacing": 48
-    },
-    "src/components/evidence/AuroraArchitecture.module.css": {
-      "breakpoint": 1,
-      "font": 3,
-      "font-size": 7,
-      "line-height": 3,
-      "radius": 3,
-      "spacing": 14
     },
     "src/components/evidence/EvidenceGallery.module.css": {
       "breakpoint": 1,

@@ -6,7 +6,6 @@ import GlucoseDemo from '@/components/glucose/GlucoseSample'
 import EvidenceGallery from '@/components/evidence/EvidenceGallery'
 import { A11yScenarioDemo } from '@/components/evidence/A11yScenarioDemo'
 import { PrimitreeGuardrailDemo } from '@/components/evidence/PrimitreeGuardrailDemo'
-import AuroraArchitecture from '@/components/evidence/AuroraArchitecture'
 import CaseStudyDetails from '@/components/case-study/CaseStudyDetails'
 import { CaseStudySection } from '@/components/case-study/CaseStudySection'
 import {
@@ -30,7 +29,6 @@ export const caseStudyMdxComponents = {
   EvidenceGallery,
   A11yScenarioDemo,
   PrimitreeGuardrailDemo,
-  AuroraArchitecture,
   Image,
   h3: CaseStudySubheading,
   ul: (props: ComponentPropsWithoutRef<'ul'>) => (

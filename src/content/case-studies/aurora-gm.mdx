@@ -3,7 +3,7 @@ slug: aurora-gm
 title: Aurora Design System
 category: DESIGN SYSTEMS
 categoryColor: purple
-description: "Led the architecture and build of GM's first React design system, shared by Chevrolet, Buick, GMC, and Cadillac. Each brand's look lives in its token theme, and WCAG 2.1 AA was the accessibility target."
+description: "Led the architecture and build of GM's cross-brand React design system, shared by Chevrolet, Buick, GMC, and Cadillac. Each brand's look lives in its token theme, and WCAG 2.1 AA was the accessibility target."
 role: 'Senior Design Technologist and Design Systems Lead, author of the Design Token Governance Document'
 timeline: 'Jun 2021 to Sep 2024 (3+ years)'
 technologies:
@@ -33,7 +33,7 @@ gradient: from-purple-500/20 via-pink-500/10 to-transparent
 <CaseStudySection title='Shared components for four GM brands'>
   <div className='space-y-6'>
     <CaseStudyParagraph>
-      <strong>Aurora</strong> is GM's first React design system, shared by
+      <strong>Aurora</strong> is GM's cross-brand React design system, shared by
       Chevrolet, Buick, GMC, and Cadillac. I led the architecture and build
       across React and React Native, and I wrote the Design Token Governance
       Document.
@@ -45,7 +45,6 @@ gradient: from-purple-500/20 via-pink-500/10 to-transparent
       behavior specific to that brand. You can browse the Aurora docs on zeroheight
       from the link on this page.
     </CaseStudyParagraph>
-    <AuroraArchitecture />
   </div>
 </CaseStudySection>
 
@@ -71,15 +70,12 @@ gradient: from-purple-500/20 via-pink-500/10 to-transparent
       manual Figma-to-code handoffs for all four brands. My governance document
       sets the naming, modes, and approval rules for changing a token. Tokens
       are layered (primitive -> semantic -> component), and the brand themes
-      are built on that structure. The tokens started in Tokens Studio, and I
-      later migrated them to native Figma Variables on Figma Enterprise.
+      are built on that structure.
     </CaseStudyMutedText>
 
     <CaseStudySubheading>Accessibility in component review</CaseStudySubheading>
     <CaseStudyMutedText>
-      The target was WCAG 2.1 AA, written into the design-to-code workflow,
-      and I closed 80+ accessibility defects along the way. Component reviews
-      covered:
+      The target was WCAG 2.1 AA. Component reviews covered:
     </CaseStudyMutedText>
     <CaseStudyMutedList className="space-y-2">
       <li>
@@ -108,35 +104,12 @@ gradient: from-purple-500/20 via-pink-500/10 to-transparent
   </div>
 </CaseStudySection>
 
-<CaseStudySection title="The governance behind a token change">
-  <div className="space-y-6">
-    <CaseStudyParagraph>
-      Aurora's <a href="https://zeroheight.com/8ee82a8f9/p/12a682-wip---aurora-design-tokens-governance" target="_blank" rel="noopener noreferrer">token governance guide</a>
-      is public on zeroheight, still marked WIP. Three of its pages cover how a
-      token change gets named and approved.
-    </CaseStudyParagraph>
-    <CaseStudyMutedList className="space-y-2">
-      <li>
-        <a href="https://zeroheight.com/8ee82a8f9/p/33aeb8-naming-convention" target="_blank" rel="noopener noreferrer">Naming convention.</a> A token's name spells out its namespace, category, property, variant, scale, and state, so you can read its role from the name.
-      </li>
-      <li>
-        <a href="https://zeroheight.com/8ee82a8f9/p/99609f-design-token-contract" target="_blank" rel="noopener noreferrer">Design token contract.</a> Design and development both approve a naming change before anyone implements it.
-      </li>
-      <li>
-        <a href="https://zeroheight.com/8ee82a8f9/p/86e293-token-review-and-approval" target="_blank" rel="noopener noreferrer">Review and approval.</a> A proposal includes the value, scope, inheritance, and usage examples. Once approved, the change goes into the central repository and gets recorded.
-      </li>
-    </CaseStudyMutedList>
-  </div>
-</CaseStudySection>
-
 <CaseStudySection title="Helping four teams adopt one system">
   <div className="space-y-6">
     <CaseStudyParagraph>
       I trained 50+ engineers and designers to build with Aurora through
       workshops, docs, and office hours. Onboarding time fell about 40%, and I
       helped increase release velocity across web and native platforms by 30%.
-      Aurora, its token governance, its Storybook, and the accessibility
-      standards in its docs are still in use at GM in 2026.
     </CaseStudyParagraph>
   </div>
 </CaseStudySection>
