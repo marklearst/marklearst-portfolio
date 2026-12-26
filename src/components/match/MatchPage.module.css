@@ -49,6 +49,12 @@
   min-width: 0;
 }
 
+.form,
+.results,
+.events {
+  contain: layout style;
+}
+
 .choice {
   display: grid;
   gap: var(--space-3);

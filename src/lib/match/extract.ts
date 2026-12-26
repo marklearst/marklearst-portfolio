@@ -3,10 +3,10 @@ import type { ExcludedItem, ExtractedRequirement, RequirementKind } from './type
 import { extractNamedSkills, isPitchText } from './skills'
 import { SKILL_HINTS, exclusionReason, looksLikeJobText } from './text'
 
-const PREFERRED = /\b(nice to have|preferred|bonus|plus|optional)\b/i
+const PREFERRED = /\b(nice to have|preferred|bonus|plus|optional|helpful experience)\b/i
 const REQUIRED = /\b(required|must|need to|you have|minimum)\b/i
 const REASSURANCE =
-  /\b((it'?s|it is) (okay|ok|fine) (if you )?(not to|don'?t|do not) have|you (don'?t|do not) need (to have )?all|not (expected|required) to have (all|every)|don'?t worry if)\b/i
+  /\b((it'?s|it is) (okay|ok|fine) (if you )?(not to|don'?t|do not) have|you (don'?t|do not) need (to have )?all|you (don'?t|do not) need experience with our (exact )?stack|not (expected|required) to have (all|every)|don'?t worry if|encourage you to apply even if)\b/i
 
 const REQUIRED_HEADINGS = new Set([
   'required',
@@ -20,22 +20,38 @@ const REQUIRED_HEADINGS = new Set([
   'key responsibilities',
   "what you'll do",
   'what you will do',
+  "what you'll bring",
+  'what you will bring',
+  'you bring',
+  "what we're looking for",
+  'what we are looking for',
+  'what you get to do in this role',
+  "what you'll own",
+  'what you will own',
   'you will',
   'the role',
   'tech stack',
   'technologies',
   'tools',
+  'tools we use',
   'skills and tools',
 ])
 
 const PREFERRED_HEADINGS = new Set([
   'nice to have',
+  'nice-to-have',
+  'nice-to-haves',
   'preferred',
   'preferred skills',
   'preferred skills and background',
   'preferred qualifications',
+  'helpful experience',
+  'good to have',
   'bonus',
+  'bonus points',
   'pluses',
+  "experience we'd be particularly excited about",
+  'experience we would be particularly excited about',
 ])
 
 const SKIP_HEADINGS = new Set([
@@ -45,6 +61,9 @@ const SKIP_HEADINGS = new Set([
   'about us',
   'about the company',
   'about the role',
+  'about the team',
+  'team & role',
+  'team and role',
   'the opportunity',
   'what to expect',
   'mission',
@@ -53,18 +72,36 @@ const SKIP_HEADINGS = new Set([
   'perks',
   'what we offer',
   'interview',
+  'interview process',
   'hiring process',
+  'how we hire',
   'process',
   'how to apply',
   'who we are',
   'the company',
   'compensation',
+  'compensation & transparency',
+  'compensation and transparency',
+  'location',
   'pay',
   'salary',
   'legal',
   'equal opportunity',
   'eeo',
+  'ai-native mindset',
+  "why you shouldn't apply",
+  'why you should not apply',
+  'you might not enjoy',
+  "what we're building",
+  'what we are building',
+  'engineering culture',
+  'our culture',
+  'culture',
+  'minimal process',
 ])
+
+const SKIP_HEADING_PATTERN =
+  /^(about (?!the role\b)|why you shouldn|why you should not|you might not|what we'?re building|what we are building|what to expect|engineering culture|our culture|minimal process|interview|how we hire|ai use during|our use of ai in hiring|compensation)/i
 
 export interface Extraction {
   isJobDescription: boolean
@@ -84,7 +121,7 @@ function kindFor(line: string, section: RequirementKind): RequirementKind {
 }
 
 function headingText(line: string): string {
-  return line.replace(/[:：]\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()
+  return line.replace(/[’‘]/g, "'").replace(/^[#\s]+/, '').replace(/[:：]\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 
 function isSentence(line: string): boolean {
@@ -95,9 +132,9 @@ function headingKind(line: string, bullet: boolean): Section | null {
   if (bullet || isSentence(line)) return null
   const heading = headingText(line)
   if (heading.length < 3 || heading.length >= 64) return null
-  if (PREFERRED_HEADINGS.has(heading)) return 'preferred'
+  if (PREFERRED_HEADINGS.has(heading) || /^bonus\b|particularly excited about\b/i.test(heading)) return 'preferred'
   if (REQUIRED_HEADINGS.has(heading)) return 'required'
-  if (SKIP_HEADINGS.has(heading)) return 'skip'
+  if (SKIP_HEADINGS.has(heading) || SKIP_HEADING_PATTERN.test(heading)) return 'skip'
   return null
 }
 
@@ -113,7 +150,7 @@ function labeledRequirement(line: string): { text: string; kind: RequirementKind
 
 function looksLikeHeading(line: string, bullet: boolean): boolean {
   if (bullet || isSentence(line)) return false
-  const heading = line.replace(/[:：]\s*$/, '').trim()
+  const heading = line.replace(/^[#\s]+/, '').replace(/[:：]\s*$/, '').trim()
   if (heading.length < 3 || heading.length > 48) return false
   if (/[:：]\s*$/.test(line)) return heading.split(/\s+/).length <= 6
   const letters = heading.replace(/[^A-Za-z]/g, '')
@@ -141,10 +178,18 @@ function splitSentences(text: string): string[] {
     .filter(Boolean)
 }
 
+/** Split inline pasted run-on bullets like '...iteration.- Design clear...' onto separate lines. */
+function expandInlineBullets(text: string): string {
+  return text
+    .replace(/([.!?])\s*-\s+(?=[A-Z])/g, '$1\n- ')
+    .replace(/([.!?])\s*•\s+(?=[A-Z])/g, '$1\n• ')
+}
+
 function sourceLines(text: string): string[] {
-  const lines = text.split(/\n+/).map((line) => line.trim()).filter(Boolean)
+  const expanded = expandInlineBullets(text)
+  const lines = expanded.split(/\n+/).map((line) => line.trim()).filter(Boolean)
   if (lines.length > 2) return lines
-  const flat = text.replace(/\s+/g, ' ').trim()
+  const flat = expanded.replace(/\s+/g, ' ').trim()
   if (flat.length < 80 || !/[.!?]\s+[A-Z]/.test(flat)) return lines
   return splitSentences(flat)
 }
@@ -263,10 +308,8 @@ export function extractRequirementsDeterministic(text: string): Extraction {
   }
 
   const incomplete =
-    requirements.length > 0 &&
-    skippedSkillLines >= 2 &&
-    skippedSkillLines > requirements.length &&
-    text.length >= 240
+    requirements.length === 0 ||
+    (requirements.length < 3 && skippedSkillLines >= 3)
 
   return {
     isJobDescription: requirements.length > 0,
