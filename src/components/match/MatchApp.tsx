@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/Button'
 import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import { FileField } from '@/components/ui/FileField'
@@ -10,7 +10,7 @@ import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
 import { buildMatchSurface } from '@/lib/match/a2ui'
 import { scoreRequirements } from '@/lib/match/score'
-import type { MatchResult } from '@/lib/match/types'
+import type { Importance, MatchResult } from '@/lib/match/types'
 import { A2uiSurface } from './A2uiSurface'
 import { readJobFile } from './parse-file'
 import styles from './MatchPage.module.css'
@@ -70,10 +70,114 @@ function readSavedResult(): { messages: unknown[]; events: AgUiEvent[]; status: 
 
 const emptySubscribe = () => () => {}
 
+interface MatchFormProps {
+  formId: string
+  initialText: string
+  useAi: boolean
+  aiAvailable: boolean
+  capabilityReady: boolean
+  busy: boolean
+  readingFile: boolean
+  onUseAiChange: (next: boolean) => void
+  onSubmit: (text: string) => void
+  onFile: (file: File, setDraft: (text: string) => void) => void
+  onLoadSample: () => void
+}
+
+/** Isolated form state so typing, pasting, or focusing the textarea never re-renders the results surface. */
+const MatchForm = memo(function MatchForm({
+  formId,
+  initialText,
+  useAi,
+  aiAvailable,
+  capabilityReady,
+  busy,
+  readingFile,
+  onUseAiChange,
+  onSubmit,
+  onFile,
+  onLoadSample,
+}: MatchFormProps) {
+  const [draft, setDraft] = useState(initialText)
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit(draft)
+      }}
+    >
+      <TextArea
+        id={`${formId}-job`}
+        label='Job description'
+        hint='Paste the role here. I read text, PDF, and DOCX in the browser. I do not store the text.'
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        disabled={busy}
+        spellCheck={false}
+      />
+      <FileField
+        label='Or drop a file'
+        hint='Text, PDF, or DOCX. Parsers load only when you choose a file.'
+        accept='.txt,.md,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        disabled={busy || readingFile}
+        onFile={(file) => onFile(file, setDraft)}
+      />
+      {aiAvailable ? (
+        <fieldset className={styles.choice}>
+          <legend>How to read the job</legend>
+          <label>
+            <input
+              type='radio'
+              name={`${formId}-mode`}
+              checked={useAi}
+              disabled={busy}
+              onChange={() => onUseAiChange(true)}
+            />
+            Use the model
+          </label>
+          <label>
+            <input
+              type='radio'
+              name={`${formId}-mode`}
+              checked={!useAi}
+              disabled={busy}
+              onChange={() => onUseAiChange(false)}
+            />
+            Match without AI
+          </label>
+        </fieldset>
+      ) : null}
+      <p className={styles.copy}>
+        {aiAvailable && useAi
+          ? 'If you use the model, the job text goes to Vercel AI Gateway and NVIDIA. NVIDIA may keep prompts on this free endpoint. I do not store the text or send it to analytics.'
+          : 'The text is not sent to a model, stored, or sent to analytics.'}
+      </p>
+      <div className={styles.actions}>
+        <Button type='submit' disabled={busy || readingFile || !capabilityReady || !draft.trim()}>
+          {busy ? 'Matching' : 'Match this job'}
+        </Button>
+        <Button
+          type='button'
+          variant='secondary'
+          disabled={busy || readingFile}
+          onClick={() => {
+            setDraft(SAMPLE_JOB)
+            onLoadSample()
+          }}
+        >
+          {SAMPLE_JOB_LABEL}
+        </Button>
+      </div>
+    </form>
+  )
+})
+
 export default function MatchApp() {
   const formId = useId()
   const saved = useSyncExternalStore(emptySubscribe, readSavedResult, () => null)
-  const [jobText, setJobText] = useState('')
+  const [submittedText, setSubmittedText] = useState('')
   const [useAi, setUseAi] = useState(false)
   const [aiAvailable, setAiAvailable] = useState(false)
   const [capabilityReady, setCapabilityReady] = useState(false)
@@ -87,8 +191,8 @@ export default function MatchApp() {
   const [editing, setEditing] = useState(true)
   const [eventOverride, setEventOverride] = useState<AgUiEvent[] | null>(null)
   const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
-  const messages = messageOverride ?? saved?.messages ?? []
-  const events = eventOverride ?? saved?.events ?? []
+  const messages = useMemo(() => messageOverride ?? saved?.messages ?? [], [messageOverride, saved])
+  const events = useMemo(() => eventOverride ?? saved?.events ?? [], [eventOverride, saved])
   const [showEvents, setShowEvents] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
 
@@ -108,7 +212,8 @@ export default function MatchApp() {
       })
   }, [])
 
-  const run = async (text: string, ai: boolean) => {
+  const run = useCallback(async (text: string, ai: boolean) => {
+    setSubmittedText(text)
     setBusy(true)
     setError(null)
     setMessageOverride([])
@@ -162,103 +267,85 @@ export default function MatchApp() {
     } finally {
       setBusy(false)
     }
-  }
+  }, [])
+
+  const handleSubmit = useCallback(
+    (text: string) => {
+      void run(text, useAi && aiAvailable && capabilityReady)
+    },
+    [run, useAi, aiAvailable, capabilityReady],
+  )
+
+  const handleFile = useCallback((file: File, setDraft: (text: string) => void) => {
+    setReadingFile(true)
+    setError(null)
+    setStatusOverride(`Reading ${file.name}.`)
+    void readJobFile(file)
+      .then((text) => {
+        setDraft(text)
+        setSubmittedText(text)
+        if (text.trim().length > MATCH_LIMITS.maxChars) {
+          setError(`That job description is longer than ${MATCH_LIMITS.maxChars.toLocaleString('en-US')} characters. Shorten it before matching.`)
+          setStatusOverride(`Loaded ${file.name}, but it is too long to match.`)
+          return
+        }
+        setStatusOverride(`Loaded ${file.name}. Review the text, then match it.`)
+      })
+      .catch((caught: unknown) => {
+        setError(caught instanceof Error ? caught.message : 'That file could not be read.')
+      })
+      .finally(() => setReadingFile(false))
+  }, [])
+
+  const handleLoadSample = useCallback(() => {
+    setSubmittedText(SAMPLE_JOB)
+    setStatusOverride('Loaded the invented sample job.')
+  }, [])
+
+  const controls = useMemo(() => {
+    if (!result?.score || !original) return undefined
+    return {
+      importanceFor: (text: string): Importance =>
+        result.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+      originalFor: (text: string): Importance =>
+        original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+      onChange: (text: string, importance: Importance) => {
+        const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
+        const score = scoreRequirements(requirements, { family: result.roleFamily })
+        const next = { ...result, requirements, score }
+        setResult(next)
+        setMessageOverride(buildMatchSurface(next))
+        setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+      },
+    }
+  }, [result, original])
+
+  const formattedEvents = useMemo(
+    () => (showEvents ? (events.length ? JSON.stringify(events, null, 2) : 'No events yet.') : null),
+    [showEvents, events],
+  )
 
   return (
     <div className={styles.layout}>
       {!editing && result ? (
         <div className={styles.summary}>
-          <p className={styles.copy}>{jobText.trim().split('\n').find(Boolean) ?? 'Posting'}</p>
+          <p className={styles.copy}>{submittedText.trim().split('\n').find(Boolean) ?? 'Posting'}</p>
           <Button type='button' variant='secondary' onClick={() => setEditing(true)}>Edit posting</Button>
         </div>
       ) : (
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault()
-          void run(jobText, useAi && aiAvailable && capabilityReady)
-        }}
-      >
-        <TextArea
-          id={`${formId}-job`}
-          label='Job description'
-          hint='Paste the role here. I read text, PDF, and DOCX in the browser. I do not store the text.'
-          value={jobText}
-          onChange={(event) => setJobText(event.target.value)}
-          disabled={busy}
+        <MatchForm
+          formId={formId}
+          initialText={submittedText}
+          useAi={useAi}
+          aiAvailable={aiAvailable}
+          capabilityReady={capabilityReady}
+          busy={busy}
+          readingFile={readingFile}
+          onUseAiChange={setUseAi}
+          onSubmit={handleSubmit}
+          onFile={handleFile}
+          onLoadSample={handleLoadSample}
         />
-        <FileField
-          label='Or drop a file'
-          hint='Text, PDF, or DOCX. Parsers load only when you choose a file.'
-          accept='.txt,.md,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-          disabled={busy || readingFile}
-          onFile={(file) => {
-            setReadingFile(true)
-            setError(null)
-            setStatusOverride(`Reading ${file.name}.`)
-            void readJobFile(file)
-              .then((text) => {
-                setJobText(text)
-                if (text.trim().length > MATCH_LIMITS.maxChars) {
-                  setError(`That job description is longer than ${MATCH_LIMITS.maxChars.toLocaleString('en-US')} characters. Shorten it before matching.`)
-                  setStatusOverride(`Loaded ${file.name}, but it is too long to match.`)
-                  return
-                }
-                setStatusOverride(`Loaded ${file.name}. Review the text, then match it.`)
-              })
-              .catch((caught: unknown) => {
-                setError(caught instanceof Error ? caught.message : 'That file could not be read.')
-              })
-              .finally(() => setReadingFile(false))
-          }}
-        />
-        {aiAvailable ? (
-          <fieldset className={styles.choice}>
-            <legend>How to read the job</legend>
-            <label>
-              <input
-                type='radio'
-                name={`${formId}-mode`}
-                checked={useAi}
-                disabled={busy}
-                onChange={() => setUseAi(true)}
-              />
-              Use the model
-            </label>
-            <label>
-              <input
-                type='radio'
-                name={`${formId}-mode`}
-                checked={!useAi}
-                disabled={busy}
-                onChange={() => setUseAi(false)}
-              />
-              Match without AI
-            </label>
-          </fieldset>
-        ) : null}
-        <p className={styles.copy}>
-          {aiAvailable && useAi
-            ? 'If you use the model, the job text goes to Vercel AI Gateway and NVIDIA. NVIDIA may keep prompts on this free endpoint. I do not store the text or send it to analytics.'
-            : 'The text is not sent to a model, stored, or sent to analytics.'}
-        </p>
-        <div className={styles.actions}>
-          <Button type='submit' disabled={busy || readingFile || !capabilityReady || !jobText.trim()}>
-            {busy ? 'Matching' : 'Match this job'}
-          </Button>
-          <Button
-            type='button'
-            variant='secondary'
-            disabled={busy || readingFile}
-            onClick={() => {
-              setJobText(SAMPLE_JOB)
-              setStatusOverride('Loaded the invented sample job.')
-            }}
-          >
-            {SAMPLE_JOB_LABEL}
-          </Button>
-        </div>
-      </form>
       )}
 
       <div className={messages.length > 0 ? styles.srOnly : styles.statusLine}>
@@ -275,27 +362,7 @@ export default function MatchApp() {
         {!busy && messages.length === 0 && !error && (
           <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
         )}
-        {messages.length > 0 && (
-          <A2uiSurface
-            messages={messages}
-            controls={
-              result?.score && original
-                ? {
-                    importanceFor: (text) => result.requirements.find((item) => item.text === text)?.importance ?? 'standard',
-                    originalFor: (text) => original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
-                    onChange: (text, importance) => {
-                      const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
-                      const score = scoreRequirements(requirements, { family: result.roleFamily })
-                      const next = { ...result, requirements, score }
-                      setResult(next)
-                      setMessageOverride(buildMatchSurface(next))
-                      setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
-                    },
-                  }
-                : undefined
-            }
-          />
-        )}
+        {messages.length > 0 && <A2uiSurface messages={messages} controls={controls} />}
         {result?.score && original && (
           <Button
             type='button'
@@ -313,8 +380,12 @@ export default function MatchApp() {
 
       <details className={styles.events} open={showEvents} onToggle={(event) => setShowEvents(event.currentTarget.open)}>
         <DisclosureSummary>Show the event stream</DisclosureSummary>
-        <p className={styles.copy}>This is the AG-UI stream for the last match.</p>
-        <pre className={styles.code}>{events.length ? JSON.stringify(events, null, 2) : 'No events yet.'}</pre>
+        {showEvents ? (
+          <>
+            <p className={styles.copy}>This is the AG-UI stream for the last match.</p>
+            <pre className={styles.code}>{formattedEvents}</pre>
+          </>
+        ) : null}
       </details>
     </div>
   )

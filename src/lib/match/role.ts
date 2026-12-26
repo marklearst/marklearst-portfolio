@@ -24,12 +24,12 @@ export interface RoleReading {
 
 const FAMILY_SKILLS: Record<RoleFamily, readonly string[]> = {
   frontend: ['react', 'typescript', 'javascript', 'css', 'html', 'component-library', 'accessibility', 'nextjs', 'vue', 'angular'],
-  'design-engineering': ['react', 'typescript', 'design-system', 'component-library', 'design-tokens', 'figma', 'storybook', 'motion'],
-  'design-systems': ['design-system', 'design-tokens', 'component-library', 'storybook', 'theming'],
-  'product-design': ['figma', 'figma-prototyping', 'design-tokens'],
+  'design-engineering': ['react', 'typescript', 'design-system', 'component-library', 'design-tokens', 'figma', 'storybook', 'motion', 'ai', 'typography', 'browser-prototyping', 'accessibility', 'css', 'tailwind'],
+  'design-systems': ['design-system', 'design-tokens', 'component-library', 'storybook', 'theming', 'figma', 'accessibility'],
+  'product-design': ['figma', 'figma-prototyping', 'design-tokens', 'typography'],
   'product-engineering': ['react', 'typescript', 'node', 'nextjs'],
   backend: ['go', 'kubernetes', 'postgresql', 'node', 'python', 'sql', 'kafka', 'aws'],
-  mobile: ['swift', 'ios', 'react-native', 'swiftui'],
+  mobile: ['swift', 'ios', 'android', 'react-native', 'swiftui'],
   'product-management': ['specs', 'product-scoping', 'roadmap', 'prioritization', 'user-research', 'success-metrics', 'idea-to-launch'],
   'engineering-management': ['training', 'mentoring'],
   other: [],
@@ -38,7 +38,7 @@ const FAMILY_SKILLS: Record<RoleFamily, readonly string[]> = {
 const GENERIC =
   /\b(communication|team player|fast[- ]paced|self[- ]starter|detail[- ]oriented|problem solving|collaborat|stakeholder|passionate|excellent)\b/i
 
-const ROLE_WORD = /\b(engineer|designer|manager|developer|lead|architect|director|scientist)\b/i
+const ROLE_WORD = /\b(engineer|designer|manager|developer|lead|architect|director|scientist|technologist)\b/i
 
 export function readRole(text: string): RoleReading {
   const title = findTitle(text)
@@ -101,26 +101,41 @@ export function mergeKey(text: string): string {
   return normalizeTerm(text)
 }
 
+function cleanTitle(raw: string): string {
+  return raw
+    .replace(/\s*\([^)]*\)\s*$/g, '')
+    .replace(/\s+(?:to|who|with|that|at)\b.*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function findTitle(text: string): string | null {
   const labeled = text.match(/^(?:job title|role|title)\s*[:：]\s*(.+)$/im)
-  if (labeled && ROLE_WORD.test(labeled[1])) return labeled[1].trim()
-  const looking = text.match(/\b(?:looking for|hiring) (?:a|an) ([A-Za-z0-9+/#& -]{2,60}?)(?:\.|,|\n|$)/i)
-  if (looking && ROLE_WORD.test(looking[1])) return looking[1].trim()
-  const lines = text.split(/\n+/).slice(0, 6)
+  if (labeled && ROLE_WORD.test(labeled[1])) return cleanTitle(labeled[1])
+  const explicit = text.match(
+    /\b(?:looking for|hiring|seeking)\s+(?:a|an)\s+([A-Za-z0-9+/#&, -]{2,72}?)(?:\s+(?:to|who|with|that|at)\b|\.|\n|$)/i,
+  )
+  if (explicit && ROLE_WORD.test(explicit[1])) return cleanTitle(explicit[1])
+  const asRole = text.match(/\bas\s+(?:a|an)\s+([A-Za-z0-9+/#&, -]{2,60}?)\s+at\s+[A-Z]/i)
+  if (asRole && ROLE_WORD.test(asRole[1])) return cleanTitle(asRole[1])
+  const lines = text.split(/\n+/).slice(0, 12)
   for (const raw of lines) {
-    const line = raw.replace(/^[\s>*\-•]+/, '').trim()
-    if (line.length < 4 || line.length > 60) continue
+    const line = raw.replace(/^[\s>*\-•#]+/, '').trim()
+    if (line.length < 4 || line.length > 72) continue
     if (/[.!?]$/.test(line)) continue
-    if (ROLE_WORD.test(line) && familyFromTitle(line) !== 'other') return line
+    const cleaned = cleanTitle(line)
+    if (ROLE_WORD.test(cleaned) && familyFromTitle(cleaned) !== 'other') return cleaned
   }
+  const narrative = text.match(/\b((?:principal|staff|senior|founding|lead)?\s*design\s+(?:engineer(?:ing)?|technologist|systems?\s+engineer))\b/i)
+  if (narrative) return cleanTitle(narrative[1])
   return null
 }
 
 function familyFromTitle(text: string): RoleFamily {
   const value = text.toLowerCase()
-  if (!ROLE_WORD.test(value) && !/\b(design systems?|product design|product management)\b/.test(value)) return 'other'
+  if (!ROLE_WORD.test(value) && !/\b(design engineering|design systems?|product design|product management)\b/.test(value)) return 'other'
   if (/\bengineering manager/.test(value)) return 'engineering-management'
-  if (/\bdesign engineer/.test(value)) return 'design-engineering'
+  if (/\bdesign (?:engineer|technologist)/.test(value)) return 'design-engineering'
   if (/\bdesign systems?\b/.test(value)) return 'design-systems'
   if (/\bproduct designer|\bproduct design\b/.test(value)) return 'product-design'
   if (/\bproduct manager|\bproduct management\b/.test(value)) return 'product-management'
@@ -131,16 +146,24 @@ function familyFromTitle(text: string): RoleFamily {
   return 'other'
 }
 
+function stripOtherTeamClauses(text: string): string {
+  return text
+    .replace(/\b(?:collaborat\w*|partner\w*|work(?:ing)?|alongside|across)\s+(?:closely\s+)?(?:with\s+)?[^.;\n]{0,120}/gi, ' ')
+    .replace(/\bretain ownership of [^.;\n]+/gi, ' ')
+}
+
 function familyFromDuties(text: string, title: string | null): RoleFamily {
-  const body = title ? text.replace(title, ' ') : text
+  const rawBody = title ? text.replace(title, ' ') : text
+  const body = stripOtherTeamClauses(rawBody)
   const skills = extractNamedSkills(body)
+  const pmSignals = countFamily(skills, 'product-management') + (/\b(own the roadmap|product roadmap|prioriti[sz]e the backlog|success metrics)\b/i.test(body) ? 2 : 0)
   const scores: Array<[RoleFamily, number]> = [
-    ['product-management', countFamily(skills, 'product-management') + (/roadmap|prioriti|user research|success metric/i.test(body) ? 2 : 0)],
-    ['backend', countFamily(skills, 'backend')],
-    ['mobile', countFamily(skills, 'mobile')],
     ['design-engineering', countFamily(skills, 'design-engineering')],
-    ['frontend', countFamily(skills, 'frontend')],
     ['design-systems', countFamily(skills, 'design-systems')],
+    ['frontend', countFamily(skills, 'frontend')],
+    ['mobile', countFamily(skills, 'mobile')],
+    ['backend', countFamily(skills, 'backend')],
+    ['product-management', pmSignals],
   ]
   scores.sort((a, b) => b[1] - a[1])
   if (scores[0][1] >= 2) return scores[0][0]
@@ -152,7 +175,7 @@ function countFamily(skills: string[], family: RoleFamily): number {
 }
 
 function dutyScore(text: string, title: string | null, family: RoleFamily): number {
-  const body = title ? text.replace(title, ' ') : text
+  const body = stripOtherTeamClauses(title ? text.replace(title, ' ') : text)
   return countFamily(extractNamedSkills(body), family)
 }
 
