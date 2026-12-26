@@ -5,9 +5,29 @@
   /* Keep the usual page position; additional rows reserve their own space. */
   margin-bottom: calc(-1 * var(--site-header-rest-height));
   z-index: var(--layer-header);
-  background: color-mix(in srgb, var(--color-canvas) 70%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  isolation: isolate;
+  background: color-mix(in srgb, var(--color-canvas) 96%, transparent);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--space-6);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-canvas) 94%, transparent) 0%,
+    color-mix(in srgb, var(--color-canvas) 54%, transparent) 38%,
+    color-mix(in srgb, var(--color-canvas) 16%, transparent) 72%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--duration-reveal) var(--ease-out);
+}
+
+.header[data-scrolled]::after {
+  opacity: 1;
 }
 
 .header :is(a, button) {
