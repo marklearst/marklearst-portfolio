@@ -64,6 +64,75 @@ function weightFor(importance: Importance | undefined): number {
   return MATCH_WEIGHTS.standard
 }
 
+interface AlternativeGroup {
+  skills: string[]
+  leftovers: string[]
+}
+
+function parseAlternativeGroups(
+  text: string,
+  ignoreTerms?: ReadonlySet<string>,
+): { groups: AlternativeGroup[]; mandatoryText: string } {
+  const ranges: Array<{ start: number; end: number; text: string }> = []
+
+  const parenRe = /\(([^)]*)\)/g
+  for (const match of text.matchAll(parenRe)) {
+    const inner = match[1] ?? ''
+    if (!/(?:\betc\.?|\bor similar|\bor equivalent|\bor\b)/i.test(inner)) continue
+    let start = match.index ?? 0
+    const end = start + match[0].length
+    let segment = inner
+
+    if (/^\s*or\b/i.test(inner)) {
+      const before = text.slice(0, start)
+      const prevMatch = before.match(/^(?:.*(?:[,;&/\n]|\band\b|\bwith\b|\bin\b|\bof\b|\busing\b)\s+)?([^,;&/\n()]{1,48}?)\s*$/i)
+      if (prevMatch && prevMatch[1]) {
+        const candidate = prevMatch[1].trim()
+        const prevSkills = extractNamedSkills(candidate)
+        const prevLeftovers = unrecognizedParts(candidate, ignoreTerms)
+        if (prevSkills.length > 0 || prevLeftovers.length > 0) {
+          const offset = before.lastIndexOf(prevMatch[1])
+          if (offset >= 0) {
+            start = offset
+            segment = `${candidate} ${inner}`
+          }
+        }
+      }
+    }
+
+    ranges.push({ start, end, text: segment })
+  }
+
+  const inlineRe = /\b(?:such as|e\.g\.,?|like)\b[^.;\n()]*\bor\b[^.;\n()]*/gi
+  for (const match of text.matchAll(inlineRe)) {
+    const start = match.index ?? 0
+    const end = start + match[0].length
+    if (ranges.some((r) => start < r.end && end > r.start)) continue
+    ranges.push({ start, end, text: match[0] })
+  }
+
+  if (ranges.length === 0) return { groups: [], mandatoryText: text }
+
+  ranges.sort((a, b) => a.start - b.start)
+  let mandatoryText = ''
+  let cursor = 0
+  const groups: AlternativeGroup[] = []
+
+  for (const range of ranges) {
+    if (range.start < cursor) continue
+    mandatoryText += `${text.slice(cursor, range.start)} `
+    cursor = range.end
+    const groupSkills = extractNamedSkills(range.text)
+    const groupLeftovers = unrecognizedParts(range.text, ignoreTerms)
+    if (groupSkills.length > 0 || groupLeftovers.length > 0) {
+      groups.push({ skills: groupSkills, leftovers: groupLeftovers })
+    }
+  }
+  mandatoryText += text.slice(cursor)
+
+  return { groups, mandatoryText }
+}
+
 export function prepareRequirements(requirements: ExtractedRequirement[], posting: string, role: RoleReading): ExtractedRequirement[] {
   const merged = new Map<string, ExtractedRequirement>()
   for (const requirement of requirements) {
@@ -122,17 +191,61 @@ export function matchRequirement(
 
   const shown = skillRows.filter((row) => row.shown)
   const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock && !(id === 'glucose' && /\b(keyboard|clinical|nurse|patient)\b/i.test(requirement.text)))
-  const isAlternativeExampleList =
-    shown.length > 0 &&
-    leftovers.length === 0 &&
-    (/\([^)]*(?:\betc\.?|\bor similar|\bor equivalent|\bor\b)[^)]*\)/i.test(requirement.text) ||
-      /\b(?:such as|e\.g\.,?|like)\b[^.;\n]*\bor\b/i.test(requirement.text))
-  const parts = isAlternativeExampleList ? shown.length : skills.length + leftovers.length
-  const credit = parts === 0 ? 0 : shown.length / parts
+  const { groups: altGroups, mandatoryText } = parseAlternativeGroups(requirement.text, ignoreTerms)
+
+  let satisfiedUnits = 0
+  let totalUnits = 0
+  let effectiveMissingSkills: string[] = []
+  let effectiveLeftovers: string[] = []
+
+  if (altGroups.length > 0) {
+    const altSkillIds = new Set(altGroups.flatMap((group) => group.skills))
+    const mandatorySkillSet = new Set(extractNamedSkills(mandatoryText))
+    const mandatoryLeftovers = unrecognizedParts(mandatoryText, ignoreTerms)
+
+    const scoredMandatory = skillRows.filter(
+      (row) => mandatorySkillSet.has(row.id) || !altSkillIds.has(row.id),
+    )
+    for (const row of scoredMandatory) {
+      totalUnits += 1
+      if (row.shown) satisfiedUnits += 1
+      else effectiveMissingSkills.push(row.skill)
+    }
+
+    for (const part of mandatoryLeftovers) {
+      totalUnits += 1
+      effectiveLeftovers.push(part)
+    }
+
+    for (const group of altGroups) {
+      const groupRows = group.skills
+        .map((id) => skillRows.find((row) => row.id === id))
+        .filter((row): row is SkillEvidence => Boolean(row))
+      const groupSatisfied = groupRows.some((row) => row.shown)
+      totalUnits += 1
+      if (groupSatisfied) {
+        satisfiedUnits += 1
+      } else {
+        for (const row of groupRows) {
+          if (!effectiveMissingSkills.includes(row.skill)) effectiveMissingSkills.push(row.skill)
+        }
+        for (const part of group.leftovers) {
+          if (!effectiveLeftovers.includes(part)) effectiveLeftovers.push(part)
+        }
+      }
+    }
+  } else {
+    totalUnits = skills.length + leftovers.length
+    satisfiedUnits = shown.length
+    effectiveMissingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
+    effectiveLeftovers = leftovers
+  }
+
+  const credit = totalUnits === 0 ? 0 : satisfiedUnits / totalUnits
   let status: MatchStatus = 'missing'
-  if (parts > 0 && shown.length === parts) status = 'backed'
-  else if (shown.length > 0 || related.length > 0) status = 'partial'
-  if (skills.length === 0 && leftovers.length > 0) status = 'missing'
+  if (totalUnits > 0 && satisfiedUnits === totalUnits) status = 'backed'
+  else if (satisfiedUnits > 0 || related.length > 0) status = 'partial'
+  if (skills.length === 0 && effectiveLeftovers.length > 0) status = 'missing'
 
   const shownText = skillRows
     .filter((row) => row.shown && row.evidenceTitle)
@@ -142,8 +255,7 @@ export function matchRequirement(
         : `${row.skill} (${row.evidenceTitle})`,
     )
     .join('; ')
-  const missingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
-  const notFound = [...missingSkills, ...leftovers]
+  const notFound = [...effectiveMissingSkills, ...effectiveLeftovers]
   let reason = 'Not on this site yet.'
   if (status === 'backed') reason = shownText ? `Shown: ${shownText}.` : reason
   else if (status === 'partial' || notFound.length > 0) {
@@ -160,14 +272,14 @@ export function matchRequirement(
     id: `req-${index + 1}`,
     text: requirement.text,
     kind: requirement.kind,
-    status: status === 'backed' && leftovers.length > 0 ? 'partial' : status,
+    status: status === 'backed' && effectiveLeftovers.length > 0 ? 'partial' : status,
     reason,
     evidenceId: status === 'missing' ? null : primary?.id ?? null,
     href: status === 'missing' ? null : primary?.href ?? null,
     evidenceTitle: status === 'missing' ? null : primary?.title ?? null,
     importance: requirement.importance,
     skills: skillRows,
-    credit: status === 'backed' ? 1 : status === 'missing' ? 0 : shown.length === 0 ? 0.5 : credit,
+    credit: status === 'backed' ? 1 : status === 'missing' ? 0 : satisfiedUnits === 0 ? 0.5 : credit,
   }
 }
 

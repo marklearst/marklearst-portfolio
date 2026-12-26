@@ -1098,7 +1098,10 @@ What you'll bring
 Compensation:
 - $160K – $180K • Offers Equity`)
   assert.equal(lunon.roleFamily, 'design-engineering')
-  assert.ok((lunon.score?.percent ?? 0) >= 90)
+  assert.ok((lunon.score?.percent ?? 0) >= 85)
+  const lunonUserTest = lunon.requirements.find((item) => /test with real clients/i.test(item.text))
+  assert.equal(lunonUserTest?.status, 'partial')
+  assert.notEqual(lunonUserTest?.evidenceId, 'a11y-companion')
   assert.ok(lunon.requirements.every((item) => !/\$160K/i.test(item.text)))
 
   const langchain = runDeterministicMatch(`Design Systems Engineer
@@ -1157,4 +1160,192 @@ What to expect
   assert.equal(thatch.roleFamily, 'design-engineering')
   assert.ok((thatch.score?.percent ?? 0) >= 90)
   assert.ok(thatch.requirements.every((item) => !/recruiter call/i.test(item.text)))
+})
+
+
+test('alternative-list credit stays scoped to skills inside the alternative group', () => {
+  const mixed = runDeterministicMatch(`Design Engineer
+Responsibilities
+- React and Go (or Python) experience required.
+- Experience with React, TypeScript, and modern styling (Tailwind, CSS Modules, styled-components, etc.).
+- Design systems experience (Figma, Sketch, or Adobe XD).
+- Build accessible React components with WCAG and ARIA.`)
+
+  const goPython = mixed.requirements.find((item) => /Go \(or Python\)/i.test(item.text))
+  assert.ok(goPython)
+  assert.notEqual(goPython.status, 'backed')
+  assert.equal(goPython.status, 'partial')
+  assert.match(goPython.reason, /Go/i)
+  assert.match(goPython.reason, /Python/i)
+  assert.ok((mixed.score?.percent ?? 100) < 100)
+
+  const styling = mixed.requirements.find((item) => /modern styling/i.test(item.text))
+  assert.equal(styling?.status, 'backed')
+
+  const designTools = mixed.requirements.find((item) => /Adobe XD/i.test(item.text))
+  assert.equal(designTools?.status, 'backed')
+})
+
+test('user testing is separated from automated software checks and never cites a11y Companion', () => {
+  const result = runDeterministicMatch(`Design Engineer
+Responsibilities
+- Build React and TypeScript design systems.
+- Test with users and run usability testing sessions on prototypes.
+- Write automated checks and unit tests with Playwright and Vitest.`)
+
+  const userTesting = result.requirements.find((item) => /Test with users/i.test(item.text))
+  assert.ok(userTesting)
+  assert.notEqual(userTesting.status, 'backed')
+  assert.notEqual(userTesting.evidenceId, 'a11y-companion')
+  assert.doesNotMatch(userTesting.reason, /a11y Companion/i)
+
+  const autoChecks = result.requirements.find((item) => /automated checks/i.test(item.text))
+  assert.equal(autoChecks?.status, 'backed')
+})
+
+test('candidate-focused About you headings are preserved as requirements', () => {
+  const result = runDeterministicMatch(`Senior Software Engineer
+Responsibilities
+- Build React, TypeScript, and CSS interfaces.
+- Maintain accessible design system components.
+About you
+- Strong production experience with Go and Kubernetes.
+- Deep knowledge of PostgreSQL and AWS infrastructure.`)
+
+  assert.ok(result.requirements.some((item) => /Go and Kubernetes/i.test(item.text) && item.status === 'missing'))
+  assert.ok(result.requirements.some((item) => /PostgreSQL and AWS/i.test(item.text) && item.status === 'missing'))
+  assert.ok((result.score?.percent ?? 100) < 100)
+})
+
+test('stripOtherTeamClauses retains technology duties like Work with Go and PostgreSQL', () => {
+  const result = runDeterministicMatch(`Software Engineer
+Responsibilities
+- Work with Go and PostgreSQL to build core services.
+- Work with Kubernetes and AWS for production deployments.
+- Build React and TypeScript interfaces for internal dashboards.
+- Collaborate closely with Product Managers and designers.`)
+
+  assert.equal(result.roleFamily, 'backend')
+})
+
+test('progressive AG-UI stream emits 5 ordered steps and valid incremental A2UI snapshots', async () => {
+  const events = []
+  for await (const event of matchEvents({ jobText: SAMPLE_JOB, useAi: false, threadId: 'match', runId: 'run-prog' })) {
+    events.push(event)
+  }
+
+  assert.equal(events[0].type, 'RUN_STARTED')
+  assert.equal(events[events.length - 1].type, 'RUN_FINISHED')
+
+  const startedSteps = events.filter((event) => event.type === 'STEP_STARTED').map((event) => event.stepName)
+  const finishedSteps = events.filter((event) => event.type === 'STEP_FINISHED').map((event) => event.stepName)
+  assert.deepEqual(startedSteps, [
+    'read-job',
+    'identify-role',
+    'extract-requirements',
+    'check-evidence',
+    'compose-surface',
+  ])
+  assert.deepEqual(finishedSteps, startedSteps)
+
+  const a2uiMessages = events
+    .filter((event) => event.type === 'CUSTOM' && event.name === 'a2ui')
+    .map((event) => event.value)
+
+  const componentUpdates = a2uiMessages.filter((message) => Boolean(message.updateComponents))
+  const dataUpdates = a2uiMessages.filter((message) => Boolean(message.updateDataModel))
+  assert.ok(componentUpdates.length >= 3, 'expected progressive updateComponents snapshots')
+  assert.ok(dataUpdates.length >= 3, 'expected progressive updateDataModel updates')
+
+  for (let i = 1; i <= a2uiMessages.length; i += 1) {
+    const surface = applyA2uiMessages(a2uiMessages.slice(0, i))
+    assert.equal(surface.ok, true, `prefix ${i} should validate: ${surface.error}`)
+  }
+})
+
+test('streaming AI extractor emits progressive data updates and falls back cleanly on error', async () => {
+  await withEnv({ MATCH_AI_ENABLED: 'true', AI_GATEWAY_API_KEY: 'test-key' }, async () => {
+    const streamingModel = {
+      async extract() {
+        throw new Error('should prefer extractStream when present')
+      },
+      async *extractStream() {
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+          ],
+        }
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+            { text: 'Maintain WCAG 2.1 AA accessibility', kind: 'preferred', importance: 'nice-to-have' },
+          ],
+          excluded: [],
+        }
+      },
+    }
+
+    const posting = [
+      'Senior Design Systems Engineer',
+      'Requirements:',
+      '- Build accessible React and TypeScript component libraries',
+      '- Own design tokens across light and dark themes',
+      '- Partner with designers in Figma',
+      'Preferred:',
+      '- Maintain WCAG 2.1 AA accessibility',
+    ].join('\n')
+
+    const aiEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-stream',
+      model: streamingModel,
+    })) {
+      aiEvents.push(event)
+    }
+
+    const aiResult = aiEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(aiResult?.mode, 'ai')
+    assert.ok((aiResult?.score?.percent ?? 0) >= 75)
+    assert.ok(
+      aiEvents.some(
+        (event) =>
+          event.type === 'CUSTOM' &&
+          event.name === 'a2ui' &&
+          event.value?.updateDataModel?.value?.stage === 'extracting',
+      ),
+    )
+
+    const failingModel = {
+      async extract() {
+        throw new Error('gateway down')
+      },
+      async *extractStream() {
+        yield { isJobDescription: true, requirements: [] }
+        throw new Error('stream aborted')
+      },
+    }
+
+    const fallbackEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-fallback',
+      model: failingModel,
+    })) {
+      fallbackEvents.push(event)
+    }
+    const fallbackResult = fallbackEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(fallbackResult?.mode, 'fallback')
+    assert.match(fallbackResult?.modeNote ?? '', /failed, timed out, or hit a rate limit/i)
+  })
 })

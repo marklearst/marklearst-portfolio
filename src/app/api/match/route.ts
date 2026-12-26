@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const threadId = 'match'
   const runId = `run-${Date.now().toString(36)}`
   const { stream, contentType } = encodeMatchStream(
-    matchEvents({ jobText, useAi, threadId, runId }),
+    matchEvents({ jobText, useAi, threadId, runId, stepDelayMs: 55 }),
     request.headers.get('accept'),
   )
 
