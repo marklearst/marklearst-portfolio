@@ -1123,8 +1123,38 @@
 }
 
 .overlay [data-part='box'] {
-  border: 1.5px solid var(--component-inspector-outline);
+  box-sizing: border-box;
+  border: 1px solid var(--component-inspector-outline);
   border-radius: var(--radius-3);
+}
+
+/* Weld the highlight corner to the attached label so the border and tab read as one unit. */
+.overlay [data-part='box']:not([data-label-below='true']):has([data-part='label']:not(:empty)) {
+  border-top-left-radius: 0;
+}
+
+.overlay [data-part='box']:not([data-label-below='true'])[data-label-align='right']:has([data-part='label']:not(:empty)) {
+  border-top-left-radius: var(--radius-3);
+  border-top-right-radius: 0;
+}
+
+.overlay [data-part='box']:not([data-label-below='true'])[data-label-wide='true']:has([data-part='label']:not(:empty)) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.overlay [data-part='box'][data-label-below='true']:has([data-part='label']:not(:empty)) {
+  border-bottom-left-radius: 0;
+}
+
+.overlay [data-part='box'][data-label-below='true'][data-label-align='right']:has([data-part='label']:not(:empty)) {
+  border-bottom-left-radius: var(--radius-3);
+  border-bottom-right-radius: 0;
+}
+
+.overlay [data-part='box'][data-label-below='true'][data-label-wide='true']:has([data-part='label']:not(:empty)) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .overlay [data-part='hover'],
@@ -1159,13 +1189,15 @@
 
 .overlay [data-part='label'] {
   position: absolute;
-  bottom: calc(100% + 6px);
-  left: -1.5px;
+  /* Positioned against the padding box so the touching edge overlaps the 1px hairline border with zero subpixel seam. */
+  bottom: 100%;
+  left: -1px;
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-1);
+  border-radius: var(--radius-1) var(--radius-1) 0 0;
   background: var(--component-inspector-label-background);
   color: var(--component-inspector-label-text);
   font: var(--font-weight-medium) var(--text-code)/var(--font-leading-200) var(--font-body);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -1173,9 +1205,15 @@
   display: none;
 }
 
+.overlay [data-label-align='right'] [data-part='label'] {
+  left: auto;
+  right: -1px;
+}
+
 .overlay [data-label-below='true'] [data-part='label'] {
-  top: calc(100% + 6px);
+  top: 100%;
   bottom: auto;
+  border-radius: 0 0 var(--radius-1) var(--radius-1);
 }
 
 .live,
