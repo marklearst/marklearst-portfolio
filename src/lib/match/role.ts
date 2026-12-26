@@ -146,9 +146,18 @@ function familyFromTitle(text: string): RoleFamily {
   return 'other'
 }
 
+const COLLABORATION_TARGET =
+  '(?:(?:our|the|other|internal|external|cross[- ]?functional|adjacent|partner|non[- ]?engineering)\\s+)*' +
+  '(?:product\\s+managers?|pms?|engineering\\s+managers?|software\\s+engineers?|backend\\s+engineers?|frontend\\s+engineers?|product\\s+engineers?|engineers?|product\\s+designers?|designers?|researchers?|stakeholders?|leadership|executives?|founders?|customers?|clients?|sales|marketing|legal|support|ops|operations|(?:backend|frontend|platform|data|infra(?:structure)?|product|design|engineering|security|other)\\s+teams?|teams?|partners?)'
+
+const TEAM_COLLABORATION_CLAUSE = new RegExp(
+  `\\b(?:collaborat\\w*|partner\\w*|work(?:ing)?|alongside|across)\\s+(?:closely\\s+|directly\\s+)?(?:with\\s+)?${COLLABORATION_TARGET}(?:\\s*(?:,|and|&|/)\\s*${COLLABORATION_TARGET})*\\b`,
+  'gi',
+)
+
 function stripOtherTeamClauses(text: string): string {
   return text
-    .replace(/\b(?:collaborat\w*|partner\w*|work(?:ing)?|alongside|across)\s+(?:closely\s+)?(?:with\s+)?[^.;\n]{0,120}/gi, ' ')
+    .replace(TEAM_COLLABORATION_CLAUSE, ' ')
     .replace(/\bretain ownership of [^.;\n]+/gi, ' ')
 }
 

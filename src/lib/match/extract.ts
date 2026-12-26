@@ -35,6 +35,10 @@ const REQUIRED_HEADINGS = new Set([
   'tools',
   'tools we use',
   'skills and tools',
+  'about you',
+  'about yourself',
+  'about the candidate',
+  'about the ideal candidate',
 ])
 
 const PREFERRED_HEADINGS = new Set([
@@ -101,7 +105,7 @@ const SKIP_HEADINGS = new Set([
 ])
 
 const SKIP_HEADING_PATTERN =
-  /^(about (?!the role\b)|why you shouldn|why you should not|you might not|what we'?re building|what we are building|what to expect|engineering culture|our culture|minimal process|interview|how we hire|ai use during|our use of ai in hiring|compensation)/i
+  /^(about (?!the role\b|this role\b|the position\b|you\b|yourself\b|the candidate\b|the ideal candidate\b)|why you shouldn|why you should not|you might not|what we'?re building|what we are building|what to expect|engineering culture|our culture|minimal process|interview|how we hire|ai use during|our use of ai in hiring|compensation)/i
 
 export interface Extraction {
   isJobDescription: boolean
@@ -133,7 +137,7 @@ function headingKind(line: string, bullet: boolean): Section | null {
   const heading = headingText(line)
   if (heading.length < 3 || heading.length >= 64) return null
   if (PREFERRED_HEADINGS.has(heading) || /^bonus\b|particularly excited about\b/i.test(heading)) return 'preferred'
-  if (REQUIRED_HEADINGS.has(heading)) return 'required'
+  if (REQUIRED_HEADINGS.has(heading) || /^about (?:you|yourself|the (?:ideal )?candidate)\b/i.test(heading)) return 'required'
   if (SKIP_HEADINGS.has(heading) || SKIP_HEADING_PATTERN.test(heading)) return 'skip'
   return null
 }

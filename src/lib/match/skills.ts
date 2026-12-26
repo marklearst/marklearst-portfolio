@@ -52,7 +52,8 @@ export const SKILLS: readonly SkillDef[] = [
   { id: 'ai', label: 'AI workflows', aliases: ['ai-assisted workflows', 'ai assisted workflows', 'ai-assisted development tools', 'ai-assisted development', 'ai-assisted tools', 'ai-assisted', 'ai assisted', 'ai-enabled', 'ai enabled', 'ai-first workflows', 'ai-first', 'ai first', 'ai-native', 'ai native', 'ai coding tools', 'ai coding', 'ai development tools', 'ai tooling', 'ai tools', 'ai workflows', 'ai workflow', 'ai assistants', 'ai conversations', 'ai experiences', 'conversational interfaces', 'ai interfaces', 'claude code', 'cursor', 'v0', 'ai'] },
   { id: 'multi-step', label: 'multi-step workflows', aliases: ['multi-step workflows', 'multi step workflows'] },
   { id: 'unit-tests', label: 'unit tests', aliases: ['unit tests', 'unit test'] },
-  { id: 'testing', label: 'testing', aliases: ['automated design-quality', 'automated checks', 'automated validation', 'validation tools', 'linting', 'guardrails', 'testing', 'test ideas', 'test with users', 'test with real'] },
+  { id: 'testing', label: 'testing', aliases: ['automated design-quality', 'automated checks', 'automated validation', 'validation tools', 'linting', 'guardrails', 'testing'] },
+  { id: 'usability-testing', label: 'usability testing', aliases: ['usability testing', 'user testing', 'test with users', 'test with real users', 'test with real clients', 'test with real'] },
   { id: 'typography', label: 'typography and layout', aliases: ['typography', 'visual craft', 'visual design', 'visual language', 'hierarchy', 'spacing', 'composition', 'layout', 'layouts'] },
   { id: 'responsive', label: 'responsive layout', aliases: ['responsive layouts', 'responsive layout', 'responsive behavior', 'responsive implementation', 'responsive', 'mobile-friendly', 'mobile friendly', 'across devices'] },
   { id: 'web-performance', label: 'web performance', aliases: ['web performance', 'page speed', 'performant'] },
@@ -194,6 +195,13 @@ export function extractNamedSkills(text: string): string[] {
     !/\b(wcag|accessib|a11y|focus|screen reader|aria|voiceover|keyboard navigation|keyboard accessibility|keyboard checks)\b/i.test(text)
   ) {
     skills = skills.filter((id) => id !== 'keyboard')
+  }
+  if (skills.includes('usability-testing')) {
+    const stripped = normalizeTerm(text.replace(/\b(?:usability|user)\s+testing\b/gi, ' '))
+    const hasSoftwareTesting = ['automated design-quality', 'automated checks', 'automated validation', 'validation tools', 'linting', 'guardrails', 'testing'].some((alias) =>
+      hasPhrase(stripped, normalizeTerm(alias)),
+    )
+    if (!hasSoftwareTesting) skills = skills.filter((id) => id !== 'testing')
   }
   return [...new Set(skills)]
 }

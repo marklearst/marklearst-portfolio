@@ -1098,7 +1098,10 @@ What you'll bring
 Compensation:
 - $160K – $180K • Offers Equity`)
   assert.equal(lunon.roleFamily, 'design-engineering')
-  assert.ok((lunon.score?.percent ?? 0) >= 90)
+  assert.ok((lunon.score?.percent ?? 0) >= 85)
+  const lunonUserTest = lunon.requirements.find((item) => /test with real clients/i.test(item.text))
+  assert.equal(lunonUserTest?.status, 'partial')
+  assert.notEqual(lunonUserTest?.evidenceId, 'a11y-companion')
   assert.ok(lunon.requirements.every((item) => !/\$160K/i.test(item.text)))
 
   const langchain = runDeterministicMatch(`Design Systems Engineer
@@ -1157,4 +1160,70 @@ What to expect
   assert.equal(thatch.roleFamily, 'design-engineering')
   assert.ok((thatch.score?.percent ?? 0) >= 90)
   assert.ok(thatch.requirements.every((item) => !/recruiter call/i.test(item.text)))
+})
+
+
+test('alternative-list credit stays scoped to skills inside the alternative group', () => {
+  const mixed = runDeterministicMatch(`Design Engineer
+Responsibilities
+- React and Go (or Python) experience required.
+- Experience with React, TypeScript, and modern styling (Tailwind, CSS Modules, styled-components, etc.).
+- Design systems experience (Figma, Sketch, or Adobe XD).
+- Build accessible React components with WCAG and ARIA.`)
+
+  const goPython = mixed.requirements.find((item) => /Go \(or Python\)/i.test(item.text))
+  assert.ok(goPython)
+  assert.notEqual(goPython.status, 'backed')
+  assert.equal(goPython.status, 'partial')
+  assert.match(goPython.reason, /Go/i)
+  assert.match(goPython.reason, /Python/i)
+  assert.ok((mixed.score?.percent ?? 100) < 100)
+
+  const styling = mixed.requirements.find((item) => /modern styling/i.test(item.text))
+  assert.equal(styling?.status, 'backed')
+
+  const designTools = mixed.requirements.find((item) => /Adobe XD/i.test(item.text))
+  assert.equal(designTools?.status, 'backed')
+})
+
+test('user testing is separated from automated software checks and never cites a11y Companion', () => {
+  const result = runDeterministicMatch(`Design Engineer
+Responsibilities
+- Build React and TypeScript design systems.
+- Test with users and run usability testing sessions on prototypes.
+- Write automated checks and unit tests with Playwright and Vitest.`)
+
+  const userTesting = result.requirements.find((item) => /Test with users/i.test(item.text))
+  assert.ok(userTesting)
+  assert.notEqual(userTesting.status, 'backed')
+  assert.notEqual(userTesting.evidenceId, 'a11y-companion')
+  assert.doesNotMatch(userTesting.reason, /a11y Companion/i)
+
+  const autoChecks = result.requirements.find((item) => /automated checks/i.test(item.text))
+  assert.equal(autoChecks?.status, 'backed')
+})
+
+test('candidate-focused About you headings are preserved as requirements', () => {
+  const result = runDeterministicMatch(`Senior Software Engineer
+Responsibilities
+- Build React, TypeScript, and CSS interfaces.
+- Maintain accessible design system components.
+About you
+- Strong production experience with Go and Kubernetes.
+- Deep knowledge of PostgreSQL and AWS infrastructure.`)
+
+  assert.ok(result.requirements.some((item) => /Go and Kubernetes/i.test(item.text) && item.status === 'missing'))
+  assert.ok(result.requirements.some((item) => /PostgreSQL and AWS/i.test(item.text) && item.status === 'missing'))
+  assert.ok((result.score?.percent ?? 100) < 100)
+})
+
+test('stripOtherTeamClauses retains technology duties like Work with Go and PostgreSQL', () => {
+  const result = runDeterministicMatch(`Software Engineer
+Responsibilities
+- Work with Go and PostgreSQL to build core services.
+- Work with Kubernetes and AWS for production deployments.
+- Build React and TypeScript interfaces for internal dashboards.
+- Collaborate closely with Product Managers and designers.`)
+
+  assert.equal(result.roleFamily, 'backend')
 })
