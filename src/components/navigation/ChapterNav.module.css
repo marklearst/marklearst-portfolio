@@ -29,7 +29,7 @@
 }
 
 .bar[data-docked] .backdrop {
-  opacity: calc(var(--dock-progress) * 0.88);
+  opacity: calc(var(--dock-progress) * 0.86);
   backdrop-filter: blur(var(--space-3));
   -webkit-backdrop-filter: blur(var(--space-3));
   mask-image: linear-gradient(to bottom, currentColor 0%, currentColor 82%, transparent 100%);
@@ -55,136 +55,271 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-1);
+  min-height: var(--space-12);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border-radius: var(--radius-3);
+  border: 1px solid var(--color-border-subtle);
   background: var(--color-surface);
-  overflow-x: clip;
 }
 
 .bar[data-docked] .nav {
-  background: var(--color-surface-raised);
+  border-color: var(--color-border-image);
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+  backdrop-filter: blur(var(--space-3));
+  -webkit-backdrop-filter: blur(var(--space-3));
   box-shadow: var(--shadow-card);
 }
 
-.scrollArea {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.scrollArea::-webkit-scrollbar {
-  display: none;
-}
-
-.track {
-  position: relative;
-  display: inline-flex;
-  min-width: 100%;
-}
-
-.indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: var(--radius-2);
-  background: var(--color-surface-raised);
-  outline: 2px solid var(--color-accent-primary);
-  outline-offset: -2px;
-  opacity: 0;
-  will-change: transform, width;
-}
-
-.bar[data-docked] .indicator {
-  background: var(--color-surface);
-}
-
-.list {
-  position: relative;
-  z-index: 1;
+/* Vertical tick cluster (||||||) */
+.ticks {
+  flex: 0 0 auto;
   display: flex;
-  align-items: stretch;
-  gap: var(--space-1);
+  align-items: center;
+  gap: calc(var(--space-1) * 1.5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  flex: 0 0 auto;
+.tickItem {
   display: flex;
+  align-items: center;
 }
 
-.link {
+.tickLink {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  min-height: var(--space-8);
+  padding-inline: calc(var(--space-1) * 0.25);
+  border-radius: var(--radius-1);
+  text-decoration: none;
+}
+
+/* Enlarged ergonomic hit area without bloating visual bar spacing */
+.tickLink::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--space-1) * -1) calc(var(--space-1) * -0.5);
+}
+
+.tickLink:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+.tickTrack {
+  position: relative;
+  display: block;
+  width: calc(var(--space-1) * 1.25);
+  height: var(--space-4);
+}
+
+.tickBase {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-1);
+  background: color-mix(in srgb, var(--color-ink-muted) 62%, var(--color-surface));
+  transition:
+    background-color var(--duration-feedback) var(--ease-out),
+    transform var(--duration-feedback) var(--ease-out);
+}
+
+.tickActive {
+  position: absolute;
+  inset: calc(var(--space-1) * -0.25) 0;
+  border-radius: var(--radius-1);
+  background: var(--color-accent-primary);
+}
+
+.divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: var(--space-4);
+  background: var(--color-border-subtle);
+}
+
+/* Active section title stage */
+.titleStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--space-8);
+  overflow: hidden;
+}
+
+.activeTitle {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  will-change: transform, opacity, filter;
+}
+
+/* Right-side chapters trigger */
+.menuButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) var(--ease-out),
+    color var(--duration-feedback) var(--ease-out),
+    transform var(--duration-feedback) var(--ease-out);
+}
+
+.menuButton:active {
+  transform: scale(0.97);
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+.menuButton[aria-expanded='true'] {
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+}
+
+.bar[data-docked] .menuButton[aria-expanded='true'] {
+  background: var(--color-surface);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chevron {
+  transition: transform var(--duration-feedback) var(--ease-out);
+}
+
+.chevron[data-open] {
+  transform: rotate(180deg);
+}
+
+/* Chapters dropdown popover */
+.menuPanel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--layer-dock);
+  width: min(100%, 24rem);
+  padding: var(--space-1);
+  border-radius: var(--radius-3);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-card);
+  transform-origin: top right;
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuItem {
+  display: flex;
+}
+
+.menuLink {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-height: var(--space-10);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-2);
   color: var(--color-ink-secondary);
   font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
   text-decoration: none;
-  white-space: nowrap;
-  transition: color var(--duration-feedback) var(--ease-out), transform var(--duration-feedback) var(--ease-out);
+  transition:
+    background-color var(--duration-feedback) var(--ease-out),
+    color var(--duration-feedback) var(--ease-out);
 }
 
-.link::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--space-1) * -1) 0;
+.menuLink:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: -2px;
 }
 
-.link:active {
-  transform: scale(0.97);
-}
-
-.link[data-active] {
+.menuLink[data-active] {
+  background: var(--color-surface);
   color: var(--color-ink-primary);
 }
 
-.link:focus-visible {
-  outline: 2px solid var(--color-accent-primary);
-  outline-offset: 2px;
-}
-
-.accentRect {
+.menuTick {
   flex: 0 0 auto;
   width: var(--space-1);
-  height: var(--space-3);
+  height: var(--space-4);
   border-radius: var(--radius-1);
-  background: var(--color-border-image);
-  transition: background-color var(--duration-feedback) var(--ease-out), transform var(--duration-feedback) var(--ease-out);
+  background: color-mix(in srgb, var(--color-ink-muted) 55%, var(--color-surface));
+  transition: background-color var(--duration-feedback) var(--ease-out);
 }
 
-.link[data-active] .accentRect {
+.menuLink[data-active] .menuTick {
   background: var(--color-accent-primary);
-  transform: scaleY(1.2);
 }
 
-.label {
-  display: inline-block;
-}
-
-.count {
+.menuIndex {
   flex: 0 0 auto;
-  padding-inline: var(--space-2) var(--space-3);
   color: var(--color-ink-muted);
-  font: var(--font-weight-medium) var(--text-caption)/var(--leading-caption) var(--font-body);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+
+.menuLink[data-active] .menuIndex {
+  color: var(--color-accent-text);
+}
+
+.menuLabel {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .link:hover {
+  .tickLink:hover .tickBase {
+    background: var(--color-ink-secondary);
+    transform: scaleY(1.12);
+  }
+
+  .menuButton:hover {
+    background: var(--color-surface-raised);
     color: var(--color-ink-primary);
   }
 
-  .link:hover .accentRect {
+  .bar[data-docked] .menuButton:hover {
+    background: var(--color-surface);
+  }
+
+  .menuLink:hover {
+    background: var(--color-surface);
+    color: var(--color-ink-primary);
+  }
+
+  .menuLink:hover .menuTick {
+    background: var(--color-ink-secondary);
+  }
+
+  .menuLink[data-active]:hover .menuTick {
     background: var(--color-accent-primary);
   }
 }
@@ -201,14 +336,14 @@
 
   .nav {
     gap: var(--space-2);
+    padding-inline: var(--space-2);
   }
 
-  .link {
-    min-height: var(--space-10);
-    padding: var(--space-2) var(--space-3);
+  .ticks {
+    gap: var(--space-1);
   }
 
-  .count {
-    padding-inline: var(--space-1) var(--space-2);
+  .menuPanel {
+    width: 100%;
   }
 }

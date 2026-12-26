@@ -1,13 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ChevronDownIcon } from '@/components/ui/Icon'
 import {
   computeActiveSection,
   computeDockProgress,
+  CHAPTER_MOTION,
+  computeTransitionDirection,
   createInterruptibleJump,
-  shortenChapterLabel,
 } from '@/lib/chapter-tracker'
-import { createSpring, type Spring } from '@/lib/spring'
 import styles from './ChapterNav.module.css'
 
 export interface ChapterNavProps {
@@ -21,24 +23,26 @@ const INTERRUPT_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'S
 
 /**
  * Sticky clickable section tracker for case studies and articles.
- * Docks smoothly below the global header before scrolling out of view, with a
- * scroll-ramped blur backdrop, a spring-driven accent rectangle, and
- * interruptible click-to-jump navigation.
+ * Features a crisp vertical tick cluster with a spring-gliding active accent bar,
+ * a directional blur-crossfade for the active section title, and a right-side
+ * chapters popover for quick jumping on desktop and mobile.
  */
 export function ChapterNav({ label, chapters }: ChapterNavProps) {
   const slotRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
-  const scrollAreaRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<HTMLOListElement>(null)
-  const indicatorRef = useRef<HTMLSpanElement>(null)
-  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const navShellRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const jumpRef = useRef(createInterruptibleJump())
-  const springRef = useRef<Spring | null>(null)
-  const indicatorMountedRef = useRef(false)
-  const [current, setCurrent] = useState(0)
-  const [docked, setDocked] = useState(false)
+  const activeTickLayoutId = useId()
+  const menuId = useId()
 
-  const prefersReduced = useCallback(() => {
+  const [current, setCurrent] = useState(0)
+  const [direction, setDirection] = useState<1 | -1>(1)
+  const [docked, setDocked] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  const checkReduced = useCallback(() => {
     if (typeof window === 'undefined') return true
     return (
       document.documentElement.dataset.motion === 'reduced' ||
@@ -46,66 +50,25 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
     )
   }, [])
 
-  const paintIndicator = useCallback((x: number, y: number, w: number, h: number) => {
-    const el = indicatorRef.current
-    if (!el) return
-    el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
-    el.style.width = `${Math.max(0, w).toFixed(2)}px`
-    el.style.height = `${Math.max(0, h).toFixed(2)}px`
-    el.style.opacity = w > 0 ? '1' : '0'
-  }, [])
-
-  const measureItem = useCallback((index: number) => {
-    const list = listRef.current
-    const item = itemRefs.current[index]
-    if (!list || !item) return null
-    return {
-      x: item.offsetLeft,
-      y: item.offsetTop,
-      w: item.offsetWidth,
-      h: item.offsetHeight,
-    }
-  }, [])
-
-  // Keep the horizontal strip centered on the active item on narrow screens
-  // without ever touching vertical page scroll.
-  const centerActiveInStrip = useCallback((index: number, instant: boolean) => {
-    const area = scrollAreaRef.current
-    const item = itemRefs.current[index]
-    if (!area || !item) return
-    if (area.scrollWidth <= area.clientWidth + 2) return
-    const targetLeft = Math.max(0, item.offsetLeft - (area.clientWidth - item.offsetWidth) / 2)
-    area.scrollTo({ left: targetLeft, behavior: instant ? 'auto' : 'smooth' })
-  }, [])
-
-  // Position or glide the accent rectangle whenever the active section or dock state changes.
-  useLayoutEffect(() => {
-    const rect = measureItem(current)
-    if (!rect) return
-    if (!springRef.current) {
-      springRef.current = createSpring(
-        ([x, y, w, h]) => paintIndicator(x, y, w, h),
-        () => (prefersReduced() ? 0 : 280),
-        0.08,
-      )
-    }
-    const spring = springRef.current
-    const instant = !indicatorMountedRef.current || prefersReduced()
-    if (instant) {
-      spring.set([rect.x, rect.y, rect.w, rect.h])
-      paintIndicator(rect.x, rect.y, rect.w, rect.h)
-      indicatorMountedRef.current = true
-    } else {
-      spring.to([rect.x, rect.y, rect.w, rect.h])
-    }
-    centerActiveInStrip(current, instant)
-  }, [current, docked, measureItem, paintIndicator, prefersReduced, centerActiveInStrip])
-
   useEffect(() => {
+    const update = () => setReducedMotion(checkReduced())
+    update()
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    media.addEventListener('change', update)
+    const observer = new MutationObserver(update)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] })
     return () => {
-      springRef.current?.stop()
-      springRef.current = null
+      media.removeEventListener('change', update)
+      observer.disconnect()
     }
+  }, [checkReduced])
+
+  const updateCurrent = useCallback((next: number) => {
+    setCurrent((prev) => {
+      if (prev === next) return prev
+      setDirection(computeTransitionDirection(prev, next))
+      return next
+    })
   }, [])
 
   useEffect(() => {
@@ -126,11 +89,6 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
       // Keep the inline slot height synced so docking never causes layout shift.
       const barHeight = bar.getBoundingClientRect().height
       if (barHeight > 0) slot.style.minHeight = `${Math.ceil(barHeight)}px`
-      const rect = measureItem(current)
-      if (rect && springRef.current) {
-        springRef.current.set([rect.x, rect.y, rect.w, rect.h])
-        paintIndicator(rect.x, rect.y, rect.w, rect.h)
-      }
     }
 
     let frame = 0
@@ -155,7 +113,7 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
         atBottom,
       })
       const resolved = jumpRef.current.resolve(liveIndex, window.scrollY, performance.now())
-      setCurrent((prev) => (prev === resolved ? prev : resolved))
+      updateCurrent(resolved)
     }
 
     const queue = () => {
@@ -177,7 +135,6 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
       queue()
     })
     if (slot.parentElement) resize.observe(slot.parentElement)
-    if (listRef.current) resize.observe(listRef.current)
 
     measureInsets()
     queue()
@@ -196,34 +153,63 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
       window.removeEventListener('touchstart', cancelJump)
       window.removeEventListener('keydown', onKeyInterrupt)
     }
-  }, [chapters, current, measureItem, paintIndicator])
+  }, [chapters, updateCurrent])
 
-  const handleJump = useCallback((index: number, id: string, event: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById(id)
-    if (!target) return
-    event.preventDefault()
-
-    const headerBottom = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
-    const barHeight = barRef.current?.getBoundingClientRect().height ?? 0
-    const clearance = headerBottom + barHeight + 20
-    const targetScrollY = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - clearance))
-
-    const reduced = prefersReduced()
-    if (!reduced) {
-      jumpRef.current.start(index, targetScrollY, performance.now())
-    } else {
-      jumpRef.current.cancel()
+  // Dismiss chapter popover on Escape or outside click
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!navShellRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
     }
-    setCurrent(index)
-
-    if (window.location.hash !== `#${id}`) {
-      window.history.replaceState(null, '', `#${id}`)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuButtonRef.current?.focus()
+      }
     }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
 
-    window.scrollTo({ top: targetScrollY, behavior: reduced ? 'auto' : 'smooth' })
-    target.tabIndex = -1
-    target.focus({ preventScroll: true })
-  }, [prefersReduced])
+  const handleJump = useCallback(
+    (index: number, id: string, event: React.MouseEvent<HTMLAnchorElement>) => {
+      const target = document.getElementById(id)
+      if (!target) return
+      event.preventDefault()
+      setMenuOpen(false)
+
+      const headerBottom = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
+      const barHeight = barRef.current?.getBoundingClientRect().height ?? 0
+      const clearance = headerBottom + barHeight + 20
+      const targetScrollY = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - clearance))
+
+      const reduced = checkReduced()
+      if (!reduced) {
+        jumpRef.current.start(index, targetScrollY, performance.now())
+      } else {
+        jumpRef.current.cancel()
+      }
+      updateCurrent(index)
+
+      if (window.location.hash !== `#${id}`) {
+        window.history.replaceState(null, '', `#${id}`)
+      }
+
+      window.scrollTo({ top: targetScrollY, behavior: reduced ? 'auto' : 'smooth' })
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+    },
+    [checkReduced, updateCurrent],
+  )
+
+  const activeChapter = chapters[current] ?? chapters[0]
+  if (!activeChapter) return null
 
   return (
     <div className={styles.slot} ref={slotRef} data-component='ChapterNav' data-inspect='Section tracker'>
@@ -233,40 +219,123 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
         data-docked={docked || undefined}
       >
         <div className={styles.backdrop} aria-hidden='true' />
-        <div className={styles.inner}>
+        <div className={styles.inner} ref={navShellRef}>
           <nav aria-label={label} className={styles.nav}>
-            <div className={styles.scrollArea} ref={(el) => { scrollAreaRef.current = el }}>
-              <div className={styles.track}>
-                <span ref={indicatorRef} className={styles.indicator} aria-hidden='true' />
-                <ol ref={listRef} className={styles.list}>
-                {chapters.map(({ id, label: name }, index) => {
-                  const shortName = shortenChapterLabel(name)
-                  const isActive = current === index
-                  return (
-                    <li key={id} className={styles.item}>
-                      <a
-                        ref={(el) => { itemRefs.current[index] = el }}
-                        href={`#${id}`}
-                        className={styles.link}
-                        data-active={isActive || undefined}
-                        aria-current={isActive ? 'location' : undefined}
-                        title={shortName !== name ? name : undefined}
-                        aria-label={shortName !== name ? name : undefined}
-                        onClick={(event) => handleJump(index, id, event)}
-                      >
-                        <span className={styles.accentRect} aria-hidden='true' />
-                        <span className={styles.label}>{shortName}</span>
-                      </a>
-                    </li>
-                  )
-                })}
-                </ol>
-              </div>
+            <ol className={styles.ticks} aria-label='Section progress'>
+              {chapters.map(({ id, label: name }, index) => {
+                const isActive = current === index
+                return (
+                  <li key={id} className={styles.tickItem}>
+                    <a
+                      href={`#${id}`}
+                      className={styles.tickLink}
+                      data-active={isActive || undefined}
+                      aria-current={isActive ? 'location' : undefined}
+                      aria-label={`Section ${index + 1} of ${chapters.length}: ${name}`}
+                      title={name}
+                      onClick={(event) => handleJump(index, id, event)}
+                    >
+                      <span className={styles.tickTrack} aria-hidden='true'>
+                        <span className={styles.tickBase} />
+                        {isActive && (
+                          <motion.span
+                            layoutId={activeTickLayoutId}
+                            className={styles.tickActive}
+                            transition={reducedMotion ? CHAPTER_MOTION.instant : CHAPTER_MOTION.tickSpring}
+                          />
+                        )}
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ol>
+
+            <span className={styles.divider} aria-hidden='true' />
+
+            <div className={styles.titleStage} aria-live='polite' aria-atomic='true'>
+              <AnimatePresence mode='popLayout' initial={false} custom={direction}>
+                <motion.span
+                  key={activeChapter.id}
+                  custom={direction}
+                  className={styles.activeTitle}
+                  initial={
+                    reducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, y: direction * 6, filter: 'blur(2px)' }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={
+                    reducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          y: direction * -6,
+                          filter: 'blur(2px)',
+                          transition: CHAPTER_MOTION.titleExit,
+                        }
+                  }
+                  transition={reducedMotion ? CHAPTER_MOTION.instant : CHAPTER_MOTION.titleEnter}
+                >
+                  {activeChapter.label}
+                </motion.span>
+              </AnimatePresence>
             </div>
-            <span className={styles.count} aria-hidden='true'>
-              {current + 1} / {chapters.length}
-            </span>
+
+            <button
+              ref={menuButtonRef}
+              type='button'
+              className={styles.menuButton}
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              aria-haspopup='true'
+              aria-label={`${label}: ${current + 1} of ${chapters.length}. Toggle chapter list`}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className={styles.count} aria-hidden='true'>
+                {current + 1} / {chapters.length}
+              </span>
+              <ChevronDownIcon size={15} className={styles.chevron} data-open={menuOpen || undefined} />
+            </button>
           </nav>
+
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                id={menuId}
+                role='region'
+                aria-label={`${label} list`}
+                className={styles.menuPanel}
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.985 }}
+                transition={reducedMotion ? CHAPTER_MOTION.instant : CHAPTER_MOTION.menuTransition}
+              >
+                <ol className={styles.menuList}>
+                  {chapters.map(({ id, label: name }, index) => {
+                    const isActive = current === index
+                    return (
+                      <li key={id} className={styles.menuItem}>
+                        <a
+                          href={`#${id}`}
+                          className={styles.menuLink}
+                          data-active={isActive || undefined}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={(event) => handleJump(index, id, event)}
+                        >
+                          <span className={styles.menuTick} aria-hidden='true' />
+                          <span className={styles.menuIndex} aria-hidden='true'>
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span className={styles.menuLabel}>{name}</span>
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
