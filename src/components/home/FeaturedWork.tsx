@@ -38,7 +38,7 @@ const SHOWCASES: ProjectShowcase[] = [
     id: 'primitree',
     project: getProjectBySlug('primitree'),
     discipline: 'Design tokens and developer tooling',
-    summary: <>I built Primitree to check which layers own values and which must reference them. It governs this site, from the accent you can change on <Link href='/system'>the system page</Link> to the motion you can reduce.</>,
+    summary: <>Primitree checks which token layers own raw values and which must reference them, failing the build when a layer leaks. It governs this site, from the accent on <Link href='/system'>the system page</Link> to reduced motion.</>,
     note: 'Creator and maintainer · TypeScript and design tokens',
   },
   {
@@ -46,7 +46,7 @@ const SHOWCASES: ProjectShowcase[] = [
     id: 'skydio',
     project: getProjectBySlug('skydio'),
     discipline: 'React component architecture',
-    summary: 'I built the component architecture for Skydio’s Autonomy Widget. Typed configuration decides the controls; a provider lets the widget or its host own state. The widget shipped in a Skydio software release.',
+    summary: 'Typed configuration drives every control in Skydio’s Autonomy Widget, while a provider lets either the widget or its host own state. Shipped in a Skydio software release.',
     note: 'Frontend consultant · Component architecture & Storybook',
   },
   {
@@ -54,7 +54,7 @@ const SHOWCASES: ProjectShowcase[] = [
     id: 'glucoseiq',
     project: getProjectBySlug('glucoseiq'),
     discipline: 'TypeScript data layer and SVG charts',
-    summary: 'I built GlucoseIQ, a TypeScript toolkit for glucose products. It reports validity and data sufficiency separately, so a Time in Range number from patchy readings is never mistaken for a complete record.',
+    summary: 'GlucoseIQ separates validity from data sufficiency in its TypeScript engine, so a Time in Range figure from patchy CGM readings is never presented as a complete 14-day record.',
     note: 'Creator and maintainer · TypeScript, React, and SVG',
   },
   {
@@ -62,7 +62,7 @@ const SHOWCASES: ProjectShowcase[] = [
     id: 'a11y-companion',
     project: getProjectBySlug('a11y-companion'),
     discipline: 'Accessibility in Figma and FigJam',
-    summary: 'I built a11y Companion to keep accessibility evidence in Figma and FigJam. Each approval records the checklist state, so changed evidence asks for another review.',
+    summary: 'a11y Companion stores accessibility evidence directly on the Figma and FigJam canvas. Each sign-off snapshots the checklist state, so edited evidence automatically flags a re-review.',
     note: 'Creator and maintainer · Figma and FigJam',
   },
   {
@@ -70,7 +70,7 @@ const SHOWCASES: ProjectShowcase[] = [
     id: 'hailstorm',
     project: getProjectBySlug('hailstorm'),
     discipline: 'Design system modernization',
-    summary: "I maintain a fork of Abusix's Hailstorm design system. I moved it to React 19, Tailwind v4 tokens, and Storybook 10 without changing the component APIs, with WCAG 2.2 AA keyboard and focus defaults.",
+    summary: "Modernized Abusix's Hailstorm design system to React 19, Tailwind v4 tokens, and Storybook 10 without breaking existing component APIs, adding WCAG 2.2 AA keyboard and focus defaults.",
     note: 'Design systems engineer · Open source modernization',
   },
 ]

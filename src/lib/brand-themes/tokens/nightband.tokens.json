@@ -1,25 +1,25 @@
 {
-  "$description": "Nightband Radio (invented): dark broadcast console theme.",
+  "$description": "WRKM 91.7 FM — dark broadcast console brand tokens",
   "surface": {
     "$type": "color",
     "canvas": {
-      "$value": "#171A20",
+      "$value": "#12151B",
       "$description": "Booking screen surface, the same as the card surface"
     },
     "card": {
-      "$value": "#171A20",
+      "$value": "#12151B",
       "$description": "Booking screen surface"
     },
     "field": {
-      "$value": "#111419",
+      "$value": "#1B2029",
       "$description": "Input and picker surface"
     },
     "subtle": {
-      "$value": "#212630",
+      "$value": "#1C212B",
       "$description": "Secondary row and status surface"
     },
     "subtleHover": {
-      "$value": "#2B313E",
+      "$value": "#252C39",
       "$description": "Hover surface for secondary controls"
     },
     "scheme": {
@@ -31,15 +31,15 @@
   "ink": {
     "$type": "color",
     "primary": {
-      "$value": "#F3F5F8",
+      "$value": "#F4F6FA",
       "$description": "Headings, labels, and field values"
     },
     "secondary": {
-      "$value": "#B7C0CE",
+      "$value": "#BCC5D4",
       "$description": "Descriptions and supporting copy"
     },
     "muted": {
-      "$value": "#96A2B4",
+      "$value": "#9BA7BA",
       "$description": "Meta details and helper captions"
     },
     "error": {
@@ -61,12 +61,12 @@
   "border": {
     "color": {
       "$type": "color",
-      "$value": "#2F3644",
+      "$value": "#2C3442",
       "$description": "Default framing border"
     },
     "strong": {
       "$type": "color",
-      "$value": "#68758C",
+      "$value": "#7E8DA3",
       "$description": "Interactive control border"
     },
     "error": {
@@ -234,44 +234,44 @@
     },
     "rule": {
       "$type": "dimension",
-      "$value": "0px",
+      "$value": "1px",
       "$description": "Rule under the wordmark row"
     },
     "ruleColor": {
       "$type": "color",
-      "$value": "#F0A500",
+      "$value": "#2C3442",
       "$description": "Rule under the wordmark row"
     }
   },
   "field": {
     "fill": {
       "$type": "color",
-      "$value": "#5C677C",
+      "$value": "#1B2029",
       "$description": "Field fill, at least 3:1 against the surface"
     },
     "hover": {
       "$type": "color",
-      "$value": "#667185",
+      "$value": "#222936",
       "$description": "Field fill on hover"
     },
     "border": {
       "$type": "color",
-      "$value": "#5C677C",
+      "$value": "#7E8DA3",
       "$description": "Field border, the same as the fill"
     },
     "placeholder": {
       "$type": "color",
-      "$value": "#F3F5F8",
+      "$value": "#A0ADC0",
       "$description": "Placeholder text"
     },
     "sideWidth": {
       "$type": "dimension",
-      "$value": "0px",
+      "$value": "1px",
       "$description": "Field border on the top, left, and right"
     },
     "bottomWidth": {
       "$type": "dimension",
-      "$value": "0px",
+      "$value": "1px",
       "$description": "Field border on the bottom"
     },
     "radius": {
@@ -286,12 +286,12 @@
     },
     "detail": {
       "$type": "color",
-      "$value": "#F3F5F8",
+      "$value": "#A8B5C7",
       "$description": "Secondary detail text inside a field, such as the deck or seats left"
     },
     "errorBorder": {
       "$type": "color",
-      "$value": "#FFD6D6",
+      "$value": "#FF8A8A",
       "$description": "Field edge when the name is missing, at least 3:1 against the surface and the field fill"
     }
   }

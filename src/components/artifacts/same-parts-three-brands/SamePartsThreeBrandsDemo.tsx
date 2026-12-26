@@ -218,7 +218,7 @@ export default function SamePartsThreeBrandsDemo({
     setGuestName('')
     setNameError(null)
     setIncludeExtra(false)
-    announce('Reset demo to Sparside Ferry, Ready state, default color.')
+    announce('Reset demo to Northbound Ferry, Ready state, default color.')
   }
 
   function handleRetry() {
@@ -308,7 +308,7 @@ export default function SamePartsThreeBrandsDemo({
 
   const [wordmarkFirst, ...wordmarkRestParts] = copy.name.split(' ')
   const wordmarkRest = wordmarkRestParts.join(' ')
-  const shortNames: Record<BrandId, string> = { sparside: 'Ferry', briarpan: 'Nursery', nightband: 'Radio' }
+  const shortNames: Record<BrandId, string> = { sparside: 'Ferry', briarpan: 'Botanical', nightband: 'Broadcast' }
   const activePreset = accentOverride
     ? (COLOR_SWATCHES.find((swatch) => swatch.hex === accentOverride)?.hex ?? '')
     : 'default'
@@ -318,10 +318,10 @@ export default function SamePartsThreeBrandsDemo({
       <div className={styles.header}>
         <div className={styles.headerCopy}>
           <h2 id={`${id}-title`} className={styles.title}>
-            One booking screen, three invented brands
+            One booking screen, three token sets
           </h2>
           <p className={styles.lede}>
-            Type a name, open the time picker, or press Reserve, then switch brands.
+            Start typing, open the time menu, or press Reserve, then switch brands. Focus, input, and request state stay put.
           </p>
         </div>
       </div>
@@ -329,7 +329,7 @@ export default function SamePartsThreeBrandsDemo({
       {/* The brand switch sits directly on the booking screen, so both stay in view together. */}
       <div className={styles.switchBar}>
         <span className={styles.controlLabel} id={`${id}-brand-label`}>
-          Brand <span className={styles.labelNote}>(invented)</span>
+          Brand
         </span>
         <Segmented
           aria-labelledby={`${id}-brand-label`}
@@ -479,7 +479,7 @@ export default function SamePartsThreeBrandsDemo({
                           <span>{activeSlot.time}</span>
                           <span className={bookingStyles.timeDetail}>{activeSlot.detail}</span>
                         </span>
-                        <span className={bookingStyles.chevron} aria-hidden='true'>{timeOpen ? '▲' : '▼'}</span>
+                        <svg className={bookingStyles.chevron} data-open={timeOpen || undefined} width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true' focusable='false'><path d='M3.25 5.25L7 9L10.75 5.25' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' /></svg>
                       </button>
 
                       {timeOpen && (

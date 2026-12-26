@@ -1,7 +1,7 @@
 ---
 title: Same parts, three brands
 slug: same-parts-three-brands
-summary: One booking screen, three invented businesses. Only the token values change, and the contrast rules stay on.
+summary: One booking screen across three distinct brands. Only token values change; contrast and target-size rules stay enforced.
 tags:
   - design-systems
   - tokens
@@ -13,22 +13,22 @@ pinned: false
 
 <InteractiveArticle demo={<SamePartsThreeBrands />}>
 
-Type part of a name, open the time picker, or press Reserve, then switch brands. Your text, focus, open menu, and loading state stay where they are.
+Type part of a name, open the time picker, or press Reserve, then switch brands. Your input, focus, open menu, and in-flight request stay where they are.
 
-### What stays the same
+### What stays fixed
 
-One React tree and one CSS module run all three screens. The structure, labels, keyboard order, and states stay the same across businesses. A brand switch only changes the CSS custom properties on the screen. The screen stays on the page, so an open menu stays open and a reservation still being sent finishes normally.
+One React tree and one CSS module drive all three screens. Structure, labels, keyboard order, and async states never change. Switching brands only swaps the CSS custom properties on the container—the component stays mounted, so open menus stay open and an in-flight reservation finishes normally.
 
-### What a brand may change
+### What a brand owns
 
-A brand owns its surfaces, inks, accent fill, wordmark, heading scale, field treatment, corner shape, and spacing. Those values live in its token file.
+Each brand controls its surfaces, inks, accent fill, wordmark, heading scale, field geometry, corner radius, and spacing density inside its own token file.
 
-### What a brand may not change
+### What a brand cannot break
 
-A brand cannot break contrast, shrink a touch target, hide a focus ring, or drop an accessible name. Every control stays at least 44px tall. When you pick a brand color, the demo measures white and dark ink against it. If white drops below 4.5:1, the label switches to dark ink. If neither ink reaches 4.5:1, the demo rejects the color and keeps the last safe one. If the color drops below 3:1 against the surface, the focus ring switches to primary ink.
+No brand can drop contrast, shrink a hit target, hide a focus ring, or strip an accessible name. Every interactive control holds a 44px minimum height. When you override the accent color, the screen checks white and dark ink against it: if white falls under 4.5:1, the label flips to dark ink; if neither reaches 4.5:1, the override is rejected and the last passing color stays. If the accent drops under 3:1 against the surface, the focus ring falls back to primary ink.
 
 ### Where tokens stop
 
-Tokens can change surface, type, shape, and density on one layout. They cannot turn this booking form into a two-step checkout or a seat map. When two brands need different flows or a different order of information, they need separate layouts built from the same components.
+Tokens reshape surface, type, corners, and density on a shared layout. They do not turn a single-step booking form into a multi-step checkout or a seat map. When brands diverge on workflow or information order, they need separate layouts composed from the same underlying components.
 
 </InteractiveArticle>
