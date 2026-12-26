@@ -147,6 +147,7 @@ export default function WorkBrowser({ items }: { items: readonly WorkItem[] }) {
             className={styles.panel}
             data-work-project={item.id}
             data-active={value === item.id}
+            hidden={value !== item.id}
             inert={value !== item.id}
             aria-hidden={value !== item.id}
           >

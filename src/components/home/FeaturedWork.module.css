@@ -150,10 +150,20 @@
 
 .browser[data-motion='false'] .projectChoice { transition: none; }
 
-.panels { display: grid; min-width: 0; }
+.panels { position: relative; display: grid; min-width: 0; }
 
 .panels[data-swiping] { overflow: clip; cursor: grabbing; }
-.panels[data-swiping] .panel[data-swipe-visible] { visibility: visible; will-change: transform; }
+.panels[data-swiping] .panel[data-swipe-visible] {
+  display: block;
+  visibility: visible;
+  will-change: transform;
+}
+.panels[data-swiping] .panel[data-swipe-visible][data-active='false'] {
+  position: absolute;
+  inset: 0 0 auto;
+  max-height: 100%;
+  overflow: hidden;
+}
 .browser .panels[data-swiping] .panel[data-swipe-visible] .figure,
 .browser .panels[data-swiping] .panel[data-swipe-visible] .projectContent { animation: none; }
 .panels[data-swiping] .imageLink { cursor: grabbing; }
@@ -162,44 +172,41 @@
 .panel {
   grid-area: 1 / 1;
   min-width: 0;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /*
- * Every panel shares one grid cell, so an inactive panel left in flow would
- * stretch the stage to the tallest project and leave a void under shorter ones.
- * Inactive panels leave the flow and stay clipped to the active panel's box;
- * they remain in the DOM for the tabs' aria-controls and for swipe.
+ * Inactive panels stay in the DOM for aria-controls and swipe, but display: none
+ * guarantees no child chart, code block, or copy can ever paint over the active
+ * panel or stretch the stage height.
  */
+.panel[hidden],
 .panel[data-active='false'] {
-  position: absolute;
-  inset: 0 0 auto;
-  max-height: 100%;
-  overflow: hidden;
+  display: none;
+  pointer-events: none;
 }
 
 .panel[data-active='true'] {
   position: relative;
+  display: block;
   visibility: visible;
   pointer-events: auto;
 }
 
 .browser[data-motion='true'] .panel[data-active='true'] .figure {
-  animation: preview-arrive var(--duration-handoff) var(--ease-out) both;
+  animation: preview-arrive var(--duration-hover) var(--ease-out) both;
 }
 
 .browser[data-motion='true'] .panel[data-active='true'] .projectContent {
-  animation: description-arrive var(--duration-handoff) var(--ease-out) both;
+  animation: description-arrive var(--duration-hover) var(--ease-out) both;
 }
 
 @keyframes preview-arrive {
-  from { opacity: .35; transform: translateY(var(--space-6)); }
+  from { opacity: 0; transform: translateY(var(--space-1)); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes description-arrive {
-  from { opacity: .35; transform: translateY(var(--space-3)); }
+  from { opacity: 0; transform: translateY(var(--space-1)); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -373,7 +380,9 @@
 :global([data-motion='reduced']) .imageLink:hover img,
 :global([data-motion='reduced']) .imageLink:active img { transform: none; }
 
-:global([data-motion='reduced']) .liveStage { animation: none; }
+:global([data-motion='reduced']) .liveStage,
+:global([data-motion='reduced']) .panel[data-active='true'] .figure,
+:global([data-motion='reduced']) .panel[data-active='true'] .projectContent { animation: none; }
 
 :global([data-motion='reduced']) .projectChoice:active { scale: none; }
 

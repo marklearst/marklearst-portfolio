@@ -1,13 +1,13 @@
 {
-  "$description": "Briarpan Nursery (invented): warm daylight greenhouse workshop theme.",
+  "$description": "Alder & Clay — botanical conservatory brand tokens",
   "surface": {
     "$type": "color",
     "canvas": {
-      "$value": "#FBF8F1",
+      "$value": "#FAF6EE",
       "$description": "Booking screen surface, the same as the card surface"
     },
     "card": {
-      "$value": "#FBF8F1",
+      "$value": "#FAF6EE",
       "$description": "Booking screen surface"
     },
     "field": {
@@ -15,11 +15,11 @@
       "$description": "Input and picker surface"
     },
     "subtle": {
-      "$value": "#E7DFCE",
+      "$value": "#EAE2D2",
       "$description": "Secondary row and status surface"
     },
     "subtleHover": {
-      "$value": "#DDD3BD",
+      "$value": "#DFD5C0",
       "$description": "Hover surface for secondary controls"
     },
     "scheme": {
@@ -54,7 +54,7 @@
   "accent": {
     "$type": "color",
     "fill": {
-      "$value": "#2D5A3D",
+      "$value": "#1F4F36",
       "$description": "Primary action and active selection fill"
     }
   },
@@ -66,7 +66,7 @@
     },
     "strong": {
       "$type": "color",
-      "$value": "#7D7563",
+      "$value": "#6F6858",
       "$description": "Interactive control border"
     },
     "error": {
@@ -98,7 +98,7 @@
     },
     "headingSize": {
       "$type": "dimension",
-      "$value": "1.5rem",
+      "$value": "1.625rem",
       "$description": "Booking title size"
     },
     "headingWeight": {
@@ -239,24 +239,24 @@
     },
     "ruleColor": {
       "$type": "color",
-      "$value": "#2D5A3D",
+      "$value": "#1F4F36",
       "$description": "Rule under the wordmark row"
     }
   },
   "field": {
     "fill": {
       "$type": "color",
-      "$value": "#FBF8F1",
+      "$value": "#FAF6EE",
       "$description": "Field fill, the same as the surface for an underlined field"
     },
     "hover": {
       "$type": "color",
-      "$value": "#E7DFCE",
+      "$value": "#EAE2D2",
       "$description": "Field fill on hover"
     },
     "border": {
       "$type": "color",
-      "$value": "#7D7563",
+      "$value": "#6F6858",
       "$description": "Underline, at least 3:1 against the surface"
     },
     "placeholder": {
@@ -271,7 +271,7 @@
     },
     "bottomWidth": {
       "$type": "dimension",
-      "$value": "2px",
+      "$value": "1.5px",
       "$description": "Field border on the bottom"
     },
     "radius": {

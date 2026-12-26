@@ -35,7 +35,6 @@ function BrandSwitchPreview() {
   const [brand, setBrand] = useState<BrandId>(BRAND_IDS[0])
   const { vars } = buildDemoStyle(brand, null)
   const copy = BRAND_COPY[brand]
-  const tokens = BRAND_TOKENS[brand]
   return (
     <div className={styles.brands}>
       <div className={styles.brandChoices} role='group' aria-label='Preview a brand'>
@@ -52,13 +51,13 @@ function BrandSwitchPreview() {
               aria-hidden='true'
               style={{ background: BRAND_TOKENS[id].accent.fill.$value, borderRadius: BRAND_TOKENS[id].radius.button.$value }}
             />
-            <span className={styles.brandName}>{BRAND_COPY[id].name.split(' ')[0]}</span>
+            <span className={styles.brandName}>{id === 'briarpan' ? 'Alder & Clay' : id === 'nightband' ? 'WRKM 91.7' : 'Northbound'}</span>
           </button>
         ))}
       </div>
       <div className={styles.brandCard} style={vars as CSSProperties} data-brand={brand}>
         <span className={styles.brandTitle}>{copy.bookingTitle}</span>
-        <span className={styles.brandMeta}>{tokens.radius.button.$value} button corners</span>
+        <span className={styles.brandMeta}>{brand === 'sparside' ? '3px corners · boxed' : brand === 'briarpan' ? '999px pill · serif' : '0px sharp · dark'}</span>
         <span className={styles.brandAction}>{copy.actionLabel}</span>
       </div>
     </div>

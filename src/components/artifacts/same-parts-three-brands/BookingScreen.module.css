@@ -225,7 +225,12 @@
 
 .chevron {
   flex-shrink: 0;
-  font-size: var(--text-caption);
+  color: var(--demo-ink-secondary);
+  transition: transform var(--duration-hover) var(--ease-out);
+}
+
+.chevron[data-open] {
+  transform: rotate(180deg);
 }
 
 .timeList {
@@ -556,4 +561,18 @@
 /* Status messages take the full row so they are not squeezed beside the party size. */
 .screen:is([data-state='loading'], [data-state='empty'], [data-state='error']) .fieldRow {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.primaryBtn:active:not(:disabled),
+.secondaryBtn:active:not(:disabled),
+.stepBtn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+:global([data-motion='reduced']) .primaryBtn:active:not(:disabled),
+:global([data-motion='reduced']) .secondaryBtn:active:not(:disabled),
+:global([data-motion='reduced']) .stepBtn:active:not(:disabled),
+:global([data-motion='reduced']) .chevron {
+  transform: none;
+  transition: none;
 }

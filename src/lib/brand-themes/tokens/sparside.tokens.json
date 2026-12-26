@@ -1,5 +1,5 @@
 {
-  "$description": "Sparside Ferry (invented): cool maritime timetable theme.",
+  "$description": "Northbound Ferry — maritime timetable brand tokens",
   "surface": {
     "$type": "color",
     "canvas": {
@@ -54,7 +54,7 @@
   "accent": {
     "$type": "color",
     "fill": {
-      "$value": "#145374",
+      "$value": "#0F4468",
       "$description": "Primary action and active selection fill"
     }
   },
@@ -66,7 +66,7 @@
     },
     "strong": {
       "$type": "color",
-      "$value": "#6C8398",
+      "$value": "#5F7890",
       "$description": "Interactive control border"
     },
     "error": {
@@ -239,7 +239,7 @@
     },
     "ruleColor": {
       "$type": "color",
-      "$value": "#145374",
+      "$value": "#0F4468",
       "$description": "Rule under the wordmark row"
     }
   },
@@ -256,7 +256,7 @@
     },
     "border": {
       "$type": "color",
-      "$value": "#6C8398",
+      "$value": "#5F7890",
       "$description": "Field border, at least 3:1 against the surface"
     },
     "placeholder": {
