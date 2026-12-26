@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDownIcon } from '@/components/ui/Icon'
 import {
@@ -32,6 +32,7 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
   const barRef = useRef<HTMLDivElement>(null)
   const navShellRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuPanelRef = useRef<HTMLDivElement>(null)
   const jumpRef = useRef(createInterruptibleJump())
   const activeTickLayoutId = useId()
   const menuId = useId()
@@ -177,6 +178,24 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
     }
   }, [menuOpen])
 
+  // On short viewports the chapter list scrolls inside the panel, so bring the
+  // current chapter into view when the list opens. Scroll only the panel itself;
+  // scrollIntoView could also move the page.
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    const panel = menuPanelRef.current
+    const active = panel?.querySelector<HTMLElement>('[data-active]')
+    if (!panel || !active || panel.scrollHeight <= panel.clientHeight) return
+    const panelRect = panel.getBoundingClientRect()
+    const activeRect = active.getBoundingClientRect()
+    const inset = parseFloat(getComputedStyle(panel).paddingTop) || 0
+    if (activeRect.top < panelRect.top + inset) {
+      panel.scrollTop -= panelRect.top + inset - activeRect.top
+    } else if (activeRect.bottom > panelRect.bottom - inset) {
+      panel.scrollTop += activeRect.bottom - (panelRect.bottom - inset)
+    }
+  }, [menuOpen])
+
   const handleJump = useCallback(
     (index: number, id: string, event: React.MouseEvent<HTMLAnchorElement>) => {
       const target = document.getElementById(id)
@@ -302,6 +321,7 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
           <AnimatePresence>
             {menuOpen && (
               <motion.div
+                ref={menuPanelRef}
                 id={menuId}
                 role='region'
                 aria-label={`${label} list`}

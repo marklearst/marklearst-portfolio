@@ -226,6 +226,17 @@
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-card);
   transform-origin: top right;
+  /* The docked bar is fixed, so a list taller than the space under it can never be
+     reached by scrolling the page. Cap the panel to that space (header + docked bar
+     + gap above the panel, plus a small gap below) and let the list scroll inside. */
+  max-height: min(
+    calc(var(--space-16) * 5),
+    calc(100dvh - var(--site-header-height) - var(--space-16) - var(--space-2) - env(safe-area-inset-bottom, 0px))
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
 }
 
 .menuList {
