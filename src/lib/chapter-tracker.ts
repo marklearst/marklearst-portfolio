@@ -39,6 +39,14 @@ export function computeDockProgress(slotTop: number, headerBottom: number, rampP
 }
 
 /**
+ * Directional sign (+1 moving forward through sections, -1 moving back)
+ * used to drive subtle vertical crossfade choreography on the active chapter title.
+ */
+export function computeTransitionDirection(previousIndex: number, nextIndex: number): 1 | -1 {
+  return nextIndex >= previousIndex ? 1 : -1
+}
+
+/**
  * Shorten verbose section titles for compact horizontal tracker pills while
  * keeping natural word boundaries. Full title stays in aria-label / title.
  */
@@ -100,3 +108,12 @@ export function createInterruptibleJump(): InterruptibleJumpController {
     },
   }
 }
+
+/** Choreography timings (in seconds) aligned to the site's motion token scale. */
+export const CHAPTER_MOTION = {
+  tickSpring: { type: 'spring' as const, stiffness: 460, damping: 34, mass: 0.9 },
+  titleEnter: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const },
+  titleExit: { duration: 0.11, ease: [0.4, 0, 1, 1] as const },
+  menuTransition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const },
+  instant: { duration: 0 },
+} as const

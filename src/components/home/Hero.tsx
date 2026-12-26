@@ -18,7 +18,6 @@ export default function Hero() {
               <TrackedFragmentLink href='#work' event={{ type: 'hero', data: { action: 'view_work', location: 'hero' } }}>Explore the work <ArrowDownIcon /></TrackedFragmentLink>
               <a href='mailto:jobs@marklearst.com'>Let’s talk <ArrowUpRightIcon /></a>
             </div>
-            <p className={styles.matchNote}>If you have a job description, <Link href='/match'>I can match it here</Link>.</p>
           </div>
         </div>
       </div>

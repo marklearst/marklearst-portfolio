@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   computeActiveSection,
   computeDockProgress,
+  computeTransitionDirection,
   createInterruptibleJump,
   shortenChapterLabel,
 } from './chapter-tracker.ts'
@@ -28,6 +30,14 @@ test('computeDockProgress ramps smoothly from 0 to 1 right before the header', (
   assert.equal(computeDockProgress(68, 80, 48, 12), 0.5)
   assert.equal(computeDockProgress(44, 80, 48, 12), 1)
   assert.equal(computeDockProgress(-200, 80, 48, 12), 1)
+})
+
+test('computeTransitionDirection follows forward and backward section transitions', () => {
+  assert.equal(computeTransitionDirection(0, 1), 1)
+  assert.equal(computeTransitionDirection(1, 3), 1)
+  assert.equal(computeTransitionDirection(3, 1), -1)
+  assert.equal(computeTransitionDirection(2, 0), -1)
+  assert.equal(computeTransitionDirection(2, 2), 1)
 })
 
 test('shortenChapterLabel preserves short titles and trims long titles on word boundaries', () => {
@@ -62,4 +72,13 @@ test('createInterruptibleJump releases automatically after timeout so rapid jump
   jump.start(3, 3000, 100)
   assert.equal(jump.resolve(1, 1200, 1200, 950), 1)
   assert.equal(jump.state().targetIndex, null)
+})
+
+test('ChapterNav renders vertical tick cluster, transitioning active title, and chapter menu without red outline box', () => {
+  const tsx = readFileSync(new URL('../components/navigation/ChapterNav.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../components/navigation/ChapterNav.module.css', import.meta.url), 'utf8')
+  assert.ok(tsx.includes('AnimatePresence'), 'expected AnimatePresence for active chapter title crossfade')
+  assert.ok(tsx.includes('aria-expanded={menuOpen}'), 'expected right-side chapter menu trigger with aria-expanded')
+  assert.ok(tsx.includes("event.key === 'Escape'"), 'expected Escape key dismissal for chapter menu')
+  assert.ok(!css.includes('.indicator {'), 'old red-outline indicator box should be removed')
 })
