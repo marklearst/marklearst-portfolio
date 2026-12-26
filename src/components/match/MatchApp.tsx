@@ -377,7 +377,6 @@ export default function MatchApp() {
     <div className={styles.layout}>
       {messages.length > 0 && !editing && !busy ? (
         <div className={styles.summary}>
-          <p className={styles.copy}>{result?.roleLine ?? 'Match shown for the pasted job description.'}</p>
           <div className={styles.actions}>
             <Button type='button' variant='secondary' onClick={() => setEditing(true)}>
               Paste another job

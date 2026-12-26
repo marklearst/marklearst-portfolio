@@ -220,8 +220,11 @@ export function buildProgressiveSurfaceUpdate(options: {
 export function buildMatchSurfaceComponents(result: MatchResult): A2uiComponent[] {
   if (!result.score) {
     const asideIds: string[] = []
+    // Keep the role reading once, above the notice, when the posting was read but not scored.
+    const roleIds = result.roleLine ? ['role'] : []
     const components: A2uiComponent[] = [
-      { id: 'root', component: 'Column', children: ['score', 'aside'] },
+      { id: 'root', component: 'Column', children: [...roleIds, 'score', 'aside'] },
+      ...(result.roleLine ? [{ id: 'role', component: 'Text' as const, text: result.roleLine }] : []),
       { id: 'score', component: 'Notice', text: result.message },
     ]
     result.requirements.forEach((requirement, index) => {
