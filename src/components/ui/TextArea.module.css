@@ -18,7 +18,7 @@
   width: 100%;
   min-height: calc(var(--space-16) * 3);
   padding: var(--space-4);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius-2);
   background: var(--color-surface);
   color: var(--color-ink-primary);
@@ -26,9 +26,12 @@
   resize: vertical;
   font-feature-settings: normal;
   contain: layout style;
+  transition: background-color var(--duration-hover) var(--ease-out);
 }
 
 .input:focus-visible {
+  border-color: transparent;
+  background: var(--color-surface-raised);
   outline: 2px solid var(--color-ink-primary);
   outline-offset: var(--space-1);
 }
