@@ -54,6 +54,11 @@
   line-height: var(--leading-code);
   white-space: pre;
   tab-size: 2;
+  /* Show sixteen lines and scroll the rest, so the window stays a companion
+     to the reveal instead of doubling the panel's height. Marked lines scroll into view. */
+  max-height: calc(var(--space-3) * 2 + 16lh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .code code {
