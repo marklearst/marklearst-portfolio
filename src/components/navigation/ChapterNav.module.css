@@ -58,16 +58,14 @@
   min-height: var(--space-12);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border-radius: var(--radius-3);
-  border: 1px solid var(--color-border-subtle);
+  /* Tonal surface only: no hairline outline at rest or when docked. */
+  border: 0;
   background: var(--color-surface);
 }
 
 .bar[data-docked] .nav {
-  border-color: var(--color-border-image);
-  background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
-  backdrop-filter: blur(var(--space-3));
-  -webkit-backdrop-filter: blur(var(--space-3));
-  box-shadow: var(--shadow-card);
+  /* Same surface as the resting bar so docking never shifts color or adds an edge. */
+  background: var(--color-surface);
 }
 
 /* Vertical tick cluster (||||||) */
@@ -75,7 +73,7 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: calc(var(--space-1) * 1.5);
+  gap: calc(var(--space-1) * 0.5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -112,7 +110,7 @@
 .tickTrack {
   position: relative;
   display: block;
-  width: calc(var(--space-1) * 1.25);
+  width: calc(var(--space-1) * 1.75);
   height: var(--space-4);
 }
 
@@ -120,15 +118,13 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius-1);
-  background: color-mix(in srgb, var(--color-ink-muted) 62%, var(--color-surface));
-  transition:
-    background-color var(--duration-feedback) var(--ease-out),
-    transform var(--duration-feedback) var(--ease-out);
+  background: color-mix(in srgb, var(--color-ink-muted) 85%, var(--color-surface));
+  transition: background-color var(--duration-feedback) var(--ease-out);
 }
 
 .tickActive {
   position: absolute;
-  inset: calc(var(--space-1) * -0.25) 0;
+  inset: 0;
   border-radius: var(--radius-1);
   background: var(--color-accent-primary);
 }
@@ -309,7 +305,6 @@
 @media (hover: hover) and (pointer: fine) {
   .tickLink:hover .tickBase {
     background: var(--color-ink-secondary);
-    transform: scaleY(1.12);
   }
 
   .menuButton:hover {
@@ -351,7 +346,7 @@
   }
 
   .ticks {
-    gap: var(--space-1);
+    gap: calc(var(--space-1) * 0.5);
   }
 
   .menuPanel {
