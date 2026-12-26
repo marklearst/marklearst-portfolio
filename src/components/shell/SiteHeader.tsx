@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Wordmark from '@/components/brand/Wordmark'
 import InspectorToggle from '@/components/inspector/InspectorToggle'
 import PrimaryNav from '@/components/navigation/PrimaryNav'
@@ -8,6 +8,7 @@ import styles from './SiteHeader.module.css'
 
 export default function SiteHeader() {
   const header = useRef<HTMLElement>(null)
+  const [scrolled, setScrolled] = useState(false)
 
   useLayoutEffect(() => {
     const node = header.current
@@ -23,8 +24,15 @@ export default function SiteHeader() {
     }
   }, [])
 
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
   return (
-    <header ref={header} className={styles.header}>
+    <header ref={header} className={styles.header} data-scrolled={scrolled || undefined}>
       <div className={styles.inner}>
         <Wordmark />
         <div className={styles.controls}>

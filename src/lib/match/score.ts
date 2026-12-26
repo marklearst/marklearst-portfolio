@@ -2,7 +2,7 @@ import { EVIDENCE, EVIDENCE_BY_ID, type EvidenceItem } from '../../data/evidence
 import { ADJACENCY } from './adjacency'
 import { MATCH_WEIGHTS, POTENTIAL_CREDIT } from './config'
 import { importanceFor, mergeKey, readRole, type RoleReading } from './role'
-import { extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
+import { extractCompanyTerms, extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
 import { normalizeTerm } from './text'
 import type { ExtractedRequirement, Importance, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
 
@@ -64,6 +64,75 @@ function weightFor(importance: Importance | undefined): number {
   return MATCH_WEIGHTS.standard
 }
 
+interface AlternativeGroup {
+  skills: string[]
+  leftovers: string[]
+}
+
+function parseAlternativeGroups(
+  text: string,
+  ignoreTerms?: ReadonlySet<string>,
+): { groups: AlternativeGroup[]; mandatoryText: string } {
+  const ranges: Array<{ start: number; end: number; text: string }> = []
+
+  const parenRe = /\(([^)]*)\)/g
+  for (const match of text.matchAll(parenRe)) {
+    const inner = match[1] ?? ''
+    if (!/(?:\betc\.?|\bor similar|\bor equivalent|\bor\b)/i.test(inner)) continue
+    let start = match.index ?? 0
+    const end = start + match[0].length
+    let segment = inner
+
+    if (/^\s*or\b/i.test(inner)) {
+      const before = text.slice(0, start)
+      const prevMatch = before.match(/^(?:.*(?:[,;&/\n]|\band\b|\bwith\b|\bin\b|\bof\b|\busing\b)\s+)?([^,;&/\n()]{1,48}?)\s*$/i)
+      if (prevMatch && prevMatch[1]) {
+        const candidate = prevMatch[1].trim()
+        const prevSkills = extractNamedSkills(candidate)
+        const prevLeftovers = unrecognizedParts(candidate, ignoreTerms)
+        if (prevSkills.length > 0 || prevLeftovers.length > 0) {
+          const offset = before.lastIndexOf(prevMatch[1])
+          if (offset >= 0) {
+            start = offset
+            segment = `${candidate} ${inner}`
+          }
+        }
+      }
+    }
+
+    ranges.push({ start, end, text: segment })
+  }
+
+  const inlineRe = /\b(?:such as|e\.g\.,?|like)\b[^.;\n()]*\bor\b[^.;\n()]*/gi
+  for (const match of text.matchAll(inlineRe)) {
+    const start = match.index ?? 0
+    const end = start + match[0].length
+    if (ranges.some((r) => start < r.end && end > r.start)) continue
+    ranges.push({ start, end, text: match[0] })
+  }
+
+  if (ranges.length === 0) return { groups: [], mandatoryText: text }
+
+  ranges.sort((a, b) => a.start - b.start)
+  let mandatoryText = ''
+  let cursor = 0
+  const groups: AlternativeGroup[] = []
+
+  for (const range of ranges) {
+    if (range.start < cursor) continue
+    mandatoryText += `${text.slice(cursor, range.start)} `
+    cursor = range.end
+    const groupSkills = extractNamedSkills(range.text)
+    const groupLeftovers = unrecognizedParts(range.text, ignoreTerms)
+    if (groupSkills.length > 0 || groupLeftovers.length > 0) {
+      groups.push({ skills: groupSkills, leftovers: groupLeftovers })
+    }
+  }
+  mandatoryText += text.slice(cursor)
+
+  return { groups, mandatoryText }
+}
+
 export function prepareRequirements(requirements: ExtractedRequirement[], posting: string, role: RoleReading): ExtractedRequirement[] {
   const merged = new Map<string, ExtractedRequirement>()
   for (const requirement of requirements) {
@@ -80,13 +149,17 @@ export function prepareRequirements(requirements: ExtractedRequirement[], postin
   return [...merged.values()]
 }
 
-export function matchRequirement(requirement: ExtractedRequirement, index: number): ScoredRequirement {
+export function matchRequirement(
+  requirement: ExtractedRequirement,
+  index: number,
+  ignoreTerms?: ReadonlySet<string>,
+): ScoredRequirement {
   const skills = extractNamedSkills(requirement.text)
-  const leftovers = unrecognizedParts(requirement.text)
+  const leftovers = unrecognizedParts(requirement.text, ignoreTerms)
   const professionBlock = OTHER_PROFESSION.test(requirement.text)
 
   const genericOnly = (GENERIC_TRAITS.test(requirement.text) || /\bcollaborat/i.test(requirement.text)) && skills.length === 0
-  if (genericOnly || (skills.length === 0 && !looksConcrete(requirement.text))) {
+  if (genericOnly || (skills.length === 0 && !looksConcrete(requirement.text, ignoreTerms))) {
     return {
       id: `req-${index + 1}`,
       text: requirement.text,
@@ -103,7 +176,7 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
   }
 
   const skillRows: SkillEvidence[] = skills.map((id) => {
-    const blocked = professionBlock && (id === 'training' || id === 'teaching' || id === 'keyboard' || id === 'mentoring')
+    const blocked = professionBlock && (id === 'training' || id === 'teaching' || id === 'keyboard' || id === 'mentoring' || id === 'data-visualization' || id === 'testing')
     const shownItem = blocked ? null : bestItemForSkill(id, false)
     const relatedItem = shownItem || blocked ? null : bestItemForSkill(id, true)
     const item = shownItem ?? relatedItem
@@ -118,12 +191,61 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
 
   const shown = skillRows.filter((row) => row.shown)
   const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock && !(id === 'glucose' && /\b(keyboard|clinical|nurse|patient)\b/i.test(requirement.text)))
-  const parts = skills.length + leftovers.length
-  const credit = parts === 0 ? 0 : shown.length / parts
+  const { groups: altGroups, mandatoryText } = parseAlternativeGroups(requirement.text, ignoreTerms)
+
+  let satisfiedUnits = 0
+  let totalUnits = 0
+  let effectiveMissingSkills: string[] = []
+  let effectiveLeftovers: string[] = []
+
+  if (altGroups.length > 0) {
+    const altSkillIds = new Set(altGroups.flatMap((group) => group.skills))
+    const mandatorySkillSet = new Set(extractNamedSkills(mandatoryText))
+    const mandatoryLeftovers = unrecognizedParts(mandatoryText, ignoreTerms)
+
+    const scoredMandatory = skillRows.filter(
+      (row) => mandatorySkillSet.has(row.id) || !altSkillIds.has(row.id),
+    )
+    for (const row of scoredMandatory) {
+      totalUnits += 1
+      if (row.shown) satisfiedUnits += 1
+      else effectiveMissingSkills.push(row.skill)
+    }
+
+    for (const part of mandatoryLeftovers) {
+      totalUnits += 1
+      effectiveLeftovers.push(part)
+    }
+
+    for (const group of altGroups) {
+      const groupRows = group.skills
+        .map((id) => skillRows.find((row) => row.id === id))
+        .filter((row): row is SkillEvidence => Boolean(row))
+      const groupSatisfied = groupRows.some((row) => row.shown)
+      totalUnits += 1
+      if (groupSatisfied) {
+        satisfiedUnits += 1
+      } else {
+        for (const row of groupRows) {
+          if (!effectiveMissingSkills.includes(row.skill)) effectiveMissingSkills.push(row.skill)
+        }
+        for (const part of group.leftovers) {
+          if (!effectiveLeftovers.includes(part)) effectiveLeftovers.push(part)
+        }
+      }
+    }
+  } else {
+    totalUnits = skills.length + leftovers.length
+    satisfiedUnits = shown.length
+    effectiveMissingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
+    effectiveLeftovers = leftovers
+  }
+
+  const credit = totalUnits === 0 ? 0 : satisfiedUnits / totalUnits
   let status: MatchStatus = 'missing'
-  if (parts > 0 && shown.length === parts) status = 'backed'
-  else if (shown.length > 0 || related.length > 0) status = 'partial'
-  if (skills.length === 0 && leftovers.length > 0) status = 'missing'
+  if (totalUnits > 0 && satisfiedUnits === totalUnits) status = 'backed'
+  else if (satisfiedUnits > 0 || related.length > 0) status = 'partial'
+  if (skills.length === 0 && effectiveLeftovers.length > 0) status = 'missing'
 
   const shownText = skillRows
     .filter((row) => row.shown && row.evidenceTitle)
@@ -133,8 +255,7 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
         : `${row.skill} (${row.evidenceTitle})`,
     )
     .join('; ')
-  const missingSkills = skillRows.filter((row) => !row.shown).map((row) => row.skill)
-  const notFound = [...missingSkills, ...leftovers]
+  const notFound = [...effectiveMissingSkills, ...effectiveLeftovers]
   let reason = 'Not on this site yet.'
   if (status === 'backed') reason = shownText ? `Shown: ${shownText}.` : reason
   else if (status === 'partial' || notFound.length > 0) {
@@ -151,14 +272,14 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
     id: `req-${index + 1}`,
     text: requirement.text,
     kind: requirement.kind,
-    status: status === 'backed' && leftovers.length > 0 ? 'partial' : status,
+    status: status === 'backed' && effectiveLeftovers.length > 0 ? 'partial' : status,
     reason,
     evidenceId: status === 'missing' ? null : primary?.id ?? null,
     href: status === 'missing' ? null : primary?.href ?? null,
     evidenceTitle: status === 'missing' ? null : primary?.title ?? null,
     importance: requirement.importance,
     skills: skillRows,
-    credit: status === 'backed' ? 1 : status === 'missing' ? 0 : shown.length === 0 ? 0.5 : credit,
+    credit: status === 'backed' ? 1 : status === 'missing' ? 0 : satisfiedUnits === 0 ? 0.5 : credit,
   }
 }
 
@@ -236,12 +357,13 @@ export function scoreExtracted(requirements: ExtractedRequirement[], posting = '
   role: RoleReading
 } {
   const role = readRole(posting || requirements.map((item) => item.text).join('\n'))
+  const companyTerms = extractCompanyTerms(posting)
   const prepared = prepareRequirements(requirements, posting, role)
-  const scored = prepared.map((requirement, index) => matchRequirement(requirement, index))
+  const scored = prepared.map((requirement, index) => matchRequirement(requirement, index, companyTerms))
   const licenceMissing = requirements.some((item) => LICENCE.test(item.text)) && scored.some((item) => LICENCE.test(item.text) && item.status !== 'backed')
   let score = scoreRequirements(scored, { family: role.family, licenceMissing })
   const judged = scored.filter((item) => !item.aside).length
-  if (score && judged < scored.length / 2) score = null
+  if (score && judged < 4 && judged < scored.length / 2) score = null
   if (score) {
     score.judged = judged
     score.total = scored.length

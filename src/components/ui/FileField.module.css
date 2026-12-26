@@ -3,9 +3,12 @@
   gap: var(--space-3);
   justify-items: start;
   padding: var(--space-5);
-  border: 1px dashed var(--color-border-subtle);
+  border: 1px dashed transparent;
   border-radius: var(--radius-3);
   background: var(--color-surface);
+  transition:
+    border-color var(--duration-hover) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out);
 }
 
 .drop[data-active] {

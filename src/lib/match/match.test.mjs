@@ -985,3 +985,367 @@ test('a created surface without components is still loading', () => {
   assert.equal(surface.ok, true)
   assert.equal(surface.components.length, 0)
 })
+
+test('inline pasted bullets split cleanly and keep iOS/Android as honest gaps', () => {
+  const posting = `This is a hands-on individual contributor role with broad product influence.
+What you’ll do
+- Lead end-to-end mobile product design, from research and early concepts through prototypes, implementation, and iteration.- Design clear experiences for device setup, AI conversations, connected apps, permissions, and approvals.- Build and evolve our design system, including components, typography, motion, and accessibility.- Test ideas with users and turn findings into practical product decisions.- Set a high standard for design craft and help the team make thoughtful product tradeoffs.
+What you’ll bring
+- A portfolio of shipped consumer mobile products showing strong product thinking, interaction design, and visual craft.- Deep understanding of iOS and Android conventions and accessible mobile design.- Strong skills in prototyping, information architecture, and designing complete user journeys.- The ability to simplify unfamiliar workflows and make progress through ambiguity.- Clear communication and a collaborative approach to working with engineers.
+Helpful experience
+- AI assistants, conversational interfaces, or products that take actions on a user’s behalf.- Designing for React Native applications.`
+  const result = runDeterministicMatch(posting)
+  assert.equal(result.outcome, 'matched')
+  assert.ok((result.score?.percent ?? 0) >= 75)
+  const mobileLine = result.requirements.find((item) => /iOS and Android/i.test(item.text))
+  assert.ok(mobileLine)
+  assert.equal(mobileLine.status, 'partial')
+  assert.match(mobileLine.reason, /iOS/i)
+  assert.match(mobileLine.reason, /Android/i)
+  assert.ok(result.requirements.some((item) => /simplify unfamiliar workflows/i.test(item.text) && item.aside))
+})
+
+test('Design Engineer postings do not penalize company names, office tools, or browser prototyping while keeping Astro/WebGL/shaders honest', () => {
+  const posting = `Design Engineer
+About Fingerprint
+Fingerprint empowers enterprises to detect online fraud.
+We're looking for a Design Engineer to own how Fingerprint looks, feels, and works on the web.
+Responsibilities:
+- Refine typography, composition, motion, and interaction details across devices.
+- Build and maintain reusable components, design tokens, and responsive layouts.
+- Find creative ways to use AI to ship high-quality work.
+- Collaborate with Marketing and Growth on product launches.
+Qualifications:
+- An active portfolio website and/or GitHub profile showing production frontend development. We want to understand what you personally built.
+- Strong HTML, CSS, JavaScript, and TypeScript skills with React and Astro.
+- Hands-on experience with canvas animations and shaders, and comfort prototyping motion directly in the browser.
+- Preferred experience with three.js, WebGL, and Blender or 3D animation.
+- Technical B2B product experience highly preferred.
+- Role requires proficiency with macOS and comfort working fully remotely using Slack, Google Workspace, and Zoom.`
+  const result = runDeterministicMatch(posting)
+  assert.equal(result.roleFamily, 'design-engineering')
+  assert.match(result.roleLine ?? '', /Design Engineer/)
+  assert.ok((result.score?.percent ?? 0) >= 75)
+  const joinedReasons = result.requirements.map((item) => item.reason).join(' ')
+  assert.doesNotMatch(joinedReasons, /Not found:.*\b(fingerprint|macos|slack|workspace|zoom|we|github)\b/i)
+  const shadersLine = result.requirements.find((item) => /canvas animations and shaders/i.test(item.text))
+  assert.equal(shadersLine?.status, 'partial')
+  assert.doesNotMatch(shadersLine?.reason ?? '', /Figma prototyping/i)
+  assert.match(shadersLine?.reason ?? '', /shaders/i)
+  const astroLine = result.requirements.find((item) => /React and Astro/i.test(item.text))
+  assert.equal(astroLine?.status, 'partial')
+  assert.match(astroLine?.reason ?? '', /Astro/i)
+})
+
+test('ServiceNow Principal Design Technologist is classified as design engineering and keeps Lit/Web Components as honest gaps', () => {
+  const posting = `The role
+Team & Role
+At ServiceNow, design partners with engineering and product management from the outset.
+We're looking for a Principal Design Technologist to make design-system standards easier to understand, test, and implement.
+Product and Engineering retain ownership of product strategy, technical architecture, production code, roadmaps, and delivery.
+What you get to do in this role:
+- Create and maintain design-owned coded UI reference libraries with Figma, responsive behavior, accessibility, and design tokens.
+- Evaluate and create AI-assisted tools that help teams check design-system guidance.
+- Collaborate with Product Management and Engineering on contribution processes.
+Preferred Qualifications:
+- Hands-on experience with modern UI frameworks such as Lit and Web Components to build coded prototypes and reference components.
+- Experience using or extending design tools such as Figma plugins or automated design-quality and accessibility checks.`
+  const result = runDeterministicMatch(posting)
+  assert.equal(result.roleFamily, 'design-engineering')
+  assert.match(result.roleLine ?? '', /Principal Design Technologist/)
+  assert.ok((result.score?.percent ?? 0) >= 75)
+  const litLine = result.requirements.find((item) => /Lit and Web Components/i.test(item.text))
+  assert.equal(litLine?.status, 'partial')
+  assert.match(litLine?.reason ?? '', /Lit/i)
+  assert.match(litLine?.reason ?? '', /Web Components/i)
+})
+
+test('OnePay culture bullets and disclaimed stack paragraph do not drag down Design Engineer score', () => {
+  const posting = `About OnePay
+This place moves fast, and we’re looking for people who are:
+- Ready to run
+- Hungry and driven by urgency
+- Comfortable operating in motion
+The Role
+We’re looking for a Design Engineer to help define what modern design-to-code looks like at OnePay.
+What we’re looking for
+- You’re AI-native at production velocity. Cursor, Claude Code, v0, similar tools.
+- You’re rethinking handoff.
+- You operate in motion.
+Tools We Use
+We use Node and TypeScript with NestJS on Kubernetes and AWS. While you don't need experience with our exact stack, familiarity with modern software engineering practices will help you ramp up quickly.
+You Bring
+- Fluency in both Figma and code (React Native or React).
+- Fluency in design tokens, component architecture, and design systems.
+- A track record of operating in fluid environments.`
+  const result = runDeterministicMatch(posting)
+  assert.equal(result.roleFamily, 'design-engineering')
+  assert.ok((result.score?.percent ?? 0) >= 90)
+  assert.ok(result.requirements.every((item) => !/NestJS|Kubernetes|AWS/i.test(item.text)))
+})
+
+test('Lunon, LangChain, Ashby, Coder, and Thatch patterns filter non-requirement sections and keep real gaps honest', () => {
+  const lunon = runDeterministicMatch(`Founding Design Engineer
+What you'll do
+- Own the design system in React and Tailwind.
+- Turn dense data into layouts and charts.
+- Prototype quickly and test with real clients.
+What you'll bring
+- Fluent in React, TypeScript, and CSS.
+- Strong taste in typography, layout, and data visualization.
+- You find the most important problem and ship a fix without waiting to be asked.
+- You're comfortable being the only designer in the room.
+Compensation:
+- $160K – $180K • Offers Equity`)
+  assert.equal(lunon.roleFamily, 'design-engineering')
+  assert.ok((lunon.score?.percent ?? 0) >= 85)
+  const lunonUserTest = lunon.requirements.find((item) => /test with real clients/i.test(item.text))
+  assert.equal(lunonUserTest?.status, 'partial')
+  assert.notEqual(lunonUserTest?.evidenceId, 'a11y-companion')
+  assert.ok(lunon.requirements.every((item) => !/\$160K/i.test(item.text)))
+
+  const langchain = runDeterministicMatch(`Design Systems Engineer
+Responsibilities
+- Build out LangChain's component library
+  - Design and implement reusable, composable React components with WCAG, ARIA, and keyboard navigation
+  - Maintain design tokens, theming, and Storybook documentation
+  - Build automated testing and visual checks (Storybook, Chromatic)
+Qualifications
+- Familiarity with styling approaches (CSS Modules, CSS-in-JS, Tailwind, Sass, etc.)`)
+  assert.equal(langchain.roleFamily, 'design-systems')
+  assert.ok((langchain.score?.percent ?? 0) >= 85)
+  const chromaticLine = langchain.requirements.find((item) => /Chromatic/i.test(item.text))
+  assert.equal(chromaticLine?.status, 'partial')
+  assert.match(chromaticLine?.reason ?? '', /Chromatic/i)
+  const stylingLine = langchain.requirements.find((item) => /CSS Modules/i.test(item.text))
+  assert.equal(stylingLine?.status, 'backed')
+
+  const ashby = runDeterministicMatch(`Staff Design Engineer (This Posting)
+What We're Building
+Ashby builds recruiting software.
+Engineering Culture
+We work closely with Product Managers with minimal process.
+What you'll do
+- Build our React and TypeScript design system and reusable components.
+- Own accessibility and design tokens.
+Why You Shouldn't Apply
+- You might not enjoy working without a Product Manager writing roadmaps.`)
+  assert.equal(ashby.roleFamily, 'design-engineering')
+  assert.ok((ashby.score?.percent ?? 0) >= 90)
+  assert.ok(ashby.requirements.every((item) => !/Product Manager/i.test(item.text)))
+
+  const coder = runDeterministicMatch(`Senior Design Engineer
+Responsibilities
+- Build React and TypeScript components with semantic HTML, WCAG, ARIA, and keyboard accessibility.
+- Create linting and guardrails for design tokens and accessibility checks.
+- Contribute to open-source developer tools in Storybook.
+Bonus tacos if you have
+- Experience with Go backend services.
+Interview process
+- Initial screen with Ashby and Brainerr.
+AI use during the interview process
+- We use Granola for notes.`)
+  assert.equal(coder.roleFamily, 'design-engineering')
+  assert.ok((coder.score?.percent ?? 0) >= 90)
+  assert.ok(coder.requirements.some((item) => /Go backend/i.test(item.text) && item.status === 'missing'))
+  assert.ok(coder.requirements.every((item) => !/Brainerr|Granola/i.test(item.text)))
+
+  const thatch = runDeterministicMatch(`Design Engineer
+Responsibilities
+- Build accessible React and TypeScript components with Framer Motion.
+Experience We'd Be Particularly Excited About
+- Design tokens and Storybook documentation.
+What to expect
+- 30-minute recruiter call and pair programming.`)
+  assert.equal(thatch.roleFamily, 'design-engineering')
+  assert.ok((thatch.score?.percent ?? 0) >= 90)
+  assert.ok(thatch.requirements.every((item) => !/recruiter call/i.test(item.text)))
+})
+
+
+test('alternative-list credit stays scoped to skills inside the alternative group', () => {
+  const mixed = runDeterministicMatch(`Design Engineer
+Responsibilities
+- React and Go (or Python) experience required.
+- Experience with React, TypeScript, and modern styling (Tailwind, CSS Modules, styled-components, etc.).
+- Design systems experience (Figma, Sketch, or Adobe XD).
+- Build accessible React components with WCAG and ARIA.`)
+
+  const goPython = mixed.requirements.find((item) => /Go \(or Python\)/i.test(item.text))
+  assert.ok(goPython)
+  assert.notEqual(goPython.status, 'backed')
+  assert.equal(goPython.status, 'partial')
+  assert.match(goPython.reason, /Go/i)
+  assert.match(goPython.reason, /Python/i)
+  assert.ok((mixed.score?.percent ?? 100) < 100)
+
+  const styling = mixed.requirements.find((item) => /modern styling/i.test(item.text))
+  assert.equal(styling?.status, 'backed')
+
+  const designTools = mixed.requirements.find((item) => /Adobe XD/i.test(item.text))
+  assert.equal(designTools?.status, 'backed')
+})
+
+test('user testing is separated from automated software checks and never cites a11y Companion', () => {
+  const result = runDeterministicMatch(`Design Engineer
+Responsibilities
+- Build React and TypeScript design systems.
+- Test with users and run usability testing sessions on prototypes.
+- Write automated checks and unit tests with Playwright and Vitest.`)
+
+  const userTesting = result.requirements.find((item) => /Test with users/i.test(item.text))
+  assert.ok(userTesting)
+  assert.notEqual(userTesting.status, 'backed')
+  assert.notEqual(userTesting.evidenceId, 'a11y-companion')
+  assert.doesNotMatch(userTesting.reason, /a11y Companion/i)
+
+  const autoChecks = result.requirements.find((item) => /automated checks/i.test(item.text))
+  assert.equal(autoChecks?.status, 'backed')
+})
+
+test('candidate-focused About you headings are preserved as requirements', () => {
+  const result = runDeterministicMatch(`Senior Software Engineer
+Responsibilities
+- Build React, TypeScript, and CSS interfaces.
+- Maintain accessible design system components.
+About you
+- Strong production experience with Go and Kubernetes.
+- Deep knowledge of PostgreSQL and AWS infrastructure.`)
+
+  assert.ok(result.requirements.some((item) => /Go and Kubernetes/i.test(item.text) && item.status === 'missing'))
+  assert.ok(result.requirements.some((item) => /PostgreSQL and AWS/i.test(item.text) && item.status === 'missing'))
+  assert.ok((result.score?.percent ?? 100) < 100)
+})
+
+test('stripOtherTeamClauses retains technology duties like Work with Go and PostgreSQL', () => {
+  const result = runDeterministicMatch(`Software Engineer
+Responsibilities
+- Work with Go and PostgreSQL to build core services.
+- Work with Kubernetes and AWS for production deployments.
+- Build React and TypeScript interfaces for internal dashboards.
+- Collaborate closely with Product Managers and designers.`)
+
+  assert.equal(result.roleFamily, 'backend')
+})
+
+test('progressive AG-UI stream emits 5 ordered steps and valid incremental A2UI snapshots', async () => {
+  const events = []
+  for await (const event of matchEvents({ jobText: SAMPLE_JOB, useAi: false, threadId: 'match', runId: 'run-prog' })) {
+    events.push(event)
+  }
+
+  assert.equal(events[0].type, 'RUN_STARTED')
+  assert.equal(events[events.length - 1].type, 'RUN_FINISHED')
+
+  const startedSteps = events.filter((event) => event.type === 'STEP_STARTED').map((event) => event.stepName)
+  const finishedSteps = events.filter((event) => event.type === 'STEP_FINISHED').map((event) => event.stepName)
+  assert.deepEqual(startedSteps, [
+    'read-job',
+    'identify-role',
+    'extract-requirements',
+    'check-evidence',
+    'compose-surface',
+  ])
+  assert.deepEqual(finishedSteps, startedSteps)
+
+  const a2uiMessages = events
+    .filter((event) => event.type === 'CUSTOM' && event.name === 'a2ui')
+    .map((event) => event.value)
+
+  const componentUpdates = a2uiMessages.filter((message) => Boolean(message.updateComponents))
+  const dataUpdates = a2uiMessages.filter((message) => Boolean(message.updateDataModel))
+  assert.ok(componentUpdates.length >= 3, 'expected progressive updateComponents snapshots')
+  assert.ok(dataUpdates.length >= 3, 'expected progressive updateDataModel updates')
+
+  for (let i = 1; i <= a2uiMessages.length; i += 1) {
+    const surface = applyA2uiMessages(a2uiMessages.slice(0, i))
+    assert.equal(surface.ok, true, `prefix ${i} should validate: ${surface.error}`)
+  }
+})
+
+test('streaming AI extractor emits progressive data updates and falls back cleanly on error', async () => {
+  await withEnv({ MATCH_AI_ENABLED: 'true', AI_GATEWAY_API_KEY: 'test-key' }, async () => {
+    const streamingModel = {
+      async extract() {
+        throw new Error('should prefer extractStream when present')
+      },
+      async *extractStream() {
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+          ],
+        }
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+            { text: 'Maintain WCAG 2.1 AA accessibility', kind: 'preferred', importance: 'nice-to-have' },
+          ],
+          excluded: [],
+        }
+      },
+    }
+
+    const posting = [
+      'Senior Design Systems Engineer',
+      'Requirements:',
+      '- Build accessible React and TypeScript component libraries',
+      '- Own design tokens across light and dark themes',
+      '- Partner with designers in Figma',
+      'Preferred:',
+      '- Maintain WCAG 2.1 AA accessibility',
+    ].join('\n')
+
+    const aiEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-stream',
+      model: streamingModel,
+    })) {
+      aiEvents.push(event)
+    }
+
+    const aiResult = aiEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(aiResult?.mode, 'ai')
+    assert.ok((aiResult?.score?.percent ?? 0) >= 75)
+    assert.ok(
+      aiEvents.some(
+        (event) =>
+          event.type === 'CUSTOM' &&
+          event.name === 'a2ui' &&
+          event.value?.updateDataModel?.value?.stage === 'extracting',
+      ),
+    )
+
+    const failingModel = {
+      async extract() {
+        throw new Error('gateway down')
+      },
+      async *extractStream() {
+        yield { isJobDescription: true, requirements: [] }
+        throw new Error('stream aborted')
+      },
+    }
+
+    const fallbackEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-fallback',
+      model: failingModel,
+    })) {
+      fallbackEvents.push(event)
+    }
+    const fallbackResult = fallbackEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(fallbackResult?.mode, 'fallback')
+    assert.match(fallbackResult?.modeNote ?? '', /failed, timed out, or hit a rate limit/i)
+  })
+})

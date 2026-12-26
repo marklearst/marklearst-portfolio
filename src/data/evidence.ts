@@ -121,7 +121,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'mcp',
       'node',
     ],
-    shows: ['design-tokens', 'dtcg', 'typescript', 'css', 'tailwind', 'node'],
+    shows: ['design-tokens', 'dtcg', 'typescript', 'css', 'tailwind', 'node', 'typography', 'theming', 'developer-tools', 'testing', 'mcp', 'ai'],
     openSource: true,
   },
   {
@@ -132,7 +132,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Primitree case study link',
     kind: 'code',
     terms: ['open source', 'github', 'npm', 'primitree'],
-    shows: ['design-tokens'],
+    shows: ['design-tokens', 'portfolio'],
     openSource: true,
   },
   {
@@ -143,7 +143,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'System page',
     kind: 'demo',
     terms: ['design tokens', 'token graph', 'primitree', 'inspector'],
-    shows: ['design-tokens'],
+    shows: ['design-tokens', 'typography', 'portfolio'],
     openSource: true,
   },
   {
@@ -164,7 +164,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'a11y',
       'design review',
     ],
-    shows: ['figma', 'accessibility', 'wcag-22', 'wcag', 'handoff'],
+    shows: ['figma', 'accessibility', 'wcag-22', 'wcag', 'handoff', 'figma-plugins', 'developer-tools', 'testing'],
     openSource: true,
   },
   {
@@ -187,7 +187,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'GlucoseIQ case study',
     kind: 'case-study',
     terms: ['typescript', 'react', 'fhir', 'svg', 'design tokens', 'health', 'glucose', 'cli'],
-    shows: ['typescript', 'react', 'fhir', 'design-tokens', 'glucose'],
+    shows: ['typescript', 'react', 'fhir', 'design-tokens', 'glucose', 'data-visualization'],
     openSource: true,
   },
   {
@@ -219,7 +219,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'config driven',
       'component architecture',
     ],
-    shows: ['react', 'typescript', 'storybook', 'tailwind', 'vitest', 'vite'],
+    shows: ['react', 'typescript', 'storybook', 'tailwind', 'vitest', 'vite', 'browser-prototyping', 'b2b'],
   },
   {
     id: 'skydio-storybook',
@@ -251,7 +251,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'vitest',
       'testing library',
     ],
-    shows: ['design-system', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library', 'unit-tests', 'vite'],
+    shows: ['design-system', 'component-library', 'design-tokens', 'react', 'typescript', 'tailwind', 'storybook', 'wcag-22', 'keyboard', 'playwright', 'vitest', 'testing-library', 'unit-tests', 'testing', 'vite', 'responsive', 'b2b', 'web-performance'],
     openSource: true,
   },
   {
@@ -262,7 +262,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Hailstorm case study link',
     kind: 'code',
     terms: ['hailstorm', 'github', 'open source'],
-    shows: ['design-system'],
+    shows: ['design-system', 'portfolio'],
     openSource: true,
   },
   {
@@ -274,7 +274,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'FigmaVars Hooks case study',
     kind: 'case-study',
     terms: ['react 19', 'react', 'typescript', 'figma', 'figma variables', 'cli', 'vitest', 'hooks'],
-    shows: ['react', 'typescript', 'figma', 'figma-variables', 'vitest'],
+    shows: ['react', 'typescript', 'figma', 'figma-variables', 'vitest', 'figma-plugins', 'developer-tools'],
     openSource: true,
   },
   {
@@ -331,7 +331,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
       'component api',
       'frontend',
     ],
-    shows: ['react', 'typescript', 'nextjs', 'graphql', 'radix', 'shadcn', 'component-library', 'component-docs'],
+    shows: ['react', 'typescript', 'nextjs', 'graphql', 'radix', 'shadcn', 'component-library', 'component-docs', 'css-modules', 'web-performance'],
   },
   {
     id: 'about-a11y',
@@ -353,7 +353,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'About page',
     kind: 'page',
     terms: ['playwright', 'testing library', 'vitest', 'jest', 'testing', 'ci', 'visual regression'],
-    shows: ['playwright', 'testing-library', 'vitest', 'jest', 'unit-tests'],
+    shows: ['playwright', 'testing-library', 'vitest', 'jest', 'unit-tests', 'testing'],
   },
   {
     id: 'ai-review-queue',
@@ -364,7 +364,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'AI review queue article',
     kind: 'demo',
     terms: ['data table', 'selection', 'filter', 'sort', 'bulk actions', 'ai review', 'review queue'],
-    shows: ['data-table', 'row-selection', 'filter', 'sort', 'filter-sort', 'bulk-actions', 'ai-review', 'ai-products'],
+    shows: ['data-table', 'row-selection', 'filter', 'sort', 'filter-sort', 'bulk-actions', 'ai-review', 'ai-products', 'ai'],
   },
   {
     id: 'agentic-workflows',
@@ -375,7 +375,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Agentic workflows article',
     kind: 'article',
     terms: ['claude', 'cursor', 'ai', 'mcp', 'agent', 'workflow'],
-    shows: ['mcp', 'specs'],
+    shows: ['mcp', 'specs', 'ai'],
   },
   {
     id: 'terminal-motion',
@@ -397,7 +397,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Grab it halfway article',
     kind: 'demo',
     terms: ['interruptible motion', 'spring', 'css transition', 'gesture', 'reduced motion'],
-    shows: ['motion'],
+    shows: ['motion', 'browser-prototyping'],
   },
   {
     id: 'same-parts-three-brands',
@@ -408,7 +408,7 @@ export const EVIDENCE: readonly EvidenceItem[] = [
     source: 'Same parts, three brands article',
     kind: 'demo',
     terms: ['design tokens', 'theming', 'multi-brand', 'contrast', 'wcag', 'accessibility'],
-    shows: ['tokens', 'accessibility'],
+    shows: ['design-tokens', 'theming', 'accessibility', 'typography', 'responsive', 'browser-prototyping'],
   },
 ]
 
