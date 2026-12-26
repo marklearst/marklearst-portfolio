@@ -1,13 +1,36 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import type { Importance } from '@/lib/match/types'
 import { isEvidenceHref } from '@/data/evidence'
 import { applyA2uiMessages, type A2uiComponent } from '@/lib/match/a2ui'
 import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import { StatusText } from '@/components/ui/StatusText'
 import styles from './MatchPage.module.css'
+
+function AnimatedPercent({ value, reduced }: { value: number; reduced: boolean }) {
+  const target = useMotionValue(value)
+  const spring = useSpring(target, { stiffness: 320, damping: 34, mass: 0.9 })
+  const [display, setDisplay] = useState(value)
+
+  useEffect(() => {
+    if (reduced) {
+      target.jump(value)
+      return
+    }
+    target.set(value)
+  }, [value, reduced, target])
+
+  useEffect(() => {
+    if (reduced) return
+    return spring.on('change', (latest) => {
+      setDisplay(Math.round(latest))
+    })
+  }, [reduced, spring])
+
+  return <span className={styles.percentValue}>{reduced ? value : display}%</span>
+}
 
 function toneFor(status: string | undefined): 'backed' | 'partial' | 'missing' | 'neutral' {
   if (status === 'Backed by evidence') return 'backed'
@@ -28,21 +51,31 @@ function renderComponent(
   component: A2uiComponent,
   byId: Map<string, A2uiComponent>,
   reduced: boolean,
+  index: number,
   controls?: {
     importanceFor: (text: string) => Importance
     originalFor: (text: string) => Importance
     onChange: (text: string, importance: Importance) => void
   },
 ): ReactNode {
+  const cappedIndex = Math.min(index, 6)
   const enterInitial = reduced ? { opacity: 1 } : { opacity: 0, y: 6, filter: 'blur(2px)' }
   const enterAnimate = reduced ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }
-  const enterTransition = reduced
+  const leadTransition = reduced
     ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 380, damping: 32, mass: 1 }
+    : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.9 }
+  const detailTransition = reduced
+    ? { duration: 0 }
+    : {
+        type: 'spring' as const,
+        stiffness: 380 - cappedIndex * 18,
+        damping: 32,
+        mass: 0.95 + cappedIndex * 0.06,
+      }
 
-  const children = (component.children ?? []).map((id) => {
+  const children = (component.children ?? []).map((id, childIndex) => {
     const child = byId.get(id)
-    return child ? <div key={id}>{renderComponent(child, byId, reduced, controls)}</div> : null
+    return child ? <div key={id}>{renderComponent(child, byId, reduced, childIndex, controls)}</div> : null
   })
 
   switch (component.component) {
@@ -74,7 +107,7 @@ function renderComponent(
           className={component.id === 'potential' ? styles.potential : styles.copy}
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={leadTransition}
         >
           {component.text}
         </motion.p>
@@ -85,7 +118,7 @@ function renderComponent(
           className={styles.notice}
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={leadTransition}
         >
           {component.text}
         </motion.p>
@@ -97,11 +130,11 @@ function renderComponent(
           aria-labelledby='match-score-heading'
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={leadTransition}
         >
           <h2 id='match-score-heading'>Match</h2>
           <p className={styles.percent}>
-            <span className={styles.percentValue}>{component.percent}%</span>
+            <AnimatedPercent value={component.percent ?? 0} reduced={reduced} />
           </p>
           <p className={styles.copy}>{component.explanation}</p>
         </motion.section>
@@ -117,7 +150,7 @@ function renderComponent(
           className={styles.split}
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={leadTransition}
         >
           <div className={styles.splitBar} aria-hidden='true'>
             {shown > 0 ? <span className={styles.splitShown} style={{ flexGrow: shown }} /> : null}
@@ -139,7 +172,7 @@ function renderComponent(
           className={styles.requirement}
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={detailTransition}
         >
           <div className={styles.row}>
             <div className={styles.rowText}>
@@ -183,7 +216,7 @@ function renderComponent(
           className={styles.work}
           initial={enterInitial}
           animate={enterAnimate}
-          transition={enterTransition}
+          transition={detailTransition}
         >
           <a className={styles.link} href={component.href}>
             {component.label ?? 'Published work'}
@@ -218,5 +251,5 @@ export function A2uiSurface({
   const byId = new Map(surface.components.map((component) => [component.id, component]))
   const root = byId.get('root')
   if (!root) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div className={styles.result}>{renderComponent(root, byId, reduced, controls)}</div>
+  return <div className={styles.result}>{renderComponent(root, byId, reduced, 0, controls)}</div>
 }

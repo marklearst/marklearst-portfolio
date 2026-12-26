@@ -55,8 +55,18 @@ export function ActivityRail({
       : activeStep?.label ?? liveSummary
     : `Matched in ${formatMs(totalMs)} · ${completedCount} AG-UI steps · ${eventCount} events`
 
+  const statusTransition = reduced
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 520, damping: 36, mass: 0.7 }
+
   return (
-    <section
+    <motion.section
+      layout={reduced ? false : 'size'}
+      transition={
+        reduced
+          ? { duration: 0 }
+          : { layout: { type: 'spring', stiffness: 460, damping: 38, mass: 0.9 } }
+      }
       className={styles.rail}
       data-busy={busy || undefined}
       aria-label='Match stream activity'
@@ -69,11 +79,29 @@ export function ActivityRail({
       >
         <span className={styles.railHeaderLeft}>
           <span className={styles.railStatusMark} aria-hidden='true'>
-            {busy ? (
-              <span className={styles.railActiveRing} />
-            ) : (
-              <CircleCheckIcon size={16} className={styles.railDoneIcon} />
-            )}
+            <AnimatePresence mode='popLayout' initial={false}>
+              {busy ? (
+                <motion.span
+                  key='active'
+                  className={styles.railActiveRing}
+                  initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                  transition={statusTransition}
+                />
+              ) : (
+                <motion.span
+                  key='done'
+                  className={styles.railDoneIcon}
+                  initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                  transition={statusTransition}
+                >
+                  <CircleCheckIcon size={16} />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </span>
           <span className={styles.railHeadline}>{headline}</span>
         </span>
@@ -94,7 +122,7 @@ export function ActivityRail({
             transition={
               reduced
                 ? { duration: 0 }
-                : { type: 'spring', stiffness: 420, damping: 36, mass: 1 }
+                : { type: 'spring', stiffness: 460, damping: 38, mass: 0.9 }
             }
           >
             {steps.map((step) => (
@@ -130,6 +158,6 @@ export function ActivityRail({
           </motion.ol>
         ) : null}
       </AnimatePresence>
-    </section>
+    </motion.section>
   )
 }
