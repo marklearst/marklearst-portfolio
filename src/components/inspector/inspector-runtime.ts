@@ -579,7 +579,7 @@ export class InspectorRuntime {
     if (this.frame || !this.state.inspecting || !this.target) return
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
-      if (this.target && this.box) this.box.dataset.labelBelow = String(this.target.getBoundingClientRect().top - 36 < this.headerBottom())
+      if (this.target && this.box) this.updateLabelPlacement(this.target.getBoundingClientRect())
     })
   }
 
@@ -609,9 +609,28 @@ export class InspectorRuntime {
     }
     if (options.label !== undefined && this.boxLabel && node === this.box) {
       this.boxLabel.textContent = options.label
-      node.dataset.labelBelow = String(rect.top - 36 < this.headerBottom())
     }
     node.dataset.visible = 'true'
+    if (options.label !== undefined && node === this.box) {
+      this.updateLabelPlacement(rect, pad)
+    }
+  }
+
+  private updateLabelPlacement(rect: DOMRect, pad = 6) {
+    if (!this.box || !this.boxLabel) return
+    const labelHeight = this.boxLabel.offsetHeight || 24
+    const labelWidth = this.boxLabel.offsetWidth
+    const boxLeft = Math.round(rect.left - pad)
+    const boxWidth = Math.round(rect.width + pad * 2)
+    const boxRight = boxLeft + boxWidth
+    // Flip below when the attached tab would collide with the sticky header.
+    this.box.dataset.labelBelow = String(rect.top - pad - labelHeight - 4 < this.headerBottom())
+    // Anchor to the right edge if a left-aligned tab would clip past the viewport's right edge.
+    const overflowsRight = labelWidth > 0 && boxLeft + labelWidth > window.innerWidth - 8
+    const fitsFromRight = boxRight - labelWidth >= 8
+    this.box.dataset.labelAlign = overflowsRight && fitsFromRight ? 'right' : 'left'
+    // Square both corners on the touching edge whenever the tab spans across the box's far corner.
+    this.box.dataset.labelWide = String(labelWidth > 0 && labelWidth >= boxWidth - 8)
   }
 
   private hide(node: HTMLElement | undefined) {
