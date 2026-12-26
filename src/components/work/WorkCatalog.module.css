@@ -30,6 +30,8 @@
 }
 
 .filters {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
@@ -40,7 +42,7 @@
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
 }
 
-/* Each filter is a nav-sized slot: the bar's radius less its padding, with the nav's 2px accent outline on the chosen one. */
+/* Each filter is a nav-sized slot: the bar's radius less its padding. The raised surface marks the chosen one, as in the primary nav. */
 .filters button {
   position: relative;
   min-width: 44px;
@@ -57,9 +59,75 @@
 }
 
 .filters button[aria-pressed='true'] {
-  border-color: var(--color-accent-primary);
   background: var(--color-surface-raised);
   color: var(--color-ink-primary);
+}
+
+/* One accent frame travels between filters, resting on the chosen one and following the pointer, on the primary nav's hover timing. */
+.indicator {
+  position: absolute;
+  top: var(--aim-y);
+  left: var(--aim-x);
+  width: var(--aim-width);
+  height: var(--aim-height);
+  pointer-events: none;
+  border: 2px solid var(--color-accent-primary);
+  border-radius: var(--radius-3);
+  opacity: 0;
+  transition:
+    top var(--duration-hover) var(--ease-out),
+    left var(--duration-hover) var(--ease-out),
+    width var(--duration-hover) var(--ease-out),
+    height var(--duration-hover) var(--ease-out),
+    opacity var(--duration-hover) var(--ease-out);
+}
+
+.filters[data-measured] .indicator {
+  opacity: 1;
+}
+
+/* Keyboard focus draws its own ring, so the travelling frame steps aside rather than doubling it. */
+.filters:has(:focus-visible) .indicator {
+  opacity: 0;
+}
+
+.mask { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+
+  /* A clipped impression of the lettering and its frame share a leading edge. */
+  .mask {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    pointer-events: none;
+    color: var(--color-ink-primary);
+    background: var(--color-surface-raised);
+    clip-path: inset(var(--aim-y) var(--aim-right) var(--aim-bottom) var(--aim-x) round var(--radius-3));
+    opacity: 0;
+    transition:
+      clip-path var(--duration-hover) var(--ease-out),
+      opacity var(--duration-hover) var(--ease-out);
+  }
+
+  .mask > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid transparent;
+    font: var(--font-weight-medium) var(--text-ui)/var(--font-leading-200) var(--font-body);
+    white-space: nowrap;
+  }
+
+  .filters[data-hovering][data-measured]:not(:has(:focus-visible)) .mask {
+    opacity: 1;
+  }
 }
 
 .resultCount {

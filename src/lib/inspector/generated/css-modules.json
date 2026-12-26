@@ -52,5 +52,5 @@
   "src/components/ui/Slider.module.css": {"name":"Slider","classes":{"slider":1,"track":8,"input":21}},
   "src/components/ui/StatusText.module.css": {"name":"StatusText","classes":{"status":1}},
   "src/components/ui/TextArea.module.css": {"name":"TextArea","classes":{"field":1,"label":6,"hint":11,"input":17}},
-  "src/components/work/WorkCatalog.module.css": {"name":"WorkCatalog","classes":{"page":1,"catalog":8,"header":14,"filters":32,"resultCount":65,"project":73,"withPreview":84,"projectBody":84,"preview":90,"projectMeta":99,"summary":139,"role":146,"technologies":152,"previewLink":169,"previewViewport":180,"previewAction":193}}
+  "src/components/work/WorkCatalog.module.css": {"name":"WorkCatalog","classes":{"page":1,"catalog":8,"header":14,"filters":32,"indicator":67,"mask":94,"resultCount":133,"project":141,"withPreview":152,"projectBody":152,"preview":158,"projectMeta":167,"summary":207,"role":214,"technologies":220,"previewLink":237,"previewViewport":248,"previewAction":261}}
 }
