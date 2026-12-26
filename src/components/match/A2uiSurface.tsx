@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, useMemo, type ReactNode } from 'react'
 import type { Importance } from '@/lib/match/types'
 import { isEvidenceHref } from '@/data/evidence'
 import { applyA2uiMessages, type A2uiComponent } from '@/lib/match/a2ui'
@@ -146,7 +146,7 @@ function renderComponent(
   }
 }
 
-export function A2uiSurface({
+export const A2uiSurface = memo(function A2uiSurface({
   messages,
   controls,
 }: {
@@ -157,15 +157,20 @@ export function A2uiSurface({
     onChange: (text: string, importance: Importance) => void
   }
 }) {
-  const surface = applyA2uiMessages(messages)
-  if (!surface.ok) {
-    return <p className={styles.notice}>{surface.error}</p>
+  const parsed = useMemo(() => {
+    const surface = applyA2uiMessages(messages)
+    if (!surface.ok) return { surface, byId: null as Map<string, A2uiComponent> | null }
+    const byId = new Map(surface.components.map((component) => [component.id, component]))
+    return { surface, byId }
+  }, [messages])
+
+  if (!parsed.surface.ok) {
+    return <p className={styles.notice}>{parsed.surface.error}</p>
   }
-  if (surface.components.length === 0) {
+  if (parsed.surface.components.length === 0) {
     return <p className={styles.copy}>The match is still arriving.</p>
   }
-  const byId = new Map(surface.components.map((component) => [component.id, component]))
-  const root = byId.get('root')
-  if (!root) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div className={styles.result}>{renderComponent(root, byId, controls)}</div>
-}
+  const root = parsed.byId?.get('root')
+  if (!root || !parsed.byId) return <p className={styles.notice}>The result surface has no root.</p>
+  return <div className={styles.result}>{renderComponent(root, parsed.byId, controls)}</div>
+})

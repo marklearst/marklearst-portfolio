@@ -2,7 +2,7 @@ import { EVIDENCE, EVIDENCE_BY_ID, type EvidenceItem } from '../../data/evidence
 import { ADJACENCY } from './adjacency'
 import { MATCH_WEIGHTS, POTENTIAL_CREDIT } from './config'
 import { importanceFor, mergeKey, readRole, type RoleReading } from './role'
-import { extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
+import { extractCompanyTerms, extractNamedSkills, GENERIC_TRAITS, looksConcrete, skillLabel, unrecognizedParts } from './skills'
 import { normalizeTerm } from './text'
 import type { ExtractedRequirement, Importance, MatchScore, MatchStatus, ScoredRequirement, SkillEvidence } from './types'
 
@@ -80,13 +80,17 @@ export function prepareRequirements(requirements: ExtractedRequirement[], postin
   return [...merged.values()]
 }
 
-export function matchRequirement(requirement: ExtractedRequirement, index: number): ScoredRequirement {
+export function matchRequirement(
+  requirement: ExtractedRequirement,
+  index: number,
+  ignoreTerms?: ReadonlySet<string>,
+): ScoredRequirement {
   const skills = extractNamedSkills(requirement.text)
-  const leftovers = unrecognizedParts(requirement.text)
+  const leftovers = unrecognizedParts(requirement.text, ignoreTerms)
   const professionBlock = OTHER_PROFESSION.test(requirement.text)
 
   const genericOnly = (GENERIC_TRAITS.test(requirement.text) || /\bcollaborat/i.test(requirement.text)) && skills.length === 0
-  if (genericOnly || (skills.length === 0 && !looksConcrete(requirement.text))) {
+  if (genericOnly || (skills.length === 0 && !looksConcrete(requirement.text, ignoreTerms))) {
     return {
       id: `req-${index + 1}`,
       text: requirement.text,
@@ -103,7 +107,7 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
   }
 
   const skillRows: SkillEvidence[] = skills.map((id) => {
-    const blocked = professionBlock && (id === 'training' || id === 'teaching' || id === 'keyboard' || id === 'mentoring')
+    const blocked = professionBlock && (id === 'training' || id === 'teaching' || id === 'keyboard' || id === 'mentoring' || id === 'data-visualization' || id === 'testing')
     const shownItem = blocked ? null : bestItemForSkill(id, false)
     const relatedItem = shownItem || blocked ? null : bestItemForSkill(id, true)
     const item = shownItem ?? relatedItem
@@ -118,7 +122,12 @@ export function matchRequirement(requirement: ExtractedRequirement, index: numbe
 
   const shown = skillRows.filter((row) => row.shown)
   const related = skills.filter((id, i) => !skillRows[i].shown && bestItemForSkill(id, true) && !professionBlock && !(id === 'glucose' && /\b(keyboard|clinical|nurse|patient)\b/i.test(requirement.text)))
-  const parts = skills.length + leftovers.length
+  const isAlternativeExampleList =
+    shown.length > 0 &&
+    leftovers.length === 0 &&
+    (/\([^)]*(?:\betc\.?|\bor similar|\bor equivalent|\bor\b)[^)]*\)/i.test(requirement.text) ||
+      /\b(?:such as|e\.g\.,?|like)\b[^.;\n]*\bor\b/i.test(requirement.text))
+  const parts = isAlternativeExampleList ? shown.length : skills.length + leftovers.length
   const credit = parts === 0 ? 0 : shown.length / parts
   let status: MatchStatus = 'missing'
   if (parts > 0 && shown.length === parts) status = 'backed'
@@ -236,12 +245,13 @@ export function scoreExtracted(requirements: ExtractedRequirement[], posting = '
   role: RoleReading
 } {
   const role = readRole(posting || requirements.map((item) => item.text).join('\n'))
+  const companyTerms = extractCompanyTerms(posting)
   const prepared = prepareRequirements(requirements, posting, role)
-  const scored = prepared.map((requirement, index) => matchRequirement(requirement, index))
+  const scored = prepared.map((requirement, index) => matchRequirement(requirement, index, companyTerms))
   const licenceMissing = requirements.some((item) => LICENCE.test(item.text)) && scored.some((item) => LICENCE.test(item.text) && item.status !== 'backed')
   let score = scoreRequirements(scored, { family: role.family, licenceMissing })
   const judged = scored.filter((item) => !item.aside).length
-  if (score && judged < scored.length / 2) score = null
+  if (score && judged < 4 && judged < scored.length / 2) score = null
   if (score) {
     score.judged = judged
     score.total = scored.length

@@ -24,6 +24,8 @@
   color: var(--color-ink-primary);
   font: var(--font-weight-regular) var(--text-body) / var(--leading-body) var(--font-body);
   resize: vertical;
+  font-feature-settings: normal;
+  contain: layout style;
 }
 
 .input:focus-visible {
