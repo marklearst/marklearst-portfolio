@@ -28,6 +28,24 @@
   padding-block: var(--space-2);
 }
 
+/* Top-layer reset: the UA popover styles add a border, padding, canvas fill, and
+   centering margins. Keep the docked bar exactly where the fixed rule puts it. */
+.bar[data-docked]:popover-open {
+  inset: var(--site-header-height) 0 auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: var(--space-2) 0;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+}
+
+.bar:popover-open::backdrop {
+  background: transparent;
+}
+
 .bar[data-docked] .backdrop {
   opacity: calc(var(--dock-progress) * 0.86);
   backdrop-filter: blur(var(--space-3));
@@ -333,6 +351,10 @@
 /* raw: breakpoints cannot read custom properties */
 @media (max-width: 720px) {
   .bar[data-docked] {
+    padding-block: var(--space-1);
+  }
+
+  .bar[data-docked]:popover-open {
     padding-block: var(--space-1);
   }
 

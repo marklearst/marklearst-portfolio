@@ -156,6 +156,22 @@ export function ChapterNav({ label, chapters }: ChapterNavProps) {
     }
   }, [chapters, updateCurrent])
 
+  // The page wrapper is its own stacking layer below the sticky header, so the
+  // header's scroll fade would paint over the top of the docked bar and tint it.
+  // While docked, lift the bar into the browser's top layer (when supported) so
+  // it keeps exactly the resting surface color. The bar stays in place in the DOM.
+  useLayoutEffect(() => {
+    const bar = barRef.current
+    if (!bar || typeof bar.showPopover !== 'function') return
+    if (docked) {
+      bar.setAttribute('popover', 'manual')
+      if (!bar.matches(':popover-open')) bar.showPopover()
+    } else if (bar.hasAttribute('popover')) {
+      if (bar.matches(':popover-open')) bar.hidePopover()
+      bar.removeAttribute('popover')
+    }
+  }, [docked])
+
   // Dismiss chapter popover on Escape or outside click
   useEffect(() => {
     if (!menuOpen) return
