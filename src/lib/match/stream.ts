@@ -16,15 +16,7 @@ import { emptyResult, resultFromExtraction, runDeterministicMatch, type ModelExt
 import { clipJobText, jobTextIssue, looksLikeJobText } from './text'
 import type { MatchMode, MatchResult } from './types'
 
-export const MATCH_STEPS = [
-  { id: 'read-job', label: 'Reading job description' },
-  { id: 'identify-role', label: 'Identifying role focus' },
-  { id: 'extract-requirements', label: 'Extracting requirements' },
-  { id: 'check-evidence', label: 'Checking portfolio evidence' },
-  { id: 'compose-surface', label: 'Scoring fit & composing surface' },
-] as const
-
-export type MatchStepId = (typeof MATCH_STEPS)[number]['id']
+export { MATCH_STEPS, type MatchStepId } from './steps'
 
 function pause(ms: number): Promise<void> {
   if (ms <= 0) return Promise.resolve()

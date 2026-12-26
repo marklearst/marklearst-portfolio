@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { MATCH_STEPS, type MatchStepId } from '@/lib/match/stream'
+import { MATCH_STEPS, type MatchStepId } from '@/lib/match/steps'
 import styles from './MatchPage.module.css'
 
 export interface StepProgress {
