@@ -78,8 +78,8 @@
   },
   "ChapterNav": {
     "file": "src/components/navigation/ChapterNav.tsx",
-    "line": 28,
-    "description": "Sticky clickable section tracker for case studies and articles.\nDocks smoothly below the global header before scrolling out of view, with a\nscroll-ramped blur backdrop, a spring-driven accent rectangle, and\ninterruptible click-to-jump navigation.",
+    "line": 30,
+    "description": "Sticky clickable section tracker for case studies and articles.\nFeatures a crisp vertical tick cluster with a spring-gliding active accent bar,\na directional blur-crossfade for the active section title, and a right-side\nchapters popover for quick jumping on desktop and mobile.",
     "props": [
       {
         "name": "label",
