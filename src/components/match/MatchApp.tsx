@@ -1,29 +1,22 @@
 'use client'
 
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/Button'
-import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import { FileField } from '@/components/ui/FileField'
 import { LiveStatus } from '@/components/ui/LiveStatus'
 import { TextArea } from '@/components/ui/TextArea'
+import { buildMatchSurface } from '@/lib/match/a2ui'
 import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
-import { buildMatchSurface } from '@/lib/match/a2ui'
 import { scoreRequirements } from '@/lib/match/score'
 import type { Importance, MatchResult } from '@/lib/match/types'
 import { A2uiSurface } from './A2uiSurface'
+import { ActivityRail, createInitialSteps, type StepProgress } from './ActivityRail'
+import { EventStreamInspector, type TimedAgUiEvent } from './EventStreamInspector'
 import { readJobFile } from './parse-file'
 import styles from './MatchPage.module.css'
 
-interface AgUiEvent {
-  type: string
-  delta?: string
-  name?: string
-  value?: unknown
-  message?: string
-}
-
-async function readEvents(response: Response, onEvent: (event: AgUiEvent) => void) {
+async function readEvents(response: Response, onEvent: (event: TimedAgUiEvent) => void) {
   if (!response.body) throw new Error('The match stream was empty.')
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -37,15 +30,15 @@ async function readEvents(response: Response, onEvent: (event: AgUiEvent) => voi
     for (const part of parts) {
       const line = part.split('\n').find((entry) => entry.startsWith('data:'))
       if (!line) continue
-      onEvent(JSON.parse(line.slice(5).trim()) as AgUiEvent)
+      onEvent(JSON.parse(line.slice(5).trim()) as TimedAgUiEvent)
     }
   }
 }
 
 let cachedSavedRaw: string | null | undefined
-let cachedSavedResult: { messages: unknown[]; events: AgUiEvent[]; status: string } | null = null
+let cachedSavedResult: { messages: unknown[]; events: TimedAgUiEvent[]; status: string } | null = null
 
-function readSavedResult(): { messages: unknown[]; events: AgUiEvent[]; status: string } | null {
+function readSavedResult(): { messages: unknown[]; events: TimedAgUiEvent[]; status: string } | null {
   try {
     const saved = sessionStorage.getItem('ml:match-result')
     if (saved === cachedSavedRaw) return cachedSavedResult
@@ -54,7 +47,7 @@ function readSavedResult(): { messages: unknown[]; events: AgUiEvent[]; status: 
       cachedSavedResult = null
       return null
     }
-    const parsed = JSON.parse(saved) as { messages?: unknown[]; events?: AgUiEvent[]; status?: string }
+    const parsed = JSON.parse(saved) as { messages?: unknown[]; events?: TimedAgUiEvent[]; status?: string }
     cachedSavedResult = {
       messages: parsed.messages ?? [],
       events: parsed.events ?? [],
@@ -85,7 +78,7 @@ interface MatchFormProps {
 }
 
 /** Isolated form state so typing, pasting, or focusing the textarea never re-renders the results surface. */
-const MatchForm = memo(function MatchForm({
+function MatchForm({
   formId,
   initialText,
   useAi,
@@ -121,7 +114,6 @@ const MatchForm = memo(function MatchForm({
         label='Or drop a file'
         hint='Text, PDF, or DOCX. Parsers load only when you choose a file.'
         accept='.txt,.md,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-        disabled={busy || readingFile}
         onFile={(file) => onFile(file, setDraft)}
       />
       {aiAvailable ? (
@@ -172,7 +164,7 @@ const MatchForm = memo(function MatchForm({
       </div>
     </form>
   )
-})
+}
 
 export default function MatchApp() {
   const formId = useId()
@@ -189,12 +181,16 @@ export default function MatchApp() {
   const [result, setResult] = useState<MatchResult | null>(null)
   const [original, setOriginal] = useState<MatchResult | null>(null)
   const [editing, setEditing] = useState(true)
-  const [eventOverride, setEventOverride] = useState<AgUiEvent[] | null>(null)
-  const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
-  const messages = useMemo(() => messageOverride ?? saved?.messages ?? [], [messageOverride, saved])
-  const events = useMemo(() => eventOverride ?? saved?.events ?? [], [eventOverride, saved])
+  const [eventOverride, setEventOverride] = useState<TimedAgUiEvent[] | null>(null)
+  const [steps, setSteps] = useState<StepProgress[]>([])
+  const [railExpanded, setRailExpanded] = useState(false)
+  const [totalMs, setTotalMs] = useState<number | null>(null)
   const [showEvents, setShowEvents] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
+
+  const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
+  const messages = messageOverride ?? saved?.messages ?? []
+  const events = eventOverride ?? saved?.events ?? []
 
   useEffect(() => {
     fetch('/api/match')
@@ -212,13 +208,22 @@ export default function MatchApp() {
       })
   }, [])
 
-  const run = useCallback(async (text: string, ai: boolean) => {
+  async function run(text: string, ai: boolean) {
+    const runStart = performance.now()
+    const stepStarts = new Map<string, number>()
+
     setSubmittedText(text)
     setBusy(true)
     setError(null)
+    setResult(null)
+    setOriginal(null)
     setMessageOverride([])
     setEventOverride([])
+    setSteps(createInitialSteps())
+    setRailExpanded(true)
+    setTotalMs(null)
     setStatusOverride('Reading the job description.')
+
     try {
       const response = await fetch('/api/match', {
         method: 'POST',
@@ -229,27 +234,78 @@ export default function MatchApp() {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null
         throw new Error(payload?.error ?? 'The match could not start.')
       }
+
       const collected: unknown[] = []
-      const collectedEvents: AgUiEvent[] = []
-      await readEvents(response, (event) => {
+      const collectedEvents: TimedAgUiEvent[] = []
+
+      await readEvents(response, (rawEvent) => {
+        const now = performance.now()
+        const event: TimedAgUiEvent = { ...rawEvent, offsetMs: now - runStart }
         collectedEvents.push(event)
         setEventOverride([...collectedEvents])
+
+        if (event.type === 'STEP_STARTED' && event.stepName) {
+          stepStarts.set(event.stepName, now)
+          setSteps((current) =>
+            current.map((step) =>
+              step.id === event.stepName ? { ...step, status: 'active' } : step,
+            ),
+          )
+        }
+
+        if (event.type === 'STEP_FINISHED' && event.stepName) {
+          const started = stepStarts.get(event.stepName) ?? now
+          const durationMs = Math.max(1, now - started)
+          setSteps((current) =>
+            current.map((step) =>
+              step.id === event.stepName ? { ...step, status: 'done', durationMs } : step,
+            ),
+          )
+        }
+
         if (event.type === 'TEXT_MESSAGE_CONTENT' && event.delta) {
           setStatusOverride((current) => `${current ?? ''} ${event.delta}`.trim())
         }
+
         if (event.type === 'CUSTOM' && event.name === 'match-result' && event.value) {
           const next = event.value as MatchResult
           setResult(next)
           setOriginal(next)
         }
+
         if (event.type === 'CUSTOM' && event.name === 'a2ui' && event.value) {
           collected.push(event.value)
           setMessageOverride([...collected])
+
+          const msg = event.value as { updateDataModel?: { value?: Record<string, unknown> } }
+          const data = msg.updateDataModel?.value
+          if (data && typeof data === 'object') {
+            if (data.stage === 'extracted' && typeof data.requirementCount === 'number') {
+              const count = data.requirementCount
+              setSteps((current) =>
+                current.map((step) =>
+                  step.id === 'extract-requirements' ? { ...step, detail: `${count} lines` } : step,
+                ),
+              )
+            }
+            if (data.stage === 'checking' && typeof data.checked === 'number' && typeof data.total === 'number') {
+              const progress = `${data.checked} / ${data.total}`
+              setSteps((current) =>
+                current.map((step) =>
+                  step.id === 'check-evidence' ? { ...step, detail: progress } : step,
+                ),
+              )
+            }
+          }
         }
+
         if (event.type === 'RUN_ERROR') {
           throw new Error(event.message ?? 'The match could not be finished.')
         }
       })
+
+      setTotalMs(performance.now() - runStart)
+      setRailExpanded(false)
       setStatusOverride('The match is ready.')
       setEditing(false)
       try {
@@ -267,16 +323,13 @@ export default function MatchApp() {
     } finally {
       setBusy(false)
     }
-  }, [])
+  }
 
-  const handleSubmit = useCallback(
-    (text: string) => {
-      void run(text, useAi && aiAvailable && capabilityReady)
-    },
-    [run, useAi, aiAvailable, capabilityReady],
-  )
+  function handleSubmit(text: string) {
+    void run(text, useAi && aiAvailable && capabilityReady)
+  }
 
-  const handleFile = useCallback((file: File, setDraft: (text: string) => void) => {
+  function handleFile(file: File, setDraft: (text: string) => void) {
     setReadingFile(true)
     setError(null)
     setStatusOverride(`Reading ${file.name}.`)
@@ -295,42 +348,41 @@ export default function MatchApp() {
         setError(caught instanceof Error ? caught.message : 'That file could not be read.')
       })
       .finally(() => setReadingFile(false))
-  }, [])
+  }
 
-  const handleLoadSample = useCallback(() => {
+  function handleLoadSample() {
     setSubmittedText(SAMPLE_JOB)
     setStatusOverride('Loaded the invented sample job.')
-  }, [])
+  }
 
-  const controls = useMemo(() => {
-    if (!result?.score || !original) return undefined
-    return {
-      importanceFor: (text: string): Importance =>
-        result.requirements.find((item) => item.text === text)?.importance ?? 'standard',
-      originalFor: (text: string): Importance =>
-        original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
-      onChange: (text: string, importance: Importance) => {
-        const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
-        const score = scoreRequirements(requirements, { family: result.roleFamily })
-        const next = { ...result, requirements, score }
-        setResult(next)
-        setMessageOverride(buildMatchSurface(next))
-        setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
-      },
-    }
-  }, [result, original])
-
-  const formattedEvents = useMemo(
-    () => (showEvents ? (events.length ? JSON.stringify(events, null, 2) : 'No events yet.') : null),
-    [showEvents, events],
-  )
+  const controls =
+    result?.score && original
+      ? {
+          importanceFor: (text: string): Importance =>
+            result.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+          originalFor: (text: string): Importance =>
+            original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
+          onChange: (text: string, importance: Importance) => {
+            const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
+            const score = scoreRequirements(requirements, { family: result.roleFamily })
+            const next = { ...result, requirements, score }
+            setResult(next)
+            setMessageOverride(buildMatchSurface(next))
+            setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+          },
+        }
+      : undefined
 
   return (
     <div className={styles.layout}>
-      {!editing && result ? (
+      {messages.length > 0 && !editing && !busy ? (
         <div className={styles.summary}>
-          <p className={styles.copy}>{submittedText.trim().split('\n').find(Boolean) ?? 'Posting'}</p>
-          <Button type='button' variant='secondary' onClick={() => setEditing(true)}>Edit posting</Button>
+          <p className={styles.copy}>{result?.roleLine ?? 'Match shown for the pasted job description.'}</p>
+          <div className={styles.actions}>
+            <Button type='button' variant='secondary' onClick={() => setEditing(true)}>
+              Paste another job
+            </Button>
+          </div>
         </div>
       ) : (
         <MatchForm
@@ -358,12 +410,26 @@ export default function MatchApp() {
       )}
 
       <div ref={resultRef} tabIndex={-1} className={styles.results}>
-        {busy && messages.length === 0 && <p className={styles.copy}>Reading the posting and matching it to published work.</p>}
+        {steps.length > 0 ? (
+          <ActivityRail
+            steps={steps}
+            busy={busy}
+            expanded={railExpanded}
+            totalMs={totalMs}
+            eventCount={events.length}
+            liveSummary={status}
+            onToggle={() => setRailExpanded((current) => !current)}
+          />
+        ) : null}
+
+        {busy && messages.length === 0 && (
+          <p className={styles.copy}>Reading the posting and matching it to published work.</p>
+        )}
         {!busy && messages.length === 0 && !error && (
           <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
         )}
         {messages.length > 0 && <A2uiSurface messages={messages} controls={controls} />}
-        {result?.score && original && (
+        {result?.score && original && !busy && (
           <Button
             type='button'
             variant='secondary'
@@ -378,15 +444,12 @@ export default function MatchApp() {
         )}
       </div>
 
-      <details className={styles.events} open={showEvents} onToggle={(event) => setShowEvents(event.currentTarget.open)}>
-        <DisclosureSummary>Show the event stream</DisclosureSummary>
-        {showEvents ? (
-          <>
-            <p className={styles.copy}>This is the AG-UI stream for the last match.</p>
-            <pre className={styles.code}>{formattedEvents}</pre>
-          </>
-        ) : null}
-      </details>
+      <EventStreamInspector
+        events={events}
+        open={showEvents}
+        busy={busy}
+        onToggle={setShowEvents}
+      />
     </div>
   )
 }

@@ -335,3 +335,267 @@
     grid-column: 2;
   }
 }
+
+/* Live AG-UI Activity Rail */
+.rail {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.railHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.railHeader:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: calc(var(--space-1) * -1);
+}
+
+.railHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.railPulse,
+.railDoneDot,
+.railStepPulse,
+.railStepIdle {
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-5);
+}
+
+.railPulse,
+.railStepPulse {
+  background: var(--color-accent-primary);
+  animation: match-pulse var(--semantic-duration-handoff) var(--semantic-easing-move) infinite alternate;
+}
+
+.railDoneDot {
+  background: var(--color-accent-success);
+}
+
+.railStepIdle {
+  background: var(--color-border-subtle);
+}
+
+.railHeadline {
+  color: var(--color-ink-primary);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.railChevron {
+  flex: 0 0 auto;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-code) / var(--leading-code) var(--font-mono);
+}
+
+.railList {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-3);
+  overflow: hidden;
+}
+
+.railStep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: var(--font-weight-regular) var(--text-caption) / var(--leading-caption) var(--font-body);
+  color: var(--color-ink-muted);
+  transition: color var(--semantic-duration-reveal) var(--semantic-easing-enter);
+}
+
+.railStep[data-status='active'] {
+  color: var(--color-ink-primary);
+}
+
+.railStep[data-status='done'] {
+  color: var(--color-ink-secondary);
+}
+
+.railStepLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.railGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--color-accent-success);
+}
+
+.railStepLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+.railStepDetail {
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-code) / var(--leading-code) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.railStepTime {
+  flex: 0 0 auto;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-code) / var(--leading-code) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes match-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railPulse,
+  .railStepPulse {
+    animation: none;
+  }
+}
+
+/* Smooth split bar and tabular score */
+.percentValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.splitShown,
+.splitPartial,
+.splitMissing {
+  transition: flex-grow var(--semantic-duration-handoff) var(--semantic-easing-enter);
+}
+
+/* Live AG-UI Event Inspector */
+.inspectorBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.inspectorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.inspectorMeta {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font: var(--font-weight-regular) var(--text-code) / var(--leading-code) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.inspectorToggle {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-1);
+  background: var(--color-surface);
+  color: var(--color-ink-primary);
+  font: var(--font-weight-medium) var(--text-code) / var(--leading-code) var(--font-mono);
+  cursor: pointer;
+}
+
+.inspectorToggle:focus-visible {
+  outline: 2px solid var(--color-ink-primary);
+  outline-offset: var(--space-1);
+}
+
+.eventList {
+  margin: 0;
+  padding: var(--space-3);
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--color-surface);
+  max-height: calc(var(--space-16) * 5);
+  overflow: auto;
+}
+
+.eventRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: var(--font-weight-regular) var(--text-code) / var(--leading-code) var(--font-mono);
+}
+
+.eventPill {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-1);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-secondary);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.eventPill[data-tone='run'] {
+  color: var(--color-accent-success);
+  border-color: var(--color-accent-success);
+}
+
+.eventPill[data-tone='step'] {
+  color: var(--color-ink-primary);
+  border-color: var(--color-border-subtle);
+}
+
+.eventPill[data-tone='a2ui'] {
+  color: var(--semantic-color-data-trace);
+  border-color: var(--semantic-color-data-trace);
+}
+
+.eventPill[data-tone='result'] {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent-primary);
+}
+
+.eventSummary {
+  color: var(--color-ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eventOffset {
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

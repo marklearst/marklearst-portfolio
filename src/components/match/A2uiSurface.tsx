@@ -1,4 +1,7 @@
-import { memo, useMemo, type ReactNode } from 'react'
+'use client'
+
+import type { ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { Importance } from '@/lib/match/types'
 import { isEvidenceHref } from '@/data/evidence'
 import { applyA2uiMessages, type A2uiComponent } from '@/lib/match/a2ui'
@@ -24,15 +27,22 @@ function shortStatus(status: string | undefined): string {
 function renderComponent(
   component: A2uiComponent,
   byId: Map<string, A2uiComponent>,
+  reduced: boolean,
   controls?: {
     importanceFor: (text: string) => Importance
     originalFor: (text: string) => Importance
     onChange: (text: string, importance: Importance) => void
   },
 ): ReactNode {
+  const enterInitial = reduced ? { opacity: 1 } : { opacity: 0, y: 6, filter: 'blur(2px)' }
+  const enterAnimate = reduced ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }
+  const enterTransition = reduced
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 380, damping: 32, mass: 1 }
+
   const children = (component.children ?? []).map((id) => {
     const child = byId.get(id)
-    return child ? <div key={id}>{renderComponent(child, byId, controls)}</div> : null
+    return child ? <div key={id}>{renderComponent(child, byId, reduced, controls)}</div> : null
   })
 
   switch (component.component) {
@@ -59,18 +69,42 @@ function renderComponent(
       if (component.id?.endsWith('-label')) {
         return <h3 className={styles.groupTitle}>{component.text}</h3>
       }
-      return <p className={component.id === 'potential' ? styles.potential : styles.copy}>{component.text}</p>
+      return (
+        <motion.p
+          className={component.id === 'potential' ? styles.potential : styles.copy}
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
+          {component.text}
+        </motion.p>
+      )
     case 'Notice':
-      return <p className={styles.notice}>{component.text}</p>
+      return (
+        <motion.p
+          className={styles.notice}
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
+          {component.text}
+        </motion.p>
+      )
     case 'MatchScore':
       return (
-        <section className={styles.score} aria-labelledby='match-score-heading'>
+        <motion.section
+          className={styles.score}
+          aria-labelledby='match-score-heading'
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
           <h2 id='match-score-heading'>Match</h2>
           <p className={styles.percent}>
             <span className={styles.percentValue}>{component.percent}%</span>
           </p>
           <p className={styles.copy}>{component.explanation}</p>
-        </section>
+        </motion.section>
       )
     case 'Split': {
       const shown = component.shown ?? 0
@@ -79,13 +113,18 @@ function renderComponent(
       const total = shown + partial + missing
       if (total === 0 || shown + partial === 0) return null
       return (
-        <div className={styles.split}>
+        <motion.div
+          className={styles.split}
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
           <div className={styles.splitBar} aria-hidden='true'>
             {shown > 0 ? <span className={styles.splitShown} style={{ flexGrow: shown }} /> : null}
             {partial > 0 ? <span className={styles.splitPartial} style={{ flexGrow: partial }} /> : null}
             {missing > 0 ? <span className={styles.splitMissing} style={{ flexGrow: missing }} /> : null}
           </div>
-        </div>
+        </motion.div>
       )
     }
     case 'Requirement': {
@@ -96,7 +135,12 @@ function renderComponent(
         .map((id) => byId.get(id))
         .find((child) => child?.component === 'EvidenceLink')
       return (
-        <div className={styles.requirement}>
+        <motion.div
+          className={styles.requirement}
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
           <div className={styles.row}>
             <div className={styles.rowText}>
               <p className={styles.reqText}>{component.text}</p>
@@ -109,9 +153,8 @@ function renderComponent(
               <StatusText tone={toneFor(component.status)}>{shortStatus(component.status)}</StatusText>
               {controls && component.status !== 'Not scored' ? (
                 <label className={styles.importance}>
-                  <span className={styles.srOnly}>Importance for {component.text}</span>
+                  <span className={styles.srOnly}>Importance</span>
                   <select
-                    aria-label={`Importance for ${component.text}`}
                     value={controls.importanceFor(component.text ?? '')}
                     onChange={(event) => controls.onChange(component.text ?? '', event.target.value as Importance)}
                   >
@@ -120,13 +163,15 @@ function renderComponent(
                     <option value='nice-to-have'>Nice to have</option>
                   </select>
                 </label>
-              ) : null}
+              ) : (
+                <span className={styles.kind}>{component.kind ?? 'Standard'}</span>
+              )}
               {controls && controls.importanceFor(component.text ?? '') !== controls.originalFor(component.text ?? '') ? (
                 <span className={styles.nice}>Original reading: {controls.originalFor(component.text ?? '')}</span>
               ) : null}
             </div>
           </div>
-        </div>
+        </motion.div>
       )
     }
     case 'EvidenceLink':
@@ -134,19 +179,24 @@ function renderComponent(
         return <p className={styles.copy}>That link is not in the published evidence index.</p>
       }
       return (
-        <p className={styles.work}>
+        <motion.p
+          className={styles.work}
+          initial={enterInitial}
+          animate={enterAnimate}
+          transition={enterTransition}
+        >
           <a className={styles.link} href={component.href}>
             {component.label ?? 'Published work'}
           </a>
           {component.text ? <span className={styles.copy}>{component.text}</span> : null}
-        </p>
+        </motion.p>
       )
     default:
       return <p className={styles.notice}>This result included a component this page cannot show.</p>
   }
 }
 
-export const A2uiSurface = memo(function A2uiSurface({
+export function A2uiSurface({
   messages,
   controls,
 }: {
@@ -157,20 +207,16 @@ export const A2uiSurface = memo(function A2uiSurface({
     onChange: (text: string, importance: Importance) => void
   }
 }) {
-  const parsed = useMemo(() => {
-    const surface = applyA2uiMessages(messages)
-    if (!surface.ok) return { surface, byId: null as Map<string, A2uiComponent> | null }
-    const byId = new Map(surface.components.map((component) => [component.id, component]))
-    return { surface, byId }
-  }, [messages])
-
-  if (!parsed.surface.ok) {
-    return <p className={styles.notice}>{parsed.surface.error}</p>
+  const reduced = Boolean(useReducedMotion())
+  const surface = applyA2uiMessages(messages)
+  if (!surface.ok) {
+    return <p className={styles.notice}>{surface.error}</p>
   }
-  if (parsed.surface.components.length === 0) {
+  if (surface.components.length === 0) {
     return <p className={styles.copy}>The match is still arriving.</p>
   }
-  const root = parsed.byId?.get('root')
-  if (!root || !parsed.byId) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div className={styles.result}>{renderComponent(root, parsed.byId, controls)}</div>
-})
+  const byId = new Map(surface.components.map((component) => [component.id, component]))
+  const root = byId.get('root')
+  if (!root) return <p className={styles.notice}>The result surface has no root.</p>
+  return <div className={styles.result}>{renderComponent(root, byId, reduced, controls)}</div>
+}
