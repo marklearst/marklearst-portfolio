@@ -1227,3 +1227,125 @@ Responsibilities
 
   assert.equal(result.roleFamily, 'backend')
 })
+
+test('progressive AG-UI stream emits 5 ordered steps and valid incremental A2UI snapshots', async () => {
+  const events = []
+  for await (const event of matchEvents({ jobText: SAMPLE_JOB, useAi: false, threadId: 'match', runId: 'run-prog' })) {
+    events.push(event)
+  }
+
+  assert.equal(events[0].type, 'RUN_STARTED')
+  assert.equal(events[events.length - 1].type, 'RUN_FINISHED')
+
+  const startedSteps = events.filter((event) => event.type === 'STEP_STARTED').map((event) => event.stepName)
+  const finishedSteps = events.filter((event) => event.type === 'STEP_FINISHED').map((event) => event.stepName)
+  assert.deepEqual(startedSteps, [
+    'read-job',
+    'identify-role',
+    'extract-requirements',
+    'check-evidence',
+    'compose-surface',
+  ])
+  assert.deepEqual(finishedSteps, startedSteps)
+
+  const a2uiMessages = events
+    .filter((event) => event.type === 'CUSTOM' && event.name === 'a2ui')
+    .map((event) => event.value)
+
+  const componentUpdates = a2uiMessages.filter((message) => Boolean(message.updateComponents))
+  const dataUpdates = a2uiMessages.filter((message) => Boolean(message.updateDataModel))
+  assert.ok(componentUpdates.length >= 3, 'expected progressive updateComponents snapshots')
+  assert.ok(dataUpdates.length >= 3, 'expected progressive updateDataModel updates')
+
+  for (let i = 1; i <= a2uiMessages.length; i += 1) {
+    const surface = applyA2uiMessages(a2uiMessages.slice(0, i))
+    assert.equal(surface.ok, true, `prefix ${i} should validate: ${surface.error}`)
+  }
+})
+
+test('streaming AI extractor emits progressive data updates and falls back cleanly on error', async () => {
+  await withEnv({ MATCH_AI_ENABLED: 'true', AI_GATEWAY_API_KEY: 'test-key' }, async () => {
+    const streamingModel = {
+      async extract() {
+        throw new Error('should prefer extractStream when present')
+      },
+      async *extractStream() {
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+          ],
+        }
+        yield {
+          isJobDescription: true,
+          requirements: [
+            { text: 'Build accessible React and TypeScript component libraries', kind: 'required', importance: 'core' },
+            { text: 'Own design tokens across light and dark themes', kind: 'required', importance: 'core' },
+            { text: 'Partner with designers in Figma', kind: 'required', importance: 'standard' },
+            { text: 'Maintain WCAG 2.1 AA accessibility', kind: 'preferred', importance: 'nice-to-have' },
+          ],
+          excluded: [],
+        }
+      },
+    }
+
+    const posting = [
+      'Senior Design Systems Engineer',
+      'Requirements:',
+      '- Build accessible React and TypeScript component libraries',
+      '- Own design tokens across light and dark themes',
+      '- Partner with designers in Figma',
+      'Preferred:',
+      '- Maintain WCAG 2.1 AA accessibility',
+    ].join('\n')
+
+    const aiEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-stream',
+      model: streamingModel,
+    })) {
+      aiEvents.push(event)
+    }
+
+    const aiResult = aiEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(aiResult?.mode, 'ai')
+    assert.ok((aiResult?.score?.percent ?? 0) >= 75)
+    assert.ok(
+      aiEvents.some(
+        (event) =>
+          event.type === 'CUSTOM' &&
+          event.name === 'a2ui' &&
+          event.value?.updateDataModel?.value?.stage === 'extracting',
+      ),
+    )
+
+    const failingModel = {
+      async extract() {
+        throw new Error('gateway down')
+      },
+      async *extractStream() {
+        yield { isJobDescription: true, requirements: [] }
+        throw new Error('stream aborted')
+      },
+    }
+
+    const fallbackEvents = []
+    for await (const event of matchEvents({
+      jobText: posting,
+      useAi: true,
+      threadId: 'match',
+      runId: 'run-ai-fallback',
+      model: failingModel,
+    })) {
+      fallbackEvents.push(event)
+    }
+    const fallbackResult = fallbackEvents.find((event) => event.type === 'CUSTOM' && event.name === 'match-result')?.value
+    assert.equal(fallbackResult?.mode, 'fallback')
+    assert.match(fallbackResult?.modeNote ?? '', /failed, timed out, or hit a rate limit/i)
+  })
+})

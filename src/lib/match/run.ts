@@ -6,15 +6,16 @@ import type { MatchMode, MatchResult } from './types'
 
 export interface ModelExtraction {
   extract(jobText: string): Promise<unknown>
+  extractStream?(jobText: string): AsyncGenerator<unknown>
 }
 
-const FALLBACK_NOTE =
+export const FALLBACK_NOTE =
   'The model was not used. This result comes from a deterministic matcher that reads the job text and compares it with published work on this site.'
 
-const AI_NOTE =
+export const AI_NOTE =
   'A model read the job description into requirements. The percentage was calculated in code from those requirements and the evidence on this site.'
 
-function emptyResult(mode: MatchMode, outcome: MatchResult['outcome'], message: string): MatchResult {
+export function emptyResult(mode: MatchMode, outcome: MatchResult['outcome'], message: string): MatchResult {
   return {
     outcome,
     mode,
@@ -26,7 +27,7 @@ function emptyResult(mode: MatchMode, outcome: MatchResult['outcome'], message: 
   }
 }
 
-function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: string): MatchResult {
+export function resultFromExtraction(extraction: Extraction, mode: MatchMode, note?: string): MatchResult {
   if (!extraction.isJobDescription) {
     return emptyResult(
       mode,

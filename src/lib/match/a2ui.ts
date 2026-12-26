@@ -1,7 +1,7 @@
 import { EVIDENCE, EVIDENCE_BY_ID, isEvidenceHref } from '../../data/evidence'
 import { ADJACENCY } from './adjacency'
 import { A2UI_EVENT_NAME, MATCH_CATALOG_ID, MATCH_SURFACE_ID } from './config'
-import type { MatchResult } from './types'
+import type { MatchResult, ScoredRequirement } from './types'
 
 export const MATCH_CATALOG = {
   catalogId: MATCH_CATALOG_ID,
@@ -105,104 +105,15 @@ function countLine(result: MatchResult): string {
   return `${bits.join(' and ')}. ${basis}`.trim()
 }
 
-export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
-  if (!result.score) {
-    const asideIds: string[] = []
-    const components: A2uiComponent[] = [
-      { id: 'root', component: 'Column', children: ['score', 'aside'] },
-      { id: 'score', component: 'Notice', text: result.message },
-    ]
-    result.requirements.forEach((requirement, index) => {
-      const id = `aside-${index + 1}`
-      asideIds.push(id)
-      components.push({ id, component: 'Requirement', text: requirement.text, status: 'Not scored', reason: requirement.reason, children: [`${id}-reason`] })
-      components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
-    })
-    components.push({ id: 'aside', component: 'Column', children: asideIds })
-    return [
-      { version: '1.0', createSurface: { surfaceId: MATCH_SURFACE_ID, catalogId: MATCH_CATALOG_ID } },
-      { version: '1.0', updateComponents: { surfaceId: MATCH_SURFACE_ID, components } },
-    ]
-  }
-  const strongest = strongestWork(result)
-  const components: A2uiComponent[] = [
-    {
-      id: 'root',
-      component: 'Column',
-      children: ['role', 'score', 'potential', 'split', 'strongest', 'core', 'rest', 'confirm', 'more'].filter((id) => (id !== 'potential' || result.score?.potential != null) && (id !== 'confirm' || result.excluded.length > 0)),
-    },
-    { id: 'role', component: 'Text', text: result.roleLine ?? 'I read the posting as written.' },
-    { id: 'notice', component: 'Notice', text: result.message },
-    { id: 'mode', component: 'Text', text: result.modeNote },
-  ]
-
-  if (result.score) {
-    components.push({
-      id: 'score',
-      component: 'MatchScore',
-      percent: result.score.percent,
-      explanation: countLine(result),
-      shown: result.requirements.filter((item) => !item.conversation && item.status === 'backed').length,
-      partial: result.requirements.filter((item) => !item.conversation && item.status === 'partial').length,
-      missing: result.requirements.filter((item) => !item.conversation && item.status === 'missing').length,
-    })
-  } else {
-    components.push({
-      id: 'score',
-      component: 'Notice',
-      text: result.message || 'No percentage is shown until there are scored requirements.',
-    })
-  }
-
-  if (result.score.potential != null) {
-    components.push({
-      id: 'potential',
-      component: 'Text',
-      text: `Potential ${result.score.potential}%, counting closely related work at half credit.`,
-    })
-  }
-
-  const scored = result.requirements.filter((item) => !item.conversation && !item.aside)
-  components.push({
-    id: 'split',
-    component: 'Split',
-    text: 'Scored requirements',
-    shown: scored.filter((item) => item.status === 'backed').length,
-    partial: scored.filter((item) => item.status === 'partial').length,
-    missing: scored.filter((item) => item.status === 'missing').length,
-  })
-
-  const strongestIds: string[] = []
-  strongest.forEach((item, index) => {
-    const id = `strong-${index + 1}`
-    strongestIds.push(id)
-    components.push({
-      id,
-      component: 'EvidenceLink',
-      href: item.href,
-      label: item.title,
-      text: item.answers,
-    })
-  })
-  components.push({
-    id: 'strongest',
-    component: 'Column',
-    children: strongestIds.length > 0 ? ['strongest-label', ...strongestIds] : ['strongest-label'],
-  })
-  components.push({
-    id: 'strongest-label',
-    component: 'Text',
-    text: strongestIds.length > 0 ? 'Strongest published work for this posting' : 'No published work was a strong match.',
-  })
-
-  const groups: Array<{ id: string; label: string; pick: (requirement: (typeof result.requirements)[number]) => boolean }> = [
+function appendRequirementGroups(components: A2uiComponent[], requirements: ScoredRequirement[]) {
+  const groups: Array<{ id: string; label: string; pick: (requirement: ScoredRequirement) => boolean }> = [
     { id: 'core', label: 'Core needs', pick: (requirement) => requirement.importance === 'core' && !requirement.aside },
     { id: 'rest', label: 'Everything else', pick: (requirement) => requirement.importance !== 'core' && !requirement.conversation },
   ]
 
   for (const group of groups) {
     const ids: string[] = []
-    result.requirements.forEach((requirement, index) => {
+    requirements.forEach((requirement, index) => {
       if (!group.pick(requirement)) return
       const id = `req-${index + 1}`
       ids.push(id)
@@ -249,6 +160,143 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
       children: [`${group.id}-label`, ...ids],
     })
   }
+}
+
+export function createMatchSurfaceMessage(): A2uiMessage {
+  return {
+    version: '1.0',
+    createSurface: { surfaceId: MATCH_SURFACE_ID, catalogId: MATCH_CATALOG_ID },
+  }
+}
+
+export function buildDataModelUpdate(value: unknown, path?: string): A2uiMessage {
+  return {
+    version: '1.0',
+    updateDataModel: {
+      surfaceId: MATCH_SURFACE_ID,
+      ...(path ? { path } : {}),
+      value,
+    },
+  }
+}
+
+export function buildRoleSurfaceUpdate(roleLine: string): A2uiMessage {
+  return {
+    version: '1.0',
+    updateComponents: {
+      surfaceId: MATCH_SURFACE_ID,
+      components: [
+        { id: 'root', component: 'Column', children: ['role'] },
+        { id: 'role', component: 'Text', text: roleLine },
+      ],
+    },
+  }
+}
+
+export function buildProgressiveSurfaceUpdate(options: {
+  roleLine: string
+  requirements: ScoredRequirement[]
+}): A2uiMessage {
+  const scored = options.requirements.filter((item) => !item.conversation && !item.aside)
+  const components: A2uiComponent[] = [
+    { id: 'root', component: 'Column', children: ['role', 'split', 'core', 'rest'] },
+    { id: 'role', component: 'Text', text: options.roleLine },
+    {
+      id: 'split',
+      component: 'Split',
+      text: 'Scored requirements',
+      shown: scored.filter((item) => item.status === 'backed').length,
+      partial: scored.filter((item) => item.status === 'partial').length,
+      missing: scored.filter((item) => item.status === 'missing').length,
+    },
+  ]
+  appendRequirementGroups(components, options.requirements)
+  return {
+    version: '1.0',
+    updateComponents: { surfaceId: MATCH_SURFACE_ID, components },
+  }
+}
+
+export function buildMatchSurfaceComponents(result: MatchResult): A2uiComponent[] {
+  if (!result.score) {
+    const asideIds: string[] = []
+    const components: A2uiComponent[] = [
+      { id: 'root', component: 'Column', children: ['score', 'aside'] },
+      { id: 'score', component: 'Notice', text: result.message },
+    ]
+    result.requirements.forEach((requirement, index) => {
+      const id = `aside-${index + 1}`
+      asideIds.push(id)
+      components.push({ id, component: 'Requirement', text: requirement.text, status: 'Not scored', reason: requirement.reason, children: [`${id}-reason`] })
+      components.push({ id: `${id}-reason`, component: 'Text', text: requirement.reason })
+    })
+    components.push({ id: 'aside', component: 'Column', children: asideIds })
+    return components
+  }
+  const strongest = strongestWork(result)
+  const components: A2uiComponent[] = [
+    {
+      id: 'root',
+      component: 'Column',
+      children: ['role', 'score', 'potential', 'split', 'strongest', 'core', 'rest', 'confirm', 'more'].filter((id) => (id !== 'potential' || result.score?.potential != null) && (id !== 'confirm' || result.excluded.length > 0)),
+    },
+    { id: 'role', component: 'Text', text: result.roleLine ?? 'I read the posting as written.' },
+    { id: 'notice', component: 'Notice', text: result.message },
+    { id: 'mode', component: 'Text', text: result.modeNote },
+  ]
+
+  components.push({
+    id: 'score',
+    component: 'MatchScore',
+    percent: result.score.percent,
+    explanation: countLine(result),
+    shown: result.requirements.filter((item) => !item.conversation && item.status === 'backed').length,
+    partial: result.requirements.filter((item) => !item.conversation && item.status === 'partial').length,
+    missing: result.requirements.filter((item) => !item.conversation && item.status === 'missing').length,
+  })
+
+  if (result.score.potential != null) {
+    components.push({
+      id: 'potential',
+      component: 'Text',
+      text: `Potential ${result.score.potential}%, counting closely related work at half credit.`,
+    })
+  }
+
+  const scored = result.requirements.filter((item) => !item.conversation && !item.aside)
+  components.push({
+    id: 'split',
+    component: 'Split',
+    text: 'Scored requirements',
+    shown: scored.filter((item) => item.status === 'backed').length,
+    partial: scored.filter((item) => item.status === 'partial').length,
+    missing: scored.filter((item) => item.status === 'missing').length,
+  })
+
+  const strongestIds: string[] = []
+  strongest.forEach((item, index) => {
+    const id = `strong-${index + 1}`
+    strongestIds.push(id)
+    components.push({
+      id,
+      component: 'EvidenceLink',
+      href: item.href,
+      label: item.title,
+      text: item.answers,
+    })
+  })
+  components.push({
+    id: 'strongest',
+    component: 'Column',
+    children: strongestIds.length > 0 ? ['strongest-label', ...strongestIds] : ['strongest-label'],
+  })
+  components.push({
+    id: 'strongest-label',
+    component: 'Text',
+    text: strongestIds.length > 0 ? 'Strongest published work for this posting' : 'No published work was a strong match.',
+  })
+
+  appendRequirementGroups(components, result.requirements)
 
   const conversationIds: string[] = []
   result.requirements.forEach((requirement, index) => {
@@ -308,14 +356,18 @@ export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
         : `Not scored: ${result.excluded.map((item) => item.text).join('; ')}`,
   })
 
+  return components
+}
+
+export function buildMatchSurface(result: MatchResult): A2uiMessage[] {
   return [
+    createMatchSurfaceMessage(),
     {
       version: '1.0',
-      createSurface: { surfaceId: MATCH_SURFACE_ID, catalogId: MATCH_CATALOG_ID },
-    },
-    {
-      version: '1.0',
-      updateComponents: { surfaceId: MATCH_SURFACE_ID, components },
+      updateComponents: {
+        surfaceId: MATCH_SURFACE_ID,
+        components: buildMatchSurfaceComponents(result),
+      },
     },
   ]
 }
@@ -335,6 +387,12 @@ export function validateA2uiMessage(input: unknown): { ok: true; message: A2uiMe
     }
     if (input.createSurface.catalogId !== MATCH_CATALOG_ID) {
       return { ok: false, error: 'The surface asked for a catalog this page does not support.' }
+    }
+  }
+
+  if (input.updateDataModel) {
+    if (!isRecord(input.updateDataModel) || typeof input.updateDataModel.surfaceId !== 'string') {
+      return { ok: false, error: 'The data model update was incomplete.' }
     }
   }
 
@@ -374,6 +432,9 @@ export function applyA2uiMessages(messages: unknown[]): ValidatedSurface {
     if (message.createSurface) {
       if (created) return { ok: false, error: 'The surface was created twice.', components: [] }
       created = true
+    }
+    if (message.updateDataModel) {
+      if (!created) return { ok: false, error: 'Data arrived before the surface existed.', components: [] }
     }
     if (message.updateComponents) {
       if (!created) return { ok: false, error: 'Components arrived before the surface existed.', components: [] }
