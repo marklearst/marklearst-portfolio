@@ -1,6 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { CheckIcon, ChevronRightIcon, CircleCheckIcon } from '@/components/ui/Icon'
 import { MATCH_STEPS, type MatchStepId } from '@/lib/match/steps'
 import styles from './MatchPage.module.css'
 
@@ -55,7 +56,11 @@ export function ActivityRail({
     : `Matched in ${formatMs(totalMs)} · ${completedCount} AG-UI steps · ${eventCount} events`
 
   return (
-    <section className={styles.rail} aria-label='Match stream activity'>
+    <section
+      className={styles.rail}
+      data-busy={busy || undefined}
+      aria-label='Match stream activity'
+    >
       <button
         type='button'
         className={styles.railHeader}
@@ -63,14 +68,18 @@ export function ActivityRail({
         onClick={onToggle}
       >
         <span className={styles.railHeaderLeft}>
-          <span
-            className={busy ? styles.railPulse : styles.railDoneDot}
-            aria-hidden='true'
-          />
+          <span className={styles.railStatusMark} aria-hidden='true'>
+            {busy ? (
+              <span className={styles.railActiveRing} />
+            ) : (
+              <CircleCheckIcon size={16} className={styles.railDoneIcon} />
+            )}
+          </span>
           <span className={styles.railHeadline}>{headline}</span>
         </span>
         <span className={styles.railChevron} aria-hidden='true'>
-          {expanded ? 'Hide steps' : 'Steps'}
+          <span>{expanded ? 'Hide steps' : 'Steps'}</span>
+          <ChevronRightIcon size={14} className={styles.railCaret} data-open={expanded || undefined} />
         </span>
       </button>
 
@@ -97,17 +106,9 @@ export function ActivityRail({
                 <span className={styles.railStepLeft}>
                   <span className={styles.railGlyph} aria-hidden='true'>
                     {step.status === 'done' ? (
-                      <svg viewBox='0 0 14 14' width='14' height='14' fill='none'>
-                        <path
-                          d='M2.75 7.25L5.5 10L11.25 4'
-                          stroke='currentColor'
-                          strokeWidth='1.75'
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                        />
-                      </svg>
+                      <CheckIcon size={14} />
                     ) : step.status === 'active' ? (
-                      <span className={styles.railStepPulse} />
+                      <span className={styles.railStepRing} />
                     ) : (
                       <span className={styles.railStepIdle} />
                     )}
