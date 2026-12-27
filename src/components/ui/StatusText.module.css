@@ -17,10 +17,20 @@
   color: var(--color-ink-muted);
 }
 
+/* Shown is the one status with color: the site's muted pass green on the
+   solid disc only. Its label stays primary ink. */
 .icon[data-mark='shown'] {
-  color: var(--color-ink-primary);
+  color: var(--color-accent-success);
 }
 
 .icon[data-mark='partial'] {
   color: var(--color-ink-secondary);
+}
+
+/* Not shown, Not scored, and the conversation note step their labels down to
+   muted ink so they match their muted marks and recede behind Shown. */
+.status[data-mark='missing'],
+.status[data-mark='unscored'],
+.status[data-mark='conversation'] {
+  color: var(--color-ink-muted);
 }
