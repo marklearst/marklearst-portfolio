@@ -1,8 +1,8 @@
 'use client'
 
-import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import TokenPath from '@/components/tokens/TokenPath'
-import { CloseIcon } from '@/components/ui/Icon'
+import { ChevronDownIcon, CloseIcon } from '@/components/ui/Icon'
 import { inspectWhy } from '@/lib/inspector/inspect-copy'
 import { placeTraceCard } from '@/lib/inspector/trace-place'
 import type { Inspection } from '@/lib/inspector/types'
@@ -29,6 +29,7 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
   const animate = useInspector(state => state.animate)
   const pinned = useInspector(state => state.pinned)
   const check = useInspector(state => state.check)
+  const [minimized, setMinimized] = useState(false)
   const host = useRef<HTMLElement>(null)
   const measured = useRef<HTMLSpanElement>(null)
   const id = useId()
@@ -88,7 +89,7 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
         else target.removeAttribute('aria-describedby')
       }
     }
-  }, [target, selectionId, id, trace?.property.id])
+  }, [target, selectionId, id, trace?.property.id, minimized])
 
   if (!selection || !target) return null
   return (
@@ -97,6 +98,7 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
       className={styles.reader}
       data-inspector-ui=''
       data-inspector-dock='trace'
+      data-minimized={minimized || undefined}
       aria-label='How this element is styled'
     >
       <header className={styles.top}>
@@ -105,11 +107,20 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
           <p>{trace?.property.label ?? raw?.label ?? 'Style'}{(trace?.property.id === 'size' || trace?.property.id === 'padding') && <> · <span ref={measured} /> on this screen</>}{trace && trace.property.chains.length > 1 ? ' · One input' : ''}{pinned ? ' · Pinned' : ''}</p>
         </div>
         <div className={styles.topActions}>
+          <button
+            type='button'
+            className={styles.collapseBtn}
+            aria-expanded={!minimized}
+            aria-label={minimized ? 'Expand trace card' : 'Minimize trace card'}
+            onClick={() => setMinimized(v => !v)}
+          >
+            <ChevronDownIcon size={16} />
+          </button>
           <button type='button' aria-label='Stop inspecting' onClick={() => void controller.setInspecting(false)}><CloseIcon size={16} /></button>
         </div>
       </header>
       <span id={id} className={styles.srOnly}>{description}</span>
-      {trace ? (
+      {!minimized && (trace ? (
         <ol key={selectionId} className={styles.path} data-animate={animate || undefined}>
           {trace.chain.steps.map((step, index) => (
             <li key={step.path} style={{ '--step': index } as CSSProperties}>
@@ -122,11 +133,13 @@ export default function InspectorTrace({ expand }: { expand: () => void }) {
             <code>{trace.chain.value.text}</code>
           </li>
         </ol>
-      ) : <p className={styles.empty}>{raw ? <>Raw value <code>{raw.raw}</code></> : 'No named value paints this directly.'}</p>}
-      <p className={styles.why}>{inspectWhy(check)}</p>
-      <button type='button' data-trace-details='' className={styles.more} onClick={expand}>
-        All properties <span aria-hidden='true'>→</span>
-      </button>
+      ) : <p className={styles.empty}>{raw ? <>Raw value <code>{raw.raw}</code></> : 'No named value paints this directly.'}</p>)}
+      {!minimized && <p className={styles.why}>{inspectWhy(check)}</p>}
+      {!minimized && (
+        <button type='button' data-trace-details='' className={styles.more} onClick={expand}>
+          All properties <span aria-hidden='true'>→</span>
+        </button>
+      )}
     </aside>
   )
 }
