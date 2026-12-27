@@ -7,6 +7,7 @@ import { isEvidenceHref } from '@/data/evidence'
 import { applyA2uiMessages, type A2uiComponent } from '@/lib/match/a2ui'
 import DisclosureSummary from '@/components/ui/DisclosureSummary'
 import { StatusText } from '@/components/ui/StatusText'
+import { ChevronDownIcon } from '@/components/ui/Icon'
 import styles from './MatchPage.module.css'
 
 function AnimatedPercent({ value, reduced }: { value: number; reduced: boolean }) {
@@ -232,11 +233,14 @@ function renderComponent(
               {controls && component.status !== 'Not scored' ? (
                 <label className={styles.importance}>
                   <span className={styles.srOnly}>Importance</span>
-                  <ImportanceSelect
-                    value={controls.importanceFor(component.text ?? '')}
-                    epoch={importanceEpoch}
-                    onChange={(importance) => controls.onChange(component.text ?? '', importance)}
-                  />
+                  <span className={styles.importanceControl}>
+                    <ImportanceSelect
+                      value={controls.importanceFor(component.text ?? '')}
+                      epoch={importanceEpoch}
+                      onChange={(importance) => controls.onChange(component.text ?? '', importance)}
+                    />
+                    <ChevronDownIcon className={styles.importanceChevron} size={16} />
+                  </span>
                 </label>
               ) : (
                 <span className={styles.kind}>{component.kind ?? 'Standard'}</span>
