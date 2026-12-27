@@ -6,9 +6,9 @@ import { FileField } from '@/components/ui/FileField'
 import { LiveStatus } from '@/components/ui/LiveStatus'
 import { TextArea } from '@/components/ui/TextArea'
 import { buildMatchSurface } from '@/lib/match/a2ui'
+import { createImportanceQueue } from '@/lib/match/importance'
 import { MATCH_LIMITS } from '@/lib/match/config'
 import { SAMPLE_JOB, SAMPLE_JOB_LABEL } from '@/lib/match/sample'
-import { scoreRequirements } from '@/lib/match/score'
 import type { Importance, MatchResult } from '@/lib/match/types'
 import { A2uiSurface } from './A2uiSurface'
 import { ActivityRail, createInitialSteps, type StepProgress } from './ActivityRail'
@@ -191,6 +191,13 @@ export default function MatchApp() {
   const [totalMs, setTotalMs] = useState<number | null>(null)
   const [showEvents, setShowEvents] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
+  // Latest importance edits, including ones whose transition has not committed yet.
+  const importanceQueueRef = useRef<ReturnType<typeof createImportanceQueue> | null>(null)
+  if (importanceQueueRef.current === null) importanceQueueRef.current = createImportanceQueue()
+  const importanceQueue = importanceQueueRef.current
+  // Bumped when the result is replaced from outside the queue, so each select drops
+  // a choice it is still showing for an edit that was reset or superseded.
+  const [importanceEpoch, setImportanceEpoch] = useState(0)
 
   const status = statusOverride ?? saved?.status ?? 'Paste a job description, drop a file, or try the invented sample.'
   const messages = messageOverride ?? saved?.messages ?? []
@@ -221,6 +228,8 @@ export default function MatchApp() {
     setError(null)
     setResult(null)
     setOriginal(null)
+    importanceQueue.replace(null)
+    setImportanceEpoch((current) => current + 1)
     setMessageOverride([])
     setEventOverride([])
     setSteps(createInitialSteps())
@@ -275,6 +284,8 @@ export default function MatchApp() {
           const next = event.value as MatchResult
           setResult(next)
           setOriginal(next)
+          importanceQueue.replace(next)
+          setImportanceEpoch((current) => current + 1)
         }
 
         if (event.type === 'CUSTOM' && event.name === 'a2ui' && event.value) {
@@ -367,16 +378,18 @@ export default function MatchApp() {
           originalFor: (text: string): Importance =>
             original.requirements.find((item) => item.text === text)?.importance ?? 'standard',
           onChange: (text: string, importance: Importance) => {
-            const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
-            const score = scoreRequirements(requirements, { family: result.roleFamily })
-            const next = { ...result, requirements, score }
+            // Build on the latest queued edit, not the last committed result, so a
+            // second requirement changed before the first update commits keeps both.
+            const edit = importanceQueue.edit(result, text, importance)
             // Rebuilding and re-rendering the whole results surface is the slow part.
             // As a transition it can pause for the next key or click, so changing
             // importance again does not wait behind the previous change.
             startTransition(() => {
-              setResult(next)
-              setMessageOverride(buildMatchSurface(next))
-              setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+              // A new run or Reset importance since then wins over this edit.
+              if (!importanceQueue.isCurrent(edit.generation)) return
+              setResult(edit.result)
+              setMessageOverride(edit.surface)
+              setStatusOverride(edit.status)
             })
           },
         }
@@ -436,13 +449,15 @@ export default function MatchApp() {
         {!busy && messages.length === 0 && !error && (
           <p className={styles.copy}>Results will show the percentage, the strongest published work, and each requirement.</p>
         )}
-        {messages.length > 0 && <A2uiSurface messages={messages} controls={controls} />}
+        {messages.length > 0 && <A2uiSurface messages={messages} controls={controls} importanceEpoch={importanceEpoch} />}
         {result?.score && original && !busy && (
           <Button
             type='button'
             variant='secondary'
             onClick={() => {
               setResult(original)
+              importanceQueue.replace(original)
+              setImportanceEpoch((current) => current + 1)
               setMessageOverride(buildMatchSurface(original))
               setStatusOverride('Restored the original reading.')
             }}

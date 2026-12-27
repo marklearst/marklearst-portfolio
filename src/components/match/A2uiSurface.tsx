@@ -39,12 +39,22 @@ function AnimatedPercent({ value, reduced }: { value: number; reduced: boolean }
  */
 function ImportanceSelect({
   value,
+  epoch,
   onChange,
 }: {
   value: Importance
+  epoch: number
   onChange: (importance: Importance) => void
 }) {
   const [pending, setPending] = useState<Importance | null>(null)
+  const [seenEpoch, setSeenEpoch] = useState(epoch)
+  // A new run or Reset importance replaced the result. A choice still
+  // waiting for its edit to land is dropped, even when the restored value equals
+  // the one shown before the edit, so the select never keeps a discarded choice.
+  if (seenEpoch !== epoch) {
+    setSeenEpoch(epoch)
+    setPending(null)
+  }
   // Drop the local choice once the result shows it. An earlier change that lands
   // in between must not pull the select back.
   if (pending !== null && pending === value) setPending(null)
@@ -90,6 +100,7 @@ function renderComponent(
     originalFor: (text: string) => Importance
     onChange: (text: string, importance: Importance) => void
   },
+  importanceEpoch = 0,
 ): ReactNode {
   const cappedIndex = Math.min(index, 6)
   const enterInitial = reduced ? { opacity: 1 } : { opacity: 0, y: 6, filter: 'blur(2px)' }
@@ -108,7 +119,7 @@ function renderComponent(
 
   const children = (component.children ?? []).map((id, childIndex) => {
     const child = byId.get(id)
-    return child ? <div key={id}>{renderComponent(child, byId, reduced, childIndex, controls)}</div> : null
+    return child ? <div key={id}>{renderComponent(child, byId, reduced, childIndex, controls, importanceEpoch)}</div> : null
   })
 
   switch (component.component) {
@@ -223,6 +234,7 @@ function renderComponent(
                   <span className={styles.srOnly}>Importance</span>
                   <ImportanceSelect
                     value={controls.importanceFor(component.text ?? '')}
+                    epoch={importanceEpoch}
                     onChange={(importance) => controls.onChange(component.text ?? '', importance)}
                   />
                 </label>
@@ -262,6 +274,7 @@ function renderComponent(
 export function A2uiSurface({
   messages,
   controls,
+  importanceEpoch = 0,
 }: {
   messages: unknown[]
   controls?: {
@@ -269,6 +282,8 @@ export function A2uiSurface({
     originalFor: (text: string) => Importance
     onChange: (text: string, importance: Importance) => void
   }
+  /** Changes when the result is replaced by a new run or Reset importance. */
+  importanceEpoch?: number
 }) {
   const reduced = Boolean(useReducedMotion())
   // Moving a requirement between Core needs and Everything else remounts its row.
@@ -304,5 +319,5 @@ export function A2uiSurface({
   const byId = new Map(surface.components.map((component) => [component.id, component]))
   const root = byId.get('root')
   if (!root) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div ref={attachRoot} className={styles.result}>{renderComponent(root, byId, reduced, 0, controls)}</div>
+  return <div ref={attachRoot} className={styles.result}>{renderComponent(root, byId, reduced, 0, controls, importanceEpoch)}</div>
 }
