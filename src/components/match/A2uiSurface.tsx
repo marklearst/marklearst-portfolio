@@ -32,6 +32,39 @@ function AnimatedPercent({ value, reduced }: { value: number; reduced: boolean }
   return <span className={styles.percentValue}>{reduced ? value : display}%</span>
 }
 
+/**
+ * Shows a changed importance straight away while the results update in a transition.
+ * Follows the result again once it catches up, and when importance changes elsewhere,
+ * such as Reset importance.
+ */
+function ImportanceSelect({
+  value,
+  onChange,
+}: {
+  value: Importance
+  onChange: (importance: Importance) => void
+}) {
+  const [pending, setPending] = useState<Importance | null>(null)
+  // Drop the local choice once the result shows it. An earlier change that lands
+  // in between must not pull the select back.
+  if (pending !== null && pending === value) setPending(null)
+  const shown = pending ?? value
+  return (
+    <select
+      value={shown}
+      onChange={(event) => {
+        const next = event.target.value as Importance
+        setPending(next)
+        onChange(next)
+      }}
+    >
+      <option value='core'>Core</option>
+      <option value='standard'>Standard</option>
+      <option value='nice-to-have'>Nice to have</option>
+    </select>
+  )
+}
+
 function toneFor(status: string | undefined): 'backed' | 'partial' | 'missing' | 'neutral' {
   if (status === 'Backed by evidence') return 'backed'
   if (status === 'Partly backed') return 'partial'
@@ -170,6 +203,7 @@ function renderComponent(
       return (
         <motion.div
           className={styles.requirement}
+          data-requirement={component.id}
           initial={enterInitial}
           animate={enterAnimate}
           transition={detailTransition}
@@ -187,14 +221,10 @@ function renderComponent(
               {controls && component.status !== 'Not scored' ? (
                 <label className={styles.importance}>
                   <span className={styles.srOnly}>Importance</span>
-                  <select
+                  <ImportanceSelect
                     value={controls.importanceFor(component.text ?? '')}
-                    onChange={(event) => controls.onChange(component.text ?? '', event.target.value as Importance)}
-                  >
-                    <option value='core'>Core</option>
-                    <option value='standard'>Standard</option>
-                    <option value='nice-to-have'>Nice to have</option>
-                  </select>
+                    onChange={(importance) => controls.onChange(component.text ?? '', importance)}
+                  />
                 </label>
               ) : (
                 <span className={styles.kind}>{component.kind ?? 'Standard'}</span>
@@ -241,6 +271,29 @@ export function A2uiSurface({
   }
 }) {
   const reduced = Boolean(useReducedMotion())
+  // Moving a requirement between Core needs and Everything else remounts its row.
+  // If that removes the focused select, put focus back on the same requirement.
+  // A callback ref attaches this once the results root exists, including after streaming.
+  const attachRoot = (root: HTMLDivElement | null) => {
+    if (!root) return
+    const onFocusOut = (event: FocusEvent) => {
+      const target = event.target
+      if (!(target instanceof HTMLSelectElement)) return
+      const id = target.closest('[data-requirement]')?.getAttribute('data-requirement')
+      if (!id) return
+      queueMicrotask(() => {
+        if (target.isConnected) return
+        const active = document.activeElement
+        if (active && active !== document.body) return
+        root
+          .querySelector<HTMLSelectElement>(`[data-requirement="${CSS.escape(id)}"] select`)
+          ?.focus({ preventScroll: true })
+      })
+    }
+    root.addEventListener('focusout', onFocusOut)
+    return () => root.removeEventListener('focusout', onFocusOut)
+  }
+
   const surface = applyA2uiMessages(messages)
   if (!surface.ok) {
     return <p className={styles.notice}>{surface.error}</p>
@@ -251,5 +304,5 @@ export function A2uiSurface({
   const byId = new Map(surface.components.map((component) => [component.id, component]))
   const root = byId.get('root')
   if (!root) return <p className={styles.notice}>The result surface has no root.</p>
-  return <div className={styles.result}>{renderComponent(root, byId, reduced, 0, controls)}</div>
+  return <div ref={attachRoot} className={styles.result}>{renderComponent(root, byId, reduced, 0, controls)}</div>
 }

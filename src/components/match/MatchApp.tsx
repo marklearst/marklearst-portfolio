@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { startTransition, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/Button'
 import { FileField } from '@/components/ui/FileField'
 import { LiveStatus } from '@/components/ui/LiveStatus'
@@ -370,9 +370,14 @@ export default function MatchApp() {
             const requirements = result.requirements.map((row) => (row.text === text ? { ...row, importance } : row))
             const score = scoreRequirements(requirements, { family: result.roleFamily })
             const next = { ...result, requirements, score }
-            setResult(next)
-            setMessageOverride(buildMatchSurface(next))
-            setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+            // Rebuilding and re-rendering the whole results surface is the slow part.
+            // As a transition it can pause for the next key or click, so changing
+            // importance again does not wait behind the previous change.
+            startTransition(() => {
+              setResult(next)
+              setMessageOverride(buildMatchSurface(next))
+              setStatusOverride(`Updated ${text} to ${importance}. Main result ${score?.percent ?? 0}%.`)
+            })
           },
         }
       : undefined
