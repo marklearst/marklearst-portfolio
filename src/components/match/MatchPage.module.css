@@ -150,7 +150,8 @@
 }
 
 .row {
-  grid-template-columns: minmax(0, 1fr) 7.5rem 8.5rem;
+  /* Importance column fits "Nice to have" plus the chevron inset with room to spare. */
+  grid-template-columns: minmax(0, 1fr) 7.5rem calc(var(--space-16) * 2 + var(--space-8));
   align-items: start;
   gap: var(--space-3);
   min-height: var(--space-10);
@@ -201,6 +202,8 @@
 .importance select {
   min-height: var(--space-8);
   width: auto;
+  /* Same width as the desktop Importance column, so the longest option fits on mobile too. */
+  min-width: calc(var(--space-16) * 2 + var(--space-8));
   max-width: 100%;
   color: var(--color-ink-primary);
   padding: var(--space-1) var(--space-3);
