@@ -191,16 +191,35 @@
   min-width: 0;
 }
 
+.importanceControl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
 .importance select {
   min-height: var(--space-8);
   width: auto;
   max-width: 100%;
   color: var(--color-ink-primary);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  /* Room for the chevron plus a clear inset from the right edge. */
+  padding-inline-end: calc(var(--space-3) + var(--space-4) + var(--space-2));
   border-radius: var(--radius-1);
   background: var(--color-surface);
   border: 0;
+  appearance: none;
   font: var(--font-weight-medium) var(--text-ui) / var(--leading-ui) var(--font-body);
+}
+
+.importanceChevron {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--color-ink-secondary);
 }
 
 .importance select:focus-visible {
@@ -255,7 +274,10 @@
 }
 
 .kind {
-  margin: 0 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-8);
+  margin: 0;
   color: var(--color-ink-muted);
   font: var(--font-weight-medium) var(--text-caption) / var(--leading-caption) var(--font-body);
 }
