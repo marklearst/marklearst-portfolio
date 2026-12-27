@@ -147,7 +147,11 @@ function MatchForm({
           : 'The text is not sent to a model, stored, or sent to analytics.'}
       </p>
       <div className={styles.actions}>
-        <Button type='submit' disabled={busy || readingFile || !capabilityReady || !draft.trim()}>
+        <Button
+          type='submit'
+          className={styles.submit}
+          disabled={busy || readingFile || !capabilityReady || !draft.trim()}
+        >
           {busy ? 'Matching' : 'Match this job'}
         </Button>
         <Button

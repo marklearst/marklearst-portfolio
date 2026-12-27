@@ -55,6 +55,17 @@
   contain: layout style;
 }
 
+/*
+ * The submit button turns from disabled to enabled on the first typed or pasted
+ * character. Its label color would otherwise fade over the hover timing, and that
+ * running transition holds back the key release's presentation, which reads as a
+ * slow interaction on the textarea. Keep the press and hover paint transitions,
+ * and let the enabled label color land with the text that enabled it.
+ */
+.submit {
+  transition-property: scale, background-color, border-color;
+}
+
 .choice {
   display: grid;
   gap: var(--space-3);
